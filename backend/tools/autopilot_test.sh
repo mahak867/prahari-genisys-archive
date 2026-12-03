@@ -17,9 +17,12 @@ P
 }
 until probe; do echo "$(date -u) pinned model has no quota yet"; sleep 600; done
 if [ ! -f replays/.kesar_done ]; then
-  mkdir -p replays/_prev && cp replays/kesar-latest.* replays/_prev/ 2>/dev/null
-  until python -m prahari.run kesar --emit replays/kesar-latest.jsonl && python tools/verify_chain.py replays/kesar-latest.chain.jsonl signer/pubkey.pem; do
-    echo "$(date -u) kesar failed (quota?); retry in 10 min"; sleep 600; done
+  # Record to kesar-new.* and promote only a clean run, so a quota-failed run never overwrites the good replay.
+  until python -m prahari.run kesar --emit replays/kesar-new.jsonl && python tools/verify_chain.py replays/kesar-new.chain.jsonl signer/pubkey.pem \
+        && python -c "import json,sys; r=json.load(open('replays/kesar-new.result.json')); sys.exit(1 if r.get('failed') or 'safe_fail' in json.dumps(r.get('trace')) else 0)"; do
+    echo "$(date -u) kesar run failed or degraded (quota?); retry in 10 min"; rm -f replays/kesar-new.*; sleep 600; done
+  mkdir -p replays/_prev && cp replays/kesar-latest.* replays/_prev/
+  for f in jsonl chain.jsonl result.json; do mv replays/kesar-new.$f replays/kesar-latest.$f; done
   touch replays/.kesar_done; echo "== kesar done $(date -u)"
 fi
 while true; do

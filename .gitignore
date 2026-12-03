@@ -14,3 +14,4 @@ backend/signer/.keys/
 .pytest_cache/
 prahari-ui/screens/x-*.png
 *.chain.jsonl.lock
+backend/replays/kesar-new.*

@@ -18,3 +18,4 @@ replay         replays/kesar-latest.jsonl   chain replays/kesar-latest.chain.jso
 path           ingest > triage > plan > safe_fail > close
 result         replays/kesar-latest.result.json
 Thu Dec  3 16:18:16 UTC 2026 kesar failed (quota?); retry in 10 min
+Thu Dec  3 16:18:39 UTC 2026 pinned model has no quota yet
