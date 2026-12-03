@@ -239,7 +239,7 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
 .pill.mode[data-m=demo]{--c:#fbbf24;border-color:#7a6326}.pill.mode[data-m=sample]{--c:#fbbf24;border-color:#7a6326}.pill.mode[data-m=replay]{--c:#4ade80;border-color:#2f6b45}
 .pill.mode[data-m=live]{--c:#f87171;border-color:#7a3333}.pill.mode[data-m=live] .md{animation:pls2 1.2s ease-in-out infinite}.pill.mode[data-m=idle]{--c:#9ba1c6}
 @keyframes pls2{50%{box-shadow:0 0 0 5px rgba(248,113,113,.3)}}
-.pill.cin b{font-variant-numeric:tabular-nums;font-weight:500}.pill.cin[data-s=warn]{border-color:#7a6326}.pill.cin[data-s=warn] b{color:var(--amber)}.pill.cin[data-s=crit],.pill.cin[data-s=over]{border-color:#7a3333}.pill.cin[data-s=crit] b,.pill.cin[data-s=over] b{color:var(--red)}
+.pill.cinp b{font-variant-numeric:tabular-nums;font-weight:500}.pill.cinp[data-s=warn]{border-color:#7a6326}.pill.cinp[data-s=warn] b{color:var(--amber)}.pill.cinp[data-s=crit],.pill.cinp[data-s=over]{border-color:#7a3333}.pill.cinp[data-s=crit] b,.pill.cinp[data-s=over] b{color:var(--red)}
 .rbar{display:flex;align-items:center;gap:8px;flex:1 1 420px;min-width:0}.rbar button{padding:6px 12px}.rbar input[type=range]{flex:1;min-width:120px;accent-color:#8b7fe8;height:20px}
 .rbar .spd{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.rbar .spd button{border:0;border-radius:0;background:#0a0b17;color:var(--sub);padding:6px 10px}.rbar .spd button.on{background:rgba(139,127,232,.22);color:#fff}
 .rtime{font-variant-numeric:tabular-nums;color:var(--sub);font-size:12px;white-space:nowrap}
@@ -303,6 +303,8 @@ button.cite{cursor:pointer;font-family:var(--mono);margin:0}button.cite:hover{bo
 .au li.cp .ar{border-color:#7a6326;background:rgba(251,191,36,.06)}
 .au .hh .mode{font-size:11px;color:var(--dim)}
 .actl button#dBtn,.actl button#kBtn{padding:8px 12px}
+.cin .cm b{font-size:inherit;font-weight:600;color:var(--text);line-height:inherit}
+mark.fill{background:rgba(251,191,36,.18);color:#fde68a;border-radius:4px;padding:0 4px}
 </style>
 </head>
 <body>
@@ -313,7 +315,7 @@ button.cite{cursor:pointer;font-family:var(--mono);margin:0}button.cite:hover{bo
   <span class="clock" id="clk">00:00:00</span><span class="date" id="date"></span>
   <span class="spacer"></span>
   <span class="pill mode" id="modeB" data-m="idle" title="Where the events on screen come from"><i class="md"></i><b id="modeT">STARTING</b><span class="msub" id="modeS"></span></span>
-  <span class="pill cin" id="cinP" data-s="idle" title="CERT-In: report within 6 hours of detection. Counts from detected_at."><b id="cinT">CERT-In 6h: --:--:--</b></span>
+  <span class="pill cinp" id="cinP" data-s="idle" title="CERT-In: report within 6 hours of detection. Counts from detected_at."><b id="cinT">CERT-In 6h: --:--:--</b></span>
   <span class="pill"><span class="dot busy"></span><b id="pWork">0</b> working of 9</span>
   <span class="pill"><b id="pEvents">0</b> events</span>
   <span class="pill"><b id="pFiles">0</b> evidence</span>
@@ -1297,7 +1299,7 @@ function renderActions(){
     const names=['Proposed',autoA?'Auto':'Approved','Executed','Verified'];
     const steps=rej?[['done','✓','Proposed'],['no','✕','Rejected'],['off','','Executed'],['off','','Verified']]
       :fail?[['done','✓',names[0]],['done','✓',names[1]],['done','✓',names[2]],['no','✕','Verify failed']]
-      :names.map((n,j)=>[j<k||(j===k&&k===3)?'done':j===k?'cur':'',j<k||(j===k&&k===3)?'✓':'',n]);
+      :names.map((n,j)=>{const dn=j<k||(j===k&&(k===3||(autoA&&k===2)));return [dn?'done':j===k?'cur':'',dn?'✓':'',n]});
     const v=a.verify;
     const vrow=v?(v.ok?`<div class="vrow ok"><b>${esc(a.id)} contained: VERIFIED</b><code>(${esc(v.detail||'state re-queried')}${v.evidence_id?', '+esc(v.evidence_id):''})</code>${a.looped?'<span class="loop">↺ passed after a retry</span>':''}</div>`
       :`<div class="vrow bad"><b>${esc(a.id)}: FAILED → re-investigate</b><code>(${esc(v.detail||'state did not change')}${v.evidence_id?', '+esc(v.evidence_id):''})</code><span class="loop">↺ looping back to the Responder</span></div>`):'';
@@ -1433,7 +1435,7 @@ function showApproval(m){
   const acts=(m.actions||[]).map((x,i)=>Object.assign({id:'A'+(i+1)},typeof x==='string'?{label:x}:x));
   acts.forEach(x=>upsertAct(x,true));   // a new approval request for a failed action loops it back to Proposed
   renderActions();INC.phase='appr';
-  appr={acts,dec:{},auto:!!m.auto,timers:[],t0:performance.now(),done:false,replay:MODE==='replay',t120:Date.now()};
+  appr={acts,dec:{},auto:!!m.auto,timers:[],t0:performance.now(),done:false,replay:MODE==='replay',t120:Date.now(),rt:RP.cur!=null?RP.cur:RP.t};
   const A=AGM.Analyst;if(A&&!FF){A.status='working';A.act='Reviewing proposed actions'}
   const rec=appr.replay;
   $('apprRows').innerHTML=acts.map((x,i)=>`<div class="arowc${isHi(x.blast_radius)||isHi(x.criticality)?' hi':''}" data-i="${i}"><div class="t"><b>${esc(x.id)} · ${esc(x.label)}</b>${x.note?`<span class="n">${esc(x.note)}</span>`:''}</div><span class="ctl">${rec?'<span class="res wt">recorded decision pending…</span>':'<button class="ok" data-v="1">Approve</button> <button class="no" data-v="0">Reject</button>'}</span><div class="extra">${tagsHtml(x)}${warnHtml(x)}</div></div>`).join('');
@@ -1560,10 +1562,12 @@ function handleMsg(m0){
   else if(t==='report')onReport(m);
   else if(t==='meta')onMeta(m);
   else if(t==='rbac'){if(m.agents&&typeof m.agents==='object')RBAC=m.agents}
-  else if(t==='audit'){const e=normAudit(m);if(e)pushAudit(e);else auditAppend(m.agent||m.actor||'System',m.event||m.kind||'event',m.payload||{msg:m.msg||''})}}
+  else if(t==='audit'){let e=normAudit(m);if(e&&e._link&&CHAIN&&CHAIN[e.seq]&&CHAIN[e.seq].hash===e.hash)e=Object.assign({},CHAIN[e.seq]);   // stream carries digests only: use the full chain entry so the hash can be recomputed
+    if(e)pushAudit(e);else auditAppend(m.agent||m.actor||'System',m.event||m.kind||'event',m.payload||{msg:m.msg||''})}}
 
 // ── event sources: live WebSocket, recorded replay, scripted demo ─────────────
-const QS=new URLSearchParams(location.search),Q_REPLAY=QS.get('replay'),Q_WS=QS.get('ws'),Q_PUB=QS.get('pubkey');
+const QS=new URLSearchParams(location.search),Q_REPLAY=QS.get('replay'),Q_WS=QS.get('ws'),Q_PUB=QS.get('pubkey'),Q_CHAIN=QS.get('chain');
+let CHAIN=null;   // optional full chain entries (chain.jsonl) matching the replay's audit digests
 const IS_HTTP=/^https?:/.test(location.protocol);
 let ws=null,wsOpen=false,wsTries=0;
 function wsURL(){let u=Q_WS;
@@ -1609,6 +1613,10 @@ async function loadReplay(url){
   lines.sort((a,b)=>a.t_ms-b.t_ms);
   RP.lines=lines;RP.dur=lines[lines.length-1].t_ms+1500;RP.url=url;RP.ready=true;
   const base=url.split(/[?#]/)[0].split('/').pop().replace(/\.jsonl$/,'');RUN.id=base;
+  CHAIN=null;const linkOnly=lines.some(l=>l.event.type==='audit'&&l.event.payload===undefined);
+  const cu=Q_CHAIN||(linkOnly?url.split(/[?#]/)[0].replace(/\.jsonl$/,'.chain.jsonl'):'');
+  if(cu){try{const cr=await fetch(cu,{cache:'no-store'});if(cr.ok){CHAIN=(await cr.text()).split(/\r?\n/).filter(Boolean).map(x=>JSON.parse(x));
+      const rs=CHAIN.find(c=>c.kind==='run_start');if(rs&&rs.payload){if(!RUN.model&&rs.payload.model)RUN.model=String(rs.payload.model)}if(CHAIN[0]&&CHAIN[0].ts)RUN.date=String(CHAIN[0].ts).slice(0,10)}}catch(e){console.warn('chain not loaded',e)}}
   lines.forEach(l=>{if(l.event.type==='meta')onMeta(l.event)});   // badge and public key are known before playback starts
   return lines.length}
 function startReplay(){
@@ -1616,7 +1624,8 @@ function startReplay(){
   RP.t=0;RP.idx=0;RP.done=false;RP.playing=true;RP.last=performance.now();setStatus('REPLAYING');$('connDot').className='dot on';rpUi();rpTick()}
 function lines0(){RP.lines.forEach(l=>{if(l.event.type==='meta')onMeta(l.event)})}
 function rpFire(l){RP.cur=l.t_ms;try{handleMsg(l.event)}catch(err){console.error('replay event failed:',err,l)}finally{RP.cur=null}}
-function rpDue(){while(RP.idx<RP.lines.length&&RP.lines[RP.idx].t_ms<=RP.t)rpFire(RP.lines[RP.idx++])}
+function rpDue(){while(RP.idx<RP.lines.length&&RP.lines[RP.idx].t_ms<=RP.t)rpFire(RP.lines[RP.idx++]);
+  if(appr&&!appr.done&&appr.replay&&RP.t-appr.rt>4000)resolveDefaults()}   // recording has no explicit analyst decision: apply the defaults 4 s later
 function rpTick(){
   if(MODE!=='replay'||!RP.ready)return;const now=performance.now();
   if(RP.playing){RP.t=Math.min(RP.dur,RP.t+(now-RP.last)*RP.speed);rpDue();

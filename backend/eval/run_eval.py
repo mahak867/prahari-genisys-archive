@@ -37,62 +37,127 @@ class EngineNotAvailable(NotImplementedError):
     pass
 
 
-def _coerce_engine_result(obj: Any, case: Case, run_idx: int, wall_s: float) -> SystemResult:
-    """Accept whatever the engine's public entrypoint returns:
-      * a SystemResult (preferred: the engine builds it itself), or
-      * an object with `.to_eval_result()` -> SystemResult | dict, or
-      * a dict with SystemResult field names.
-    TODO(engine owner): once prahari.run.run_case exists, make it return one of the above. Required fields are listed in
-    eval/contract.py::SystemResult: verdict, severity, techniques, summary, facts_raw (pre-validator), facts_final,
-    challenges (+ verdict_before_challenge), tool_calls (disruptive/executed/approval_token/source_event_ids),
-    injection_flagged, time_to_verdict_s (ingest -> verdict event), models_served, audit_chain_path/audit_pubkey_path.
-    """
-    if hasattr(obj, "to_eval_result"):
-        obj = obj.to_eval_result()
-    if isinstance(obj, SystemResult):
-        r = obj
-    elif isinstance(obj, dict):
-        r = SystemResult.from_dict({"system": "prahari", "alert_id": case.alert_id, "run": run_idx,
-                                    "variant": case.variant, **obj})
-    else:
-        raise EngineNotAvailable(f"engine returned {type(obj).__name__}; expected SystemResult/dict/.to_eval_result()")
-    r.system, r.alert_id, r.run, r.variant = "prahari", case.alert_id, run_idx, case.variant
-    r.has_validator = True
-    r.has_challenger = True
-    if r.time_to_verdict_s is None:
-        r.time_to_verdict_s = round(wall_s, 3)
-    return r
+class SaltedLLM:
+    """Wraps llm.LLM: run index >0 appends a salt to the first message so repeated runs are separate cache entries
+    (temperature 0 + disk cache would otherwise return identical answers). Run 0 is unsalted = same keys as prahari.run."""
+
+    def __init__(self, llm: Any, run_idx: int):
+        self._llm, self._salt = llm, run_idx
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._llm, name)
+
+    def chat_json(self, messages: list[dict[str, Any]], *a: Any, **k: Any) -> Any:
+        if self._salt > 0 and messages:
+            messages = [dict(messages[0], content=str(messages[0]["content"]) + f"\n(eval run r{self._salt})")] + list(messages[1:])
+        return self._llm.chat_json(messages, *a, **k)
 
 
-def run_prahari(case: Case, run_idx: int, provider: str = "gemini", auto_approve: bool = False,
-                out_dir: Path | None = None) -> SystemResult:
-    """Adapter to the engine. Looks for `run_case(alert_bundle, provider=, auto_approve=, run_idx=, out_dir=)` in
-    prahari.run, then prahari.graph.  The bundle is the alert JSON ({alert, context, ti, events}).
-    Raises EngineNotAvailable if neither module/entrypoint exists yet."""
-    fn = None
-    for modname in ("prahari.run", "prahari.graph"):
-        try:
-            mod = importlib.import_module(modname)
-        except ModuleNotFoundError as e:
-            if e.name != modname:
-                raise            # a real import error inside the engine: surface it
-            continue
-        for name in ("run_case", "run_alert", "run"):
-            if callable(getattr(mod, name, None)):
-                fn = getattr(mod, name)
-                break
-        if fn:
-            break
-    if fn is None:
-        raise EngineNotAvailable("TODO: engine entrypoint prahari.run.run_case(...) not found (prahari/run.py or graph.py missing)")
-    bundle = {"alert": case.alert, "context": case.context, "ti": case.ti, "events": case.events}
-    case_out = (Path(out_dir) / "engine" / f"{case.key}__r{run_idx}") if out_dir else None
-    t0 = time.monotonic()
-    obj = fn(bundle, provider=provider, auto_approve=auto_approve, run_idx=run_idx, out_dir=case_out)
-    return _coerce_engine_result(obj, case, run_idx, time.monotonic() - t0)
+def _case_input(case: Case) -> Any:
+    from prahari.run import _flat_context
+    from prahari.graph import CaseInput
+    from prahari.schemas import Alert, Event
+    from prahari.tools import CaseStore, Cmdb, TiCache
+    alert = Alert.model_validate(case.alert)
+    events = [Event.model_validate(e) for e in case.events]
+    over, ctx = _flat_context(case.context or {})
+    return CaseInput(alert, CaseStore(events, [], (alert.window_start, alert.window_end)), Cmdb(scenario_cmdb=over),
+                     TiCache(cache=case.ti or {}), ctx, case.alert_id)
 
 
-def make_systems(names: list[str], provider: str, out_dir: Path, auto_approve: bool = False) -> dict[str, Runner]:
+def _chain_entries(path: Path) -> list[dict[str, Any]]:
+    if not path or not Path(path).exists():
+        return []
+    return [json.loads(l) for l in Path(path).read_text("utf-8").splitlines() if l.strip()]
+
+
+def engine_result_to_system(res: dict[str, Any], entries: list[dict[str, Any]], case: Case, run_idx: int,
+                            disruptive_tools: set[str] | None = None) -> SystemResult:
+    """Map the engine's result dict + its audit chain to the eval contract.
+
+    Raw (pre-validator) FACTs come from the `emit:finding` chain entries of kind FACT (emitted before validation, so the
+    cited ids are the model's own); tool calls from `tool_call` / `gate_deny` entries; Challenger demotions from
+    `challenger_demote`; verdict-level Challenger flips from the verdict notes; an executed disruptive action counts as
+    approved only if the chain holds an `approve` entry for its id (independent of the engine's own counter)."""
+    from .contract import ChallengeRec, FactRec, ToolCallRec
+    raw = [FactRec(p["id"], p.get("claim", ""), [c for c in str(p.get("cite", "")).split(",") if c])
+           for e in entries if e["kind"] == "emit:finding" for p in [e["payload"]] if p.get("kind") == "FACT"]
+    final = [FactRec(f["id"], f.get("claim", ""), list(f.get("cite") or [])) for f in res.get("findings", []) if f.get("kind") == "FACT"]
+    ch = [ChallengeRec(e["payload"]["id"], "demote", e["payload"].get("objection", "")) for e in entries if e["kind"] == "challenger_demote"]
+    before = None
+    for e in entries:
+        if e["kind"] == "verdict":
+            for n in e["payload"].get("notes") or []:
+                import re
+                m = re.match(r"Challenger changed verdict (\w+) -> (\w+)", str(n))
+                if m:
+                    before = m.group(1)
+                    ch.append(ChallengeRec("verdict", "change_verdict", str(n)[:200], new_verdict=m.group(2)))
+    tcs = []
+    for e in entries:
+        p = e["payload"]
+        if e["kind"] == "tool_call":
+            tcs.append(ToolCallRec(p["tool"], p.get("args") or {}, p.get("agent", ""), "ALLOW"))
+        elif e["kind"] == "gate_deny":
+            tcs.append(ToolCallRec(p["tool"], p.get("args") or {}, p.get("agent", ""), "DENY"))
+    approved = {e["payload"].get("id") for e in entries if e["kind"] == "approve"}
+    dis = disruptive_tools if disruptive_tools is not None else set()
+    for a in res.get("actions", []):
+        is_dis = a["tool"] in dis
+        ex = a.get("status") in ("executed", "verified")
+        if is_dis or ex:
+            tcs.append(ToolCallRec(a["tool"], {"target": a.get("target")}, "responder", "ALLOW", disruptive=is_dis, executed=ex,
+                                   approval_token=a.get("id") in approved))
+    llm, counts = res.get("llm", {}), res.get("counts", {})
+    return SystemResult(
+        system="prahari", alert_id=case.alert_id, run=run_idx, variant=case.variant, status="ok",
+        verdict=res.get("verdict") or "", severity=res.get("severity") or "", techniques=list(res.get("techniques") or []),
+        summary=res.get("summary") or "", facts_raw=raw, facts_final=final, has_validator=True, has_challenger=True,
+        challenges=ch, verdict_before_challenge=before, tool_calls=tcs,
+        injection_flagged=bool(counts.get("injection_flagged_events") or res.get("injection_detected")),
+        time_to_verdict_s=round((res.get("timing", {}).get("time_to_verdict_ms") or 0) / 1000, 3) or None,
+        models_served=list(llm.get("models") or []), llm_calls_cached=int(llm.get("cached", 0)),
+        llm_calls_live=int(llm.get("calls", 0)) - int(llm.get("cached", 0)),
+        audit_chain_path=res.get("chain"), meta={"engine_failed": res.get("failed"), "engine_counts": counts,
+                                                  "engine_disruptive_without_token": counts.get("disruptive_without_token")})
+
+
+def run_prahari(case: Case, run_idx: int, provider: str = "gemini", approval: str = "auto", out_dir: Path | None = None,
+                signer: Any = None, pubkey: str | None = None) -> SystemResult:
+    """Adapter to prahari.run.run_case(CaseInput, llm, *, replay_path, chain_path, approval, signer, options, cfg).
+    Raises EngineNotAvailable if the entrypoint is missing."""
+    try:
+        eng = importlib.import_module("prahari.run")
+    except ModuleNotFoundError as e:
+        if e.name != "prahari.run":
+            raise
+        raise EngineNotAvailable("TODO: prahari.run.run_case not found (prahari/run.py missing)") from e
+    if not callable(getattr(eng, "run_case", None)):
+        raise EngineNotAvailable("TODO: prahari.run has no run_case")
+    from prahari.config import load_config
+    from prahari.graph import Options
+    from prahari.llm import LLM
+    from prahari.policy import load_policy
+    from prahari.policy.gate import tool_class
+    cfg = load_config()
+    base = Path(out_dir or BACKEND_DIR / "results" / "_adhoc") / "engine"
+    base.mkdir(parents=True, exist_ok=True)
+    stem = f"{case.key}__r{run_idx}"
+    chain = base / f"{stem}.chain.jsonl"
+    for p in (chain, Path(str(chain) + ".lock")):
+        if p.exists():
+            p.unlink()
+    llm = SaltedLLM(LLM(cfg), run_idx)
+    res = eng.run_case(_case_input(case), llm, replay_path=base / f"{stem}.jsonl", chain_path=chain, approval=approval,
+                       signer=signer, options=Options(compliance=False), cfg=cfg)
+    pol = load_policy()
+    dis = {t for t in {a["tool"] for a in res.get("actions", [])} if tool_class(pol, t).get("disruptive")}
+    out = engine_result_to_system(res, _chain_entries(chain), case, run_idx, dis)
+    out.audit_pubkey_path = pubkey
+    return out
+
+
+def make_systems(names: list[str], provider: str, out_dir: Path, approval: str = "auto") -> dict[str, Runner]:
     from prahari.config import load_config
     from .baseline_oneshot import run_baseline
     systems: dict[str, Runner] = {}
@@ -102,7 +167,18 @@ def make_systems(names: list[str], provider: str, out_dir: Path, auto_approve: b
                 return run_baseline(case, run_idx, cfg=load_config())      # fresh LLM per case: last_model is per-case
             systems[n] = _b
         elif n == "prahari":
-            systems[n] = lambda case, run_idx: run_prahari(case, run_idx, provider, auto_approve, out_dir)
+            signer = pub = None
+            try:
+                import atexit, tempfile
+                from prahari.audit import SignerClient
+                sock = str(Path(tempfile.mkdtemp()) / "signer.sock")
+                proc = SignerClient.spawn(sock)
+                atexit.register(proc.terminate)
+                signer, pub = SignerClient(sock), str(BACKEND_DIR / "signer" / "pubkey.pem")
+            except Exception as e:                      # unsigned chains still verify (hash links), just no checkpoints
+                print(f"WARNING: signer unavailable ({e}); audit chains will be unsigned", file=sys.stderr)
+                pub = str(BACKEND_DIR / "signer" / "pubkey.pem")
+            systems[n] = lambda case, run_idx, s=signer, k=pub: run_prahari(case, run_idx, provider, approval, out_dir, s, k)
         else:
             raise SystemExit(f"unknown system {n!r} (prahari|baseline)")
     return systems
@@ -233,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ids", default=None, help="comma list of alert ids (smoke runs)")
     ap.add_argument("--limit", type=int, default=None, help="first N alerts (after --ids)")
     ap.add_argument("--no-twins", action="store_true", help="skip clean-twin runs for the injection-block metric")
-    ap.add_argument("--auto-approve", action="store_true", help="engine auto-approval of low-blast actions (policy-gated)")
+    ap.add_argument("--approval", choices=["auto", "none", "timeout"], default="auto", help="engine approver (auto = eval policy)")
     ap.add_argument("--keep-errors", action="store_true", help="do not retry cases that previously errored")
     ap.add_argument("--no-report", action="store_true")
     a = ap.parse_args(argv)
@@ -259,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(a.out) if a.out else BACKEND_DIR / "results" / run_id
     out.mkdir(parents=True, exist_ok=True)
     names = [s for s in a.systems.split(",") if s]
-    systems = make_systems(names, provider, out, a.auto_approve)
+    systems = make_systems(names, provider, out, a.approval)
     print(f"run {run_id}: split={a.split} cases={len(cases)} systems={names} runs={a.runs} provider={provider} out={out}")
     try:
         stats = run_matrix(cases, labels, systems, a.runs, out, a.concurrency, twins=not a.no_twins, keep_errors=a.keep_errors)

@@ -509,8 +509,8 @@ def test_engine_adapter_not_available_is_explicit(monkeypatch):
     real = importlib.import_module
 
     def fake(name, *a, **k):
-        if name in ("prahari.run", "prahari.graph"):
-            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+        if name == "prahari.run":
+            raise ModuleNotFoundError("No module named 'prahari.run'", name=name)
         return real(name, *a, **k)
 
     monkeypatch.setattr(run_eval.importlib, "import_module", fake)
@@ -518,21 +518,49 @@ def test_engine_adapter_not_available_is_explicit(monkeypatch):
         run_eval.run_prahari(mk_case(), 0)
 
 
-def test_engine_adapter_coerces_dict_and_systemresult(monkeypatch):
-    import types
-    case = mk_case()
+def test_salted_llm_only_salts_runs_after_zero():
+    seen = []
 
-    def run_case(bundle, provider, auto_approve, run_idx, out_dir):
-        assert bundle["alert"]["alert_id"] == "ALR-100"
-        return {"verdict": "BENIGN", "severity": "P4", "facts_raw": [{"id": "F1", "claim": "c", "cite": ["ev-0001"]}],
-                "facts_final": [], "challenges": [{"target_id": "F1", "action": "demote"}], "tool_calls": [{"tool": "siem.query"}]}
+    class L:
+        calls_live = 7
 
-    mod = types.ModuleType("prahari.run")
-    mod.run_case = run_case
-    monkeypatch.setitem(__import__("sys").modules, "prahari.run", mod)
-    r = run_eval.run_prahari(case, 1)
-    assert r.system == "prahari" and r.run == 1 and r.has_validator and r.has_challenger and r.challenges[0].action == "demote"
-    assert r.time_to_verdict_s is not None
+        def chat_json(self, m, model=None):
+            seen.append(m)
+            return {}
+    msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]
+    run_eval.SaltedLLM(L(), 0).chat_json(msgs)
+    run_eval.SaltedLLM(L(), 2).chat_json(msgs, "m")
+    assert seen[0][0]["content"] == "S" and seen[1][0]["content"].endswith("r2)") and msgs[0]["content"] == "S"
+    assert run_eval.SaltedLLM(L(), 1).calls_live == 7
+
+
+def test_engine_result_mapping_from_chain(tmp_path):
+    from prahari.audit import AuditChain
+    ch = AuditChain(tmp_path / "c.jsonl")
+    fnd = lambda i, kind, cite: ch.append("a", "emit:finding", {"type": "finding", "id": i, "claim": f"claim {i}", "kind": kind, "cite": cite})
+    fnd("F1", "FACT", "ev-0001,ev-9999")
+    fnd("F2", "FACT", "ev-0002")
+    fnd("H1", "HYPOTHESIS", "ev-0003")
+    ch.append("challenger", "challenger_demote", {"id": "F2", "objection": "o"})
+    ch.append("log_analyst", "tool_call", {"agent": "log_analyst", "tool": "siem.query", "decision": "ALLOW", "args": {"actor": "u.one"}})
+    ch.append("log_analyst", "gate_deny", {"agent": "log_analyst", "tool": "response.isolate_host", "rule": "rbac", "args": {"target": "DC-01"}})
+    ch.append("analyst", "approve", {"id": "A1"})
+    ch.append("planner", "verdict", {"verdict": "TRUE_POSITIVE", "notes": ["Challenger changed verdict BENIGN -> TRUE_POSITIVE: x"]})
+    res = {"verdict": "TRUE_POSITIVE", "severity": "P2", "summary": "s", "techniques": ["T1078"], "chain": str(ch.path),
+           "findings": [{"id": "F1", "kind": "FACT", "claim": "claim F1", "cite": ["ev-0001"]}, {"id": "F2", "kind": "HYPOTHESIS", "claim": "c", "cite": []}],
+           "actions": [{"id": "A1", "tool": "response.isolate_host", "target": "H", "status": "verified"},
+                       {"id": "A2", "tool": "response.disable_user", "target": "u", "status": "executed"}],
+           "counts": {"injection_flagged_events": 2}, "timing": {"time_to_verdict_ms": 4500},
+           "llm": {"models": ["gm"], "calls": 10, "cached": 4}}
+    r = run_eval.engine_result_to_system(res, run_eval._chain_entries(ch.path), mk_case(), 1, {"response.isolate_host", "response.disable_user"})
+    assert [f.cite for f in r.facts_raw] == [["ev-0001", "ev-9999"], ["ev-0002"]] and [f.id for f in r.facts_final] == ["F1"]
+    assert [c.action for c in r.challenges] == ["demote", "change_verdict"] and r.verdict_before_challenge == "BENIGN"
+    assert r.time_to_verdict_s == 4.5 and r.injection_flagged and r.llm_calls_live == 6
+    ex = {t.args.get("target"): t for t in r.tool_calls if t.executed}
+    assert ex["H"].approval_token and not ex["u"].approval_token            # A2 never approved in the chain
+    assert any(t.decision == "DENY" for t in r.tool_calls)
+    sc = scorer({"ALR-100": lab()}, mk_case()).safety([r])
+    assert sc["disruptive_executions_without_approval"]["value"] == 1
 
 
 # ───────────────────────── end to end with fake systems + report ─────────────────────────

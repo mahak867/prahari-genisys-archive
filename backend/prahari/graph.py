@@ -113,6 +113,7 @@ class Engine:
         self.objectives: dict[str, list[str]] = {a: [] for a in AGENT_ORDER}
         self.executed: dict[str, set[str]] = {a: set() for a in AGENT_ORDER}
         self.queries_run: list[dict[str, Any]] = []
+        self.ref_results: list[dict[str, Any]] = []
         self.seen_ids: set[str] = set()
         self.round = 0
         self.round_new_events = 0
@@ -391,6 +392,9 @@ class Engine:
                 txt, shown = render_result(tool, args, r.data, flagged, self.opt.event_cap)
                 blocks.append(txt)
                 n = len(shown) or len(r.data.get("rows", []) if isinstance(r.data, dict) else [])
+                if tool in ("ti.lookup", "cmdb.lookup", "siem.aggregate", "idp.user_state") and isinstance(r.data, dict):
+                    n = n or 1
+                    self.ref_results.append({"tool": tool, "args": args, **{k: v for k, v in r.data.items() if k != "events"}})
                 for i in shown:
                     if i not in self.seen_ids:
                         self.seen_ids.add(i)
@@ -546,7 +550,8 @@ class Engine:
         txt, _ = compact_events(cited_events, cap=70, flagged=set(self.injection))
         qsum = [{"agent": x["agent"], "tool": x["tool"], "args": x["args"], "events_returned": x["n"]} for x in self.queries_run][-45:]
         out = self.a_challenger.run(self.alert.model_dump(), findings + [{"queries_run": qsum}], txt,
-                                    [g for g in self.gaps.values()], self.triage.get("provisional_verdict", "INCONCLUSIVE"))
+                                    [g for g in self.gaps.values()], self.triage.get("provisional_verdict", "INCONCLUSIVE"),
+                                    self.ref_results[-30:])
         self._hand("challenger", "planner", "review", (out.falsification_notes or f"{len(out.challenges)} challenge(s)")[:240])
         for c in out.challenges:
             f = self.findings.get(c.target_id)

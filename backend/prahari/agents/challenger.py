@@ -9,9 +9,10 @@ class ChallengerAgent(Agent):
     prompt_names = ("challenger",)
     out_model = ChallengerOut
 
-    def run(self, alert: dict, findings: list[dict], cited_text: str, gaps: list[dict], working_verdict: str) -> ChallengerOut:
+    def run(self, alert: dict, findings: list[dict], cited_text: str, gaps: list[dict], working_verdict: str, reference: list[dict] | None = None) -> ChallengerOut:
         user = ("ALERT\n" + jdump(alert) + f"\n\nWORKING VERDICT (triage hypothesis): {working_verdict}\n\nFINDINGS (FACT and HYPOTHESIS)\n" +
-                jdump(findings) + "\n\nOPEN GAPS\n" + jdump(gaps) + "\n\nCITED EVENTS\n" + cited_text)
+                jdump(findings) + "\n\nOPEN GAPS\n" + jdump(gaps) + "\n\nTRUSTED REFERENCE RESULTS (code-computed: TI cache, CMDB, aggregates, IdP state)\n" +
+                jdump(reference or []) + "\n\nCITED EVENTS\n" + cited_text)
         return self.call(user)
 
 

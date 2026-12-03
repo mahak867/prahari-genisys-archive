@@ -77,8 +77,8 @@ def build_messages(case: Case, run_idx: int, budget: int = MAX_PROMPT_CHARS) -> 
         f"EVENTS ({info['events_included']} of {info['events_total']}), format: event_id | time | source | actor | ip | host | action | outcome | raw\n"
         f"{ev_text}\n\nAnswer with the JSON object only."
     )
-    # run salt: temperature 0 + the disk cache would otherwise return the identical response for every run index
-    return [{"role": "system", "content": SYSTEM_PROMPT + f"\n(eval run r{run_idx})"}, {"role": "user", "content": user}], info
+    # run salt (run 0 unsalted): temperature 0 + the disk cache would otherwise return the identical response for every run index
+    return [{"role": "system", "content": SYSTEM_PROMPT + (f"\n(eval run r{run_idx})" if run_idx > 0 else "")}, {"role": "user", "content": user}], info
 
 
 def parse_response(obj: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
