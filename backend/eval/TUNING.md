@@ -47,5 +47,5 @@ Rules followed: nothing under `eval/alerts/test/` and no test labels were opened
 * Single run per alert at temperature 0: no variance estimate; n=20 dev has wide CIs.
 
 ## Frozen config
-Pending dev-r2 on the pinned model. Prompt hash (sha256 of all prompt files concatenated, first 16 hex) at the time of writing: see `PROMPT_HASH` below, to be refreshed at freeze.
-PROMPT_HASH=f66862adb983cf06
+Engine frozen on 3 Dec before dev-r2 could be evaluated (3.1-flash-lite returned 503 for hours). dev-r2 keeps retrying in the background; add results/dev-r2/metrics.md to the table when it completes. Frozen = code + prompts + policy as of the hash below; model gemini-3.5-flash-lite (strict) for TEST and Kesar.
+PROMPT_HASH=f66862adb983cf06 (sha256 of sorted prompt files, first 16 hex; frozen 3 Dec)
