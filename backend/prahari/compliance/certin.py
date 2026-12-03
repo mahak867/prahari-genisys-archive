@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .case import CaseContext, assets
-from .clock import certin_clock, fmt, parse_ts
+from .clock import UTC, certin_clock, fmt, parse_ts
 from .common import (Block, Draft, Dropped, Field_, Phraser, build_section, check_text, facts_mentioning, to_fill)
 
 CERTIN_EMAIL = "incident@cert-in.org.in"
@@ -93,7 +93,7 @@ def generate_certin(ctx: CaseContext, phraser: Phraser | None = None) -> Draft:
     occ = ctx.occurred_at
     b3 = Block("timing", "3. Timing", [
         F("Time of occurrence", fmt(parse_ts(occ)) if occ else "", "case metadata", "time of occurrence (earliest malicious event)"),
-        Field_("Time of detection (clock start)", f"{fmt(clk.start)} / {fmt(clk.start, __import__('datetime').timezone.utc)}", "case metadata"),
+        Field_("Time of detection (clock start)", f"{fmt(clk.start)} / {fmt(clk.start, UTC)}", "case metadata"),
         Field_("Reporting deadline (detection + 6 h)", f"{fmt(clk.deadline)} / {clk.as_dict()['deadline_utc']}", "computed"),
     ])
 

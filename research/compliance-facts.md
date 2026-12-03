@@ -1,0 +1,12 @@
+# Compliance facts: resolution of PLAN section 12 V2-V5
+
+Status date 2026-12-03. **Caveat:** government hosts (cert-in.org.in, meity.gov.in, pib.gov.in) were unreachable from the build session; findings rest on search results and law-firm/reproduction sites. A human must open the primary PDFs listed in `backend/prahari/compliance/SOURCES.md` before 6 Dec. Not legal advice.
+
+| Item | Claim | Verdict | Notes / what to write on the slide |
+|---|---|---|---|
+| V2 | DPDP breach-notification and security-safeguard duties apply from ~13 May 2027 | **Verified as arithmetic (secondary), with a caveat** | Rules notified mid-Nov 2025 (13 or 14 Nov; sources differ); Rule 1(4) brings rules 3, 5-16, 22, 23 into force 18 months later, so 13/14 May 2027. The date is not printed in the Rules. Say "from about May 2027 (18 months after notification)". Rule 6 (safeguards) and Rule 7 (breach) are in that tranche. **Important for the demo:** the Kesar case is dated 14 Jan 2027, i.e. before commencement; the DPDP draft prints a "readiness exercise, not yet a statutory filing" banner. |
+| V3 | DPDP penalty up to Rs 250 crore | **Verified (secondary)**, with a nuance | Schedule: up to Rs 250 cr for failure to take reasonable security safeguards (s.8(5)). Failure to notify the Board/Data Principals of a breach (s.8(6)) is up to **Rs 200 cr**. These are ceilings set by the Board after inquiry. |
+| V4 | CERT-In 6-hour directions, 28 Apr 2022, exact citation | **Verified (secondary)** | "Directions under sub-section (6) of section 70B of the IT Act, 2000 relating to information security practices, procedure, prevention, response and reporting of cyber incidents for Safe & Trusted Internet", No. 20(3)/2022-CERT-In, 28 Apr 2022 (file number from memory; confirm on PDF). Report within 6 h of noticing; Annexure I has 20 incident types; logs kept rolling 180 days. Reporting address incident@cert-in.org.in **could not be verified** in-session. Effective date is disputed (28 Apr vs 27/28 Jun 2022): cite the issue date only. |
+| V5 | CERT-In ~29.44 lakh incidents in 2025 (22.68 lakh in 2024) | **2025 verified (secondary); 2024 could not verify** | 29,44,248 in 2025 (14,02,809 in 2021), per Lok Sabha reply reported by PTI (Mar 2026) and PIB (Jan 2026). 22.68 lakh for 2024 appeared nowhere; check Lok Sabha AU4482 table or drop the comparison. |
+
+Detailed contents and sources: `backend/prahari/compliance/SOURCES.md`.
