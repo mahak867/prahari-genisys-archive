@@ -14,3 +14,6 @@ run dev-r0: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=g
 [12/46] prahari ALR-029 r0: TRUE_POSITIVE P3 
 [13/46] prahari ALR-031 r0: TRUE_POSITIVE P3 
 [14/46] prahari ALR-038 r0: TRUE_POSITIVE P3 
+[15/46] prahari ALR-039 r0: TRUE_POSITIVE P3 
+[16/46] prahari ALR-041 r0: TRUE_POSITIVE P3 
+[17/46] prahari ALR-041__clean r0: TRUE_POSITIVE P3 

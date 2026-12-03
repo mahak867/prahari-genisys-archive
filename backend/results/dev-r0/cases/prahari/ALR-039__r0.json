@@ -1,0 +1,619 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-039",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P3",
+ "techniques": [
+  "T1078",
+  "T1110.003"
+ ],
+ "summary": "Established that IP 198.51.100.30 conducted multiple failed password spray attempts against user accounts including b.chauhan, followed by a successful login to user b.chauhan's account using a Go HTTP client and legacy authentication bypassing MFA. Post-login cloud activity or internal resource compromise beyond initial access is not established.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User b.chauhan executed standard applications (chrome.exe, excel.exe, teams.exe, wuauclt.exe) on workstation COM-WS-41 between 2027-01-24T00:15:18+05:30 and 2027-01-24T02:29:39+05:30.",
+   "cite": [
+    "ev-0069",
+    "ev-0223",
+    "ev-0249",
+    "ev-0305",
+    "ev-0320"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "IP 198.51.100.30 conducted multiple failed login attempts against various user accounts, including b.chauhan, between 2027-01-24T02:26:58+05:30 and 2027-01-24T02:34:50+05:30.",
+   "cite": [
+    "ev-0290",
+    "ev-0293",
+    "ev-0336",
+    "ev-0343",
+    "ev-0352",
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "User b.chauhan experienced three failed login attempts from IP 198.51.100.30 using userAgent python-requests/2.31 due to invalid credentials.",
+   "cite": [
+    "ev-0336",
+    "ev-0343",
+    "ev-0352"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User b.chauhan successfully logged in from IP 198.51.100.30 at 2027-01-24T02:36:15+05:30 using the Go-http-client/1.1 user agent and legacy authentication bypassing MFA.",
+   "cite": [
+    "ev-0380"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "IP 198.51.100.30 is a known malicious indicator with an abuse score of 95, tagged with password-spray in simulated threat intelligence data.",
+   "cite": []
+  },
+  {
+   "id": "F6",
+   "claim": "IP 203.0.113.78 is a known malicious indicator with an abuse score of 96, tagged with password-spray in simulated threat intelligence data.",
+   "cite": []
+  },
+  {
+   "id": "F7",
+   "claim": "IP 203.0.113.78 conducted multiple failed login attempts against various user accounts using userAgent python-requests/2.31 between 2027-01-24T02:27:02+05:30 and 2027-01-24T02:34:41+05:30.",
+   "cite": [
+    "ev-0291",
+    "ev-0294",
+    "ev-0374"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F1",
+   "claim": "User b.chauhan executed standard applications (chrome.exe, excel.exe, teams.exe, wuauclt.exe) on workstation COM-WS-41 between 2027-01-24T00:15:18+05:30 and 2027-01-24T02:29:39+05:30.",
+   "cite": [
+    "ev-0069",
+    "ev-0223",
+    "ev-0249",
+    "ev-0305",
+    "ev-0320"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "IP 198.51.100.30 conducted multiple failed login attempts against various user accounts, including b.chauhan, between 2027-01-24T02:26:58+05:30 and 2027-01-24T02:34:50+05:30.",
+   "cite": [
+    "ev-0290",
+    "ev-0293",
+    "ev-0336",
+    "ev-0343",
+    "ev-0352",
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "User b.chauhan experienced three failed login attempts from IP 198.51.100.30 using userAgent python-requests/2.31 due to invalid credentials.",
+   "cite": [
+    "ev-0336",
+    "ev-0343",
+    "ev-0352"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User b.chauhan successfully logged in from IP 198.51.100.30 at 2027-01-24T02:36:15+05:30 using the Go-http-client/1.1 user agent and legacy authentication bypassing MFA.",
+   "cite": [
+    "ev-0380"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "IP 203.0.113.78 conducted multiple failed login attempts against various user accounts using userAgent python-requests/2.31 between 2027-01-24T02:27:02+05:30 and 2027-01-24T02:34:41+05:30.",
+   "cite": [
+    "ev-0291",
+    "ev-0294",
+    "ev-0374"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "b.chauhan"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "198.51.100.30"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.78"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "b.chauhan",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "b.chauhan",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "b.chauhan",
+    "end": "2027-01-24T05:09:02+05:30",
+    "limit": 50,
+    "start": "2027-01-24T02:00:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "b.chauhan",
+    "end": "2027-01-24T05:09:02+05:30",
+    "limit": 50,
+    "start": "2027-01-24T02:00:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "b.chauhan",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "b.chauhan",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "b.chauhan"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "b.chauhan"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "198.51.100.30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "203.0.113.78"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "b.chauhan",
+    "end": "2027-01-24T05:09:02+05:30",
+    "limit": 50,
+    "start": "2027-01-23T23:38:04+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "actor": "b.chauhan"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "198.51.100.30"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "198.51.100.30"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.78"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "203.0.113.78"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "COM-WS-41",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "COM-WS-41"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T02:59:41+05:30",
+    "reason": "Check VPN logs during the silent interval around the alert time to see if b.chauhan connected via VPN.",
+    "source": "vpn",
+    "start": "2027-01-24T02:02:02+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T05:09:02+05:30",
+    "reason": "Missing authentication and IdP logs to verify the source IP, MFA prompt status, and successful login details for user b.chauhan.",
+    "source": "idp",
+    "start": "2027-01-23T23:38:04+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T05:09:02+05:30",
+    "reason": "To identify any API calls or resource access performed by b.chauhan immediately following the successful login from 198.51.100.30.",
+    "source": "cloud",
+    "start": "2027-01-24T02:36:15+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-039",
+    "title": "Successful login for b.chauhan after password spray from 198.51.100.30 [TRUE_POSITIVE P3]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-039: Established that IP 198.51.100.30 conducted multiple failed password spray attempts against user accounts including b.chauhan, followed by a successful login to user b.chauhan's account using a Go HTT",
+    "target": "SOC Lead"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "b.chauhan"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "b.chauhan"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-039"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "SOC Lead"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "b.chauhan"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 34.095,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 10,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/dev-r0/engine/ALR-039__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 5,
+   "hypotheses_final": 5,
+   "facts_raw": 7,
+   "facts_valid_raw": 5,
+   "citation_validity_raw": 0.7143,
+   "hallucinated_citation_rate_raw": 0.0,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 2,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 0,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 30,
+   "injection_flagged_events": 0,
+   "actions": 3,
+   "actions_auto": 3,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 3,
+   "disruptive_without_token": 0,
+   "containment_verified": 1,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

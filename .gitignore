@@ -13,3 +13,4 @@ backend/signer/.keys/
 .keys/
 .pytest_cache/
 prahari-ui/screens/x-*.png
+*.chain.jsonl.lock
