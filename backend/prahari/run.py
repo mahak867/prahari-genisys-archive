@@ -73,12 +73,20 @@ def make_approver(kind: str, policy: dict):
 
 def run_case(case: CaseInput, llm: Any, *, replay_path: str | Path | None = None, chain_path: str | Path | None = None,
              approver: Any = None, approval: str = "auto", signer: Any = None, options: Options | None = None,
-             cfg: Config | None = None, listeners: list | None = None, sim: Any = None) -> dict[str, Any]:
+             cfg: Config | None = None, listeners: list | None = None, sim: Any = None, run_id: str = "") -> dict[str, Any]:
     policy = load_policy()
     chain = AuditChain(chain_path, signer=signer, checkpoint_every=10) if chain_path else None
     em = Emitter(replay_path, chain)
     for fn in listeners or []:
         em.listeners.append(fn)
+    pem = ""
+    try:
+        pem = (BACKEND_DIR / "signer" / "pubkey.pem").read_text() if signer else ""
+    except OSError:
+        pass
+    em.meta(run_id=run_id or case.scenario, model=getattr(getattr(llm, "cfg", None), "model", "?"),
+            date=datetime.now().isoformat(timespec="seconds"), case_id=case.alert.alert_id, detected_at=case.alert.time,
+            pubkey_pem=pem, provider=getattr(getattr(llm, "cfg", None), "provider", "?"))
     eng = Engine(case, llm, em, approver or make_approver(approval, policy), policy, options, sim=sim,
                  model_challenger=(cfg.model_challenger if cfg and cfg.model_challenger != cfg.model else None))
     try:
@@ -122,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--emit", default=None, help="replay JSONL path (default replays/<run>.jsonl)")
     ap.add_argument("--approval", choices=["auto", "none", "timeout"], default="auto",
                     help="auto: eval/demo policy; none: reject all; timeout: simulate no human answer")
-    ap.add_argument("--signer", action="store_true", help="sign audit checkpoints through the separate signer process")
+    ap.add_argument("--no-signer", action="store_true", help="skip signed checkpoints (default: signer process on)")
     ap.add_argument("--no-selftest", action="store_true")
     ap.add_argument("--no-compliance", action="store_true")
     a = ap.parse_args(argv)
@@ -138,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         if p.exists():
             p.unlink()
     signer = proc = None
-    if a.signer:
+    if not a.no_signer:
         import tempfile
         sock = str(Path(tempfile.mkdtemp()) / "signer.sock")
         proc = SignerClient.spawn(sock)
@@ -147,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     t0 = time.monotonic()
     llm = LLM(cfg)
     try:
-        res = run_case(case, llm, replay_path=replay, chain_path=chain, approval=a.approval, signer=signer, options=opts, cfg=cfg)
+        res = run_case(case, llm, replay_path=replay, chain_path=chain, approval=a.approval, signer=signer, options=opts, cfg=cfg, run_id=run_id)
     finally:
         if proc:
             proc.terminate()

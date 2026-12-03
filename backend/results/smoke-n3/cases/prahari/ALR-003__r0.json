@@ -1,0 +1,518 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-003",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P3",
+ "techniques": [
+  "T1078",
+  "T1621"
+ ],
+ "summary": "The facts establish that user x.ojha's account was targeted by an MFA push flood from IP 203.0.113.18, consisting of 9 prompts (resulting in timeouts and denials) ending in a successful approval and subsequent session start. What is NOT established is any downstream malicious payload execution, data exfiltration, or further post-compromise activity, as endpoint and cloud logs for the post-authentication window are missing.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "An MFA push flood involving 9 prompts followed by a successful login occurred for user x.ojha from IP 203.0.113.18 at 2027-01-05T04:06:35+05:30.",
+   "cite": [
+    "ALR-003"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User x.ojha successfully authenticated with a password from IP 203.0.113.18 at 2027-01-05T04:02:24+05:30.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "An MFA push flood sequence of 9 prompts originated from IP 203.0.113.18 targeting user x.ojha between 2027-01-05T04:02:52+05:30 and 2027-01-05T04:06:02+05:30, resulting in 3 timeouts, 5 denials, and 1 final success.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "A session start event occurred for user x.ojha immediately following the successful MFA push approval from IP 203.0.113.18 at 2027-01-05T04:06:05+05:30.",
+   "cite": [
+    "ev-0204"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "IP 203.0.113.18 is known in simulated threat intelligence with an abuse score of 83 and tags for credential-stuffing.",
+   "cite": []
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F2",
+   "claim": "User x.ojha successfully authenticated with a password from IP 203.0.113.18 at 2027-01-05T04:02:24+05:30.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "An MFA push flood sequence of 9 prompts originated from IP 203.0.113.18 targeting user x.ojha between 2027-01-05T04:02:52+05:30 and 2027-01-05T04:06:02+05:30, resulting in 3 timeouts, 5 denials, and 1 final success.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "A session start event occurred for user x.ojha immediately following the successful MFA push approval from IP 203.0.113.18 at 2027-01-05T04:06:05+05:30.",
+   "cite": [
+    "ev-0204"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "x.ojha"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.18"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "x.ojha",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "x.ojha",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "x.ojha",
+    "end": "2027-01-05T06:00:00+05:30",
+    "start": "2027-01-05T04:00:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "x.ojha",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "x.ojha",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "x.ojha"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "x.ojha"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "203.0.113.18"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "x.ojha",
+    "end": "2027-01-05T04:30:00+05:30",
+    "start": "2027-01-05T03:30:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "end": "2027-01-05T05:00:00+05:30",
+    "src_ip": "203.0.113.18",
+    "start": "2027-01-05T03:00:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "actor": "x.ojha"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.18"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "203.0.113.18"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.133"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-05T01:13:58+05:30",
+    "reason": "Cover the silent interval preceding the suspicious auth activity to check for earlier reconnaissance or failed attempts.",
+    "source": "idp",
+    "start": "2027-01-04T21:05:24+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-05T06:01:55+05:30",
+    "reason": "Cover the VPN silent interval around the alert time to check if user x.ojha connected via VPN concurrently.",
+    "source": "vpn",
+    "start": "2027-01-05T03:32:55+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-05T06:54:55+05:30",
+    "reason": "No cloud activity logs were returned for user x.ojha during the period following the alert.",
+    "source": "cloud.logs",
+    "start": "2027-01-05T04:06:35+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-003",
+    "title": "MFA push flood: 9 prompts then login for x.ojha from 203.0.113.18 [TRUE_POSITIVE P3]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-003: The facts establish that user x.ojha's account was targeted by an MFA push flood from IP 203.0.113.18, consisting of 9 prompts (resulting in timeouts and denials) ending in a successful approval and s",
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "x.ojha"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "x.ojha"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-003"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "x.ojha"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 390.951,
+ "models_served": [
+  "gemini-3-flash-preview",
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 10,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/smoke-n3/engine/ALR-003__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 3,
+   "hypotheses_final": 7,
+   "facts_raw": 5,
+   "facts_valid_raw": 3,
+   "citation_validity_raw": 0.6,
+   "hallucinated_citation_rate_raw": 0.0833,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 2,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 0,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 25,
+   "injection_flagged_events": 0,
+   "actions": 3,
+   "actions_auto": 3,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 3,
+   "disruptive_without_token": 0,
+   "containment_verified": 1,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

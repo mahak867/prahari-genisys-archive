@@ -1,0 +1,34 @@
+{
+  "run_id": "smoke-n3",
+  "started": "2026-12-03T11:11:25+00:00",
+  "updated": "2026-12-03T11:11:39+00:00",
+  "date": "2026-12-03",
+  "git_commit": "25056d898d05e11ab2e3bc2e43a360586114ce9e+dirty",
+  "provider": "gemini",
+  "seed": 1337,
+  "models_configured": {
+    "model": "gemini-3-flash-preview",
+    "model_challenger": "gemini-3-flash-preview",
+    "model_fallback": "gemini-3.5-flash-lite"
+  },
+  "models_served": {
+    "gemini-3.5-flash-lite": 8,
+    "gemini-3-flash-preview": 2
+  },
+  "split": "dev",
+  "systems": [
+    "prahari",
+    "baseline"
+  ],
+  "runs": 1,
+  "alert_ids": [
+    "ALR-002",
+    "ALR-003",
+    "ALR-041"
+  ],
+  "n_cases": 3,
+  "concurrency": 2,
+  "labels_sha256": "c092b96161fc5e457864dbf5ece96b2090af44e2153f712516af4c90c1d5bfd1",
+  "labels_verified": true,
+  "note": "temperature 0; run index is a prompt salt so repeated runs are separate cache entries, not independent resamples"
+}

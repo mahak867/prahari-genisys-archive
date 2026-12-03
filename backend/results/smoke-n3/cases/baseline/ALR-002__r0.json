@@ -1,0 +1,99 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-002",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1078"
+ ],
+ "summary": "The PsExec service installation and subsequent execution of Windows update tools on DB-PROD-01 and FILE-SRV-01 were performed by the administrator 'it-admin'. These activities are authorized and aligned with scheduled maintenance operations.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "PsExec service was installed on DB-PROD-01 by it-admin.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "A command to update Windows was executed via PsExec on DB-PROD-01.",
+   "cite": [
+    "ev-0075"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "PsExec service was installed on FILE-SRV-01 by it-admin.",
+   "cite": [
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A command to update Windows was executed via PsExec on FILE-SRV-01.",
+   "cite": [
+    "ev-0077"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "PsExec service was installed on DB-PROD-01 by it-admin.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "A command to update Windows was executed via PsExec on DB-PROD-01.",
+   "cite": [
+    "ev-0075"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "PsExec service was installed on FILE-SRV-01 by it-admin.",
+   "cite": [
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A command to update Windows was executed via PsExec on FILE-SRV-01.",
+   "cite": [
+    "ev-0077"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 6.877,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 109,
+   "events_included": 109,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 41169
+ }
+}

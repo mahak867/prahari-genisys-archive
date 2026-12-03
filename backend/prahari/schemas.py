@@ -181,16 +181,21 @@ class ApprovalEvent(_Base):
     actions: list[ApprovalAction]
 
 
-class AuditEvent(_Base):
-    """Every emitted event is also an audit entry (UPGRADES section 3.3)."""
+class AuditEvent(BaseModel):
+    """Every emitted event is also an audit entry (UPGRADES section 3.3). Emitted as the FULL chain entry
+    {seq, ts, actor, kind, payload, prev_hash, hash}; the digest form {event, payload_digest, prev} is also accepted."""
+    model_config = ConfigDict(extra="allow")
     type: Literal["audit"] = "audit"
     seq: int = Field(ge=0)
     ts: str
     actor: str
-    event: str
-    payload_digest: str
-    prev: str
     hash: str
+    kind: str = ""
+    event: str = ""
+    payload: Any = None
+    prev_hash: str = ""
+    payload_digest: str = ""
+    prev: str = ""
 
 
 class ReportEvent(_Base):

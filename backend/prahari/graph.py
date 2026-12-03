@@ -212,6 +212,7 @@ class Engine:
     # ───────────────────────── nodes ─────────────────────────
     def n_ingest(self) -> str:
         self._ev("system", "running", f"Case {self.alert.alert_id} opened: {self.alert.title}")
+        self.em.emit({"type": "rbac", "agents": {k: list(v) for k, v in self.policy["rbac"]["agents"].items() if v}}, actor="system")
         self.em.audit("system", "run_start", {"alert_id": self.alert.alert_id, "scenario": self.case.scenario,
                                               "n_events": len(self.store.events), "provider": getattr(getattr(self.llm, "cfg", None), "provider", "?"),
                                               "model": getattr(getattr(self.llm, "cfg", None), "model", "?")})
@@ -756,12 +757,14 @@ class Engine:
                  "response.rotate_key": f"Rotate {target} key", "response.disable_account": f"Disable {target} account",
                  "response.monitor": f"Monitor {target}"}.get(tool, f"{tool} {target}")
         note = rationale[:220]
+        suggestion = ""
         if crit == "HIGH" and tool in bp["auto_approve"].get("reject_tools_on_high_criticality", []):
-            note = f"{note} | HIGH-criticality target: default suggestion is {bp.get('high_criticality_suggestion', 'monitor')}"
+            suggestion = bp.get("high_criticality_suggestion", "monitor")
+            note = f"{note} | HIGH-criticality target: default suggestion is {suggestion}"
         flags = ("disruptive" if cls.get("disruptive") else "low impact") + (", reversible" if cls.get("reversible", True) else ", irreversible")
         return {"id": "", "label": label, "tool": tool, "target": target, "resolved_target": resolved, "auto": not needs_approval,
                 "blast_radius": blast, "criticality": crit, "reversible": bool(cls.get("reversible", True)),
-                "note": f"{flags}; {note}", "fact_refs": [r for r in refs if r in self.findings and self.findings[r]["kind"] == "FACT"],
+                "note": f"{flags}; {note}", "suggestion": suggestion, "fact_refs": [r for r in refs if r in self.findings and self.findings[r]["kind"] == "FACT"],
                 "status": "proposed"}
 
     def n_propose(self) -> str:
@@ -818,14 +821,18 @@ class Engine:
         self._ev("responder", "done", f"{len(props)} action(s) proposed: {sum(1 for a in props if a['auto'])} auto, {sum(1 for a in props if not a['auto'])} need approval")
         return "gate"
 
+    def _act(self, a: dict[str, Any], **kw: Any) -> None:
+        self.em.emit({"type": "action", "id": a["id"], "label": a["label"], "state": a["status"], "auto": bool(a["auto"]),
+                      "note": a.get("note", ""), **kw}, actor="responder")
+
     def n_gate(self) -> str:
         ask = [a for a in self.actions if a["status"] == "proposed" and not a["auto"]]
         if not ask:
             return "execute"
         self._ev("analyst", "running", f"Awaiting human decision on {len(ask)} disruptive / high-criticality action(s) (timeout {self.opt.approval_timeout_s:.0f}s)")
         self.em.emit({"type": "approval", "actions": [{"id": a["id"], "label": a["label"], "note": a["note"], "blast_radius": a["blast_radius"],
-                                                       "criticality": a["criticality"], "reversible": a["reversible"], "fact_refs": a["fact_refs"]} for a in ask]},
-                     actor="responder")
+                                                       "criticality": a["criticality"], "reversible": a["reversible"], "fact_refs": a["fact_refs"],
+                                                       "suggestion": a.get("suggestion", "")} for a in ask]}, actor="responder")
         decisions = self.approver.decide(ask, self.opt.approval_timeout_s)
         for a in ask:
             d = decisions.get(a["id"])
@@ -846,6 +853,12 @@ class Engine:
                 self.m["rejected"] += 1
                 self.em.audit("analyst", "reject", {"id": a["id"], "tool": a["tool"], "target": a["target"], "by": d.by, "reason": d.reason})
                 self._ev("analyst", "rejected", f"REJECTED {a['id']} {a['label']} ({d.reason})")
+        self.em.emit({"type": "approval_result", "decisions": [
+            {"id": a["id"], "approved": a["status"] == "approved", "decision": a["status"],
+             "by": getattr(decisions.get(a["id"]), "by", "") or "", "reason": getattr(decisions.get(a["id"]), "reason", "")}
+            for a in ask]}, actor="analyst")
+        for a in ask:
+            self._act(a)
         if any(a["status"] == "timeout" for a in ask):
             r = self.gate.call("responder", "response.notify", {"target": "on-call SOC lead", "message": f"Approval timeout on case {self.alert.alert_id}: no containment executed, human review required"})
             self.em.audit("responder", "escalate", {"case": self.alert.alert_id, "ok": r.ok})
@@ -866,9 +879,11 @@ class Engine:
                     a["status"] = "executed"
                     if a["auto"]:
                         self.m["auto_executed"] += 1
+                    self._act(a)
                     self._ev("responder", "running", f"{a['id']} {a['label']} executed ({'auto' if a['auto'] else 'approval token ' + a.get('token', '')[:9] + '...'})")
                 else:
                     a["status"] = "failed"
+                    self._act(a)
                     self._ev("responder", "error", f"{a['id']} {a['label']} blocked: {r.decision.reason or r.error}")
         self._ev("responder", "done", f"{sum(1 for a in self.actions if a['status'] == 'executed')} action(s) executed")
         return "verify"
@@ -902,11 +917,14 @@ class Engine:
             rec = {"action": a["id"], "tool": t, "target": a["target"], "ok": ok, "check": what, "evidence_id": eid}
             self.verify_results.append(rec)
             self.em.audit("verifier", "verify", rec)
+            self.em.emit({"type": "verify", "id": a["id"], "ok": ok, "detail": what, "evidence_id": eid}, actor="verifier")
             if ok:
                 a["status"] = "verified"
+                self._act(a)
                 self._ev("verifier", "done", f"{a['id']} {'contained' if t in CONTAIN else 'recorded'}: VERIFIED ({what}, {eid})", evidence_id=eid)
             else:
                 a["status"] = "failed"
+                self._act(a)
                 failed.append({"id": a["id"], "tool": t, "target": a["target"]})
                 self._ev("verifier", "error", f"{a['id']} containment FAILED ({what}, {eid}) -> re-investigate", evidence_id=eid, flag="verify_failed")
         self._ev("verifier", "done", f"{sum(1 for r in self.verify_results if r['ok'])} verified, {len(failed)} failed")

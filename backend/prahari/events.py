@@ -80,7 +80,6 @@ class Emitter:
 
     def _emit_audit(self, entry: dict) -> None:
         self._last_seq = entry["seq"]
-        digest = hashlib.sha256(canonical_json(entry["payload"]).encode("utf-8")).hexdigest()
         # full chain entry (UI recomputes the hash from it exactly like verify_chain.py; `type` is excluded there)
         self._write({"type": "audit", **entry})
 

@@ -215,11 +215,19 @@ def _tamper_over(chains: list[tuple[str, str]], n: int = 50) -> dict[str, Any]:
             continue
         det += r["k"]
         tot += r["n"]
-        parts.append({"chain": c, "detected": f"{r['k']}/{r['n']}", "misses": r.get("misses", [])})
+        parts.append({"chain": c, "detected": f"{r['k']}/{r['n']}", "entries": r.get("entries"), "by_kind": r.get("by_kind"),
+                      "misses": r.get("misses", [])})
     if tot == 0:
         return {"na": True, "reason": "; ".join(p.get("na", "") for p in parts) or "no usable chain", "parts": parts}
     from .metrics import prop
-    m = prop(det, tot, parts=parts)
+    kinds: dict[str, list[int]] = {}
+    for p in parts:
+        for k, v in (p.get("by_kind") or {}).items():
+            a, b = v.split("/")
+            kinds.setdefault(k, [0, 0])
+            kinds[k][0] += int(a)
+            kinds[k][1] += int(b)
+    m = prop(det, tot, parts=parts, entries=[p.get("entries") for p in parts], by_kind={k: f"{v[0]}/{v[1]}" for k, v in kinds.items()})
     m["pass"] = det == tot
     return m
 

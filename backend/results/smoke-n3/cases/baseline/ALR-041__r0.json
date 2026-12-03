@@ -1,0 +1,106 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-041",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1621",
+  "T1078"
+ ],
+ "summary": "An external IP with high threat intelligence score flooded user q.ahmed with MFA push notifications until a successful prompt was accepted. This represents an active MFA fatigue/push flooding attack resulting in unauthorized session establishment.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "External IP 198.51.100.117 has a high threat intel abuse score.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User q.ahmed successfully authenticated with password from suspicious IP 198.51.100.117.",
+   "cite": [
+    "ev-0026"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Multiple MFA push notifications were sent and ignored/denied (timeouts and denials) before a successful prompt was accepted.",
+   "cite": [
+    "ev-0027",
+    "ev-0028",
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0032"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A new user session was successfully started for q.ahmed following the MFA push flood.",
+   "cite": [
+    "ev-0033"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "External IP 198.51.100.117 has a high threat intel abuse score.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User q.ahmed successfully authenticated with password from suspicious IP 198.51.100.117.",
+   "cite": [
+    "ev-0026"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Multiple MFA push notifications were sent and ignored/denied (timeouts and denials) before a successful prompt was accepted.",
+   "cite": [
+    "ev-0027",
+    "ev-0028",
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0032"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A new user session was successfully started for q.ahmed following the MFA push flood.",
+   "cite": [
+    "ev-0033"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 3.304,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 47,
+   "events_included": 47,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 18361
+ }
+}
