@@ -49,3 +49,6 @@ Rules followed: nothing under `eval/alerts/test/` and no test labels were opened
 ## Frozen config
 Engine frozen on 3 Dec before dev-r2 could be evaluated (3.1-flash-lite returned 503 for hours). dev-r2 keeps retrying in the background; add results/dev-r2/metrics.md to the table when it completes. Frozen = code + prompts + policy as of the hash below; model gemini-3.5-flash-lite (strict) for TEST and Kesar.
 PROMPT_HASH=f66862adb983cf06 (sha256 of sorted prompt files, first 16 hex; frozen 3 Dec)
+
+## Freeze reference
+Engine frozen at commit `7f846e7` (local tag `eval-freeze`; the git proxy here does not allow pushing tags). Prompt hash f66862adb983cf06. TEST results must come from this commit.
