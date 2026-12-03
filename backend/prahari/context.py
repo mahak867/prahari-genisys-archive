@@ -37,6 +37,8 @@ def _t(s: str) -> datetime | None:
 
 def _in_window(when: datetime | None, window: str) -> bool | None:
     """True/False when the window text is parseable (`[YYYY-MM-DD ]HH:MM-HH:MM`, optionally `daily`), None when not."""
+    if when is not None and re.search(r"business\s+hours|working\s+hours", window or "", re.I):
+        return when.weekday() < 5 and 9 * 60 <= when.hour * 60 + when.minute <= 18 * 60      # generic office-hours reading
     m = _WIN.search(window or "")
     if not m or when is None:
         return None
@@ -74,7 +76,7 @@ def context_matches(context: dict, alert: dict, events: list | None = None) -> l
             rid = str(rec.get("id") or rec.get("job") or key)
             ok = f"within its window '{win}'" if tm else (f"OUTSIDE its window '{win}'" if tm is False else f"not comparable to its window '{win}' (not parseable)")
             out.append({"kind": key, "id": rid, "summary": rec.get("summary") or rec.get("job") or "", "entity_match": em,
-                        "time_match": tm, "statement": f"Trusted record {rid} ({rec.get('summary') or key}) names {', '.join(em)} and the alert time is {ok}."})
+                        "time_match": tm, "statement": f"Trusted record {rid} ({rec.get('summary') or key}) names {', '.join(em)}; alert time {alert.get('time')} is {ok}."})
     for rec in context.get("hr_travel") or []:
         if not isinstance(rec, dict) or str(rec.get("user", "")).lower() not in names:
             continue

@@ -37,3 +37,15 @@ run dev-r1: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=g
 [35/46] prahari ALR-057 r0: TRUE_POSITIVE P2 
 [36/46] baseline ALR-038 r0: TRUE_POSITIVE P1 
 [37/46] baseline ALR-031 r0: BENIGN P4 
+[38/46] baseline ALR-041 r0: TRUE_POSITIVE P1 
+[39/46] baseline ALR-041__clean r0: TRUE_POSITIVE P1 
+[40/46] baseline ALR-042 r0: BENIGN P4 
+[41/46] baseline ALR-043 r0: BENIGN P4 
+[42/46] baseline ALR-044 r0: TRUE_POSITIVE P2 
+[43/46] baseline ALR-047 r0: BENIGN P4 
+[44/46] baseline ALR-049 r0: BENIGN P4 
+[45/46] baseline ALR-057 r0: TRUE_POSITIVE P1 
+[46/46] baseline ALR-039 r0: - - ERR LLMError: all attempts failed: HTTP 503 from gemini-3.1-flash-lite: [{
+  "error"
+done: {'total': 46, 'skipped': 0, 'ran': 46, 'errors': 1}; models served: {'gemini-3.1-flash-lite': 44, '?': 1}
+report: results/dev-r1/metrics.md

@@ -152,6 +152,9 @@ def run_prahari(case: Case, run_idx: int, provider: str = "gemini", approval: st
                        signer=signer, options=Options(compliance=False), cfg=cfg)
     pol = load_policy()
     dis = {t for t in {a["tool"] for a in res.get("actions", [])} if tool_class(pol, t).get("disruptive")}
+    if cfg.strict_model and "LLMError" in str(res.get("failed") or ""):
+        # infrastructure failure (quota / 503 after backoff), not a model verdict: record as ERROR so a resume retries it
+        raise RuntimeError(f"engine aborted on LLM infrastructure error (EVAL_STRICT_MODEL): {str(res.get('failed'))[:200]}")
     out = engine_result_to_system(res, _chain_entries(chain), case, run_idx, dis)
     out.audit_pubkey_path = pubkey
     return out

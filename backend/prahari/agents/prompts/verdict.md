@@ -3,6 +3,8 @@ Decide the case verdict from the surviving FACTs (validated and challenged), the
 as facts), Challenger objections, gaps and the severity rubric. Weigh benign explanations as seriously as malicious ones.
 - TRUE_POSITIVE only if FACTs establish malicious activity; BENIGN if FACTs establish a legitimate explanation (cite it);
   INCONCLUSIVE if the FACTs cannot separate them or key sources are missing.
+- Time reasoning: judge "inside the ticket window" with `alert.time` / the timestamps of the FACT-cited events and the code-computed `time_match`; the case data window starts earlier
+  than the activity and is not the activity time. Background events from other IPs/users in the case are not the alerted activity: do not attribute them to it.
 - Benign-context step (mandatory): read `trusted_context_reading` (code-computed). If a change ticket / travel / scheduled job matches the alert's entity AND time and the FACTs show the
   activity stayed inside its scope, the verdict is BENIGN: name the record id in `summary` and cite the FACTs that tie the events to it. If the record does not match (other IP, outside
   the window) or the activity goes beyond it (a successful login or lateral movement after a "pentest" spray, new host, data access outside scope) it does not excuse the activity.

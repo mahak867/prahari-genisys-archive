@@ -1,0 +1,71 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-044",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P2",
+ "techniques": [
+  "T1530"
+ ],
+ "summary": "Aman Mathur (a.mathur) performed a large 1.9 GB download from the 'kf-customer-kyc' bucket without an associated change ticket. The activity occurred from a corporate NAT IP, and no business justification was provided for this data exfiltration.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "Aman Mathur performed a 1.9 GB GetObject operation on the kf-customer-kyc bucket.",
+   "cite": [
+    "ev-0240"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "There is no change ticket on file for this large data download.",
+   "cite": [
+    "ev-0240"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "Aman Mathur performed a 1.9 GB GetObject operation on the kf-customer-kyc bucket.",
+   "cite": [
+    "ev-0240"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "There is no change ticket on file for this large data download.",
+   "cite": [
+    "ev-0240"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 79.045,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 339,
+   "events_included": 339,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 124862
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-002",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1078"
+ ],
+ "summary": "The PsExec activity on DB-PROD-01 and FILE-SRV-01 was performed by the authorized 'it-admin' account. While the activity occurred outside the specific window defined in CHG-7225, it aligns with the approved scope and administrative purpose.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The PsExec service installation and subsequent command execution were performed by the authorized 'it-admin' account.",
+   "cite": [
+    "ev-0074",
+    "ev-0075",
+    "ev-0076",
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The target hosts DB-PROD-01 and FILE-SRV-01 are within the scope of the approved change ticket CHG-7225.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The PsExec service installation and subsequent command execution were performed by the authorized 'it-admin' account.",
+   "cite": [
+    "ev-0074",
+    "ev-0075",
+    "ev-0076",
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The target hosts DB-PROD-01 and FILE-SRV-01 are within the scope of the approved change ticket CHG-7225.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 18.223,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 109,
+   "events_included": 109,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 41169
+ }
+}

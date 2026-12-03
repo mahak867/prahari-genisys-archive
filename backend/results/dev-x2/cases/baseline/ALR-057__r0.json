@@ -1,0 +1,75 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-057",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1003.001"
+ ],
+ "summary": "The user v.lodha performed credential dumping on their workstation OPS-WS-49 using procdump64.exe to access LSASS memory.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The user v.lodha executed procdump64.exe to dump LSASS memory to a file.",
+   "cite": [
+    "ev-0171",
+    "ev-0172",
+    "ev-0173"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The user v.lodha checked their privileges using whoami /priv prior to the dumping activity.",
+   "cite": [
+    "ev-0167"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The user v.lodha executed procdump64.exe to dump LSASS memory to a file.",
+   "cite": [
+    "ev-0171",
+    "ev-0172",
+    "ev-0173"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The user v.lodha checked their privileges using whoami /priv prior to the dumping activity.",
+   "cite": [
+    "ev-0167"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 2.522,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 247,
+   "events_included": 247,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 90522
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-003",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1583.001",
+  "T1621",
+  "T1110.001"
+ ],
+ "summary": "The user account x.ojha was compromised via a successful password authentication followed by a MFA push-bombing attack from a known malicious IP address.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The IP 203.0.113.18 is associated with credential-stuffing activity in threat intelligence.",
+   "cite": [
+    "ALR-003"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The actor x.ojha successfully authenticated with a password from the malicious IP 203.0.113.18.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The actor x.ojha was subjected to 9 consecutive MFA push requests, resulting in multiple timeouts and denials before a final success.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A successful session was established for x.ojha immediately following the MFA push success.",
+   "cite": [
+    "ev-0204"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The IP 203.0.113.18 is associated with credential-stuffing activity in threat intelligence.",
+   "cite": [
+    "ALR-003"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The actor x.ojha successfully authenticated with a password from the malicious IP 203.0.113.18.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The actor x.ojha was subjected to 9 consecutive MFA push requests, resulting in multiple timeouts and denials before a final success.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "A successful session was established for x.ojha immediately following the MFA push success.",
+   "cite": [
+    "ev-0204"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 23.668,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 310,
+   "events_included": 310,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 114760
+ }
+}
