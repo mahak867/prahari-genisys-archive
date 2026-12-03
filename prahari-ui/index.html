@@ -232,6 +232,77 @@ body.tampered .top{border-bottom-color:var(--red)}
 button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333;color:var(--red)}
 @media (prefers-reduced-motion:reduce){#redflash.on{animation:none;opacity:.8}body.tampered #redflash{opacity:.8}.fc.flip,.fc.in,.tl li.new,.au li.in .ar,body.tampered canvas#world,.tpill,.pipe li.cur .n,.sts li.cur .d,.conf .bar i,.badge.was::after,.fc.flip .badge.hyp{animation:none}.fc.flip{background:rgba(248,113,113,.18)}}
 @media(max-width:600px){.pipe li .l{display:none}.pipe li.cur .l{display:inline}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.rsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hud{flex-wrap:wrap}}
+
+/* ── WP5: run mode badge, CERT-In clock, replay bar, kill chain, reports, drawer ── */
+.pill.mode{gap:8px;padding:5px 14px;font-weight:600;letter-spacing:.04em}.pill.mode b{font-weight:600;color:var(--c,var(--text))}.pill.mode .md{width:9px;height:9px;border-radius:50%;background:var(--c,var(--dim));display:inline-block;flex:none}
+.pill.mode .msub{color:var(--sub);font-weight:400;letter-spacing:0;max-width:34ch;overflow:hidden;text-overflow:ellipsis}
+.pill.mode[data-m=demo]{--c:#fbbf24;border-color:#7a6326}.pill.mode[data-m=sample]{--c:#fbbf24;border-color:#7a6326}.pill.mode[data-m=replay]{--c:#4ade80;border-color:#2f6b45}
+.pill.mode[data-m=live]{--c:#f87171;border-color:#7a3333}.pill.mode[data-m=live] .md{animation:pls2 1.2s ease-in-out infinite}.pill.mode[data-m=idle]{--c:#9ba1c6}
+@keyframes pls2{50%{box-shadow:0 0 0 5px rgba(248,113,113,.3)}}
+.pill.cin b{font-variant-numeric:tabular-nums;font-weight:500}.pill.cin[data-s=warn]{border-color:#7a6326}.pill.cin[data-s=warn] b{color:var(--amber)}.pill.cin[data-s=crit],.pill.cin[data-s=over]{border-color:#7a3333}.pill.cin[data-s=crit] b,.pill.cin[data-s=over] b{color:var(--red)}
+.rbar{display:flex;align-items:center;gap:8px;flex:1 1 420px;min-width:0}.rbar button{padding:6px 12px}.rbar input[type=range]{flex:1;min-width:120px;accent-color:#8b7fe8;height:20px}
+.rbar .spd{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.rbar .spd button{border:0;border-radius:0;background:#0a0b17;color:var(--sub);padding:6px 10px}.rbar .spd button.on{background:rgba(139,127,232,.22);color:#fff}
+.rtime{font-variant-numeric:tabular-nums;color:var(--sub);font-size:12px;white-space:nowrap}
+.kc{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(180deg,#1b1d34,#15162a);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.kc .kl{color:var(--sub);font-size:12px;letter-spacing:.1em;flex:none}.kcs{display:flex;gap:4px;flex:1;min-width:0}
+.kcell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--dim);text-align:left;cursor:default;position:relative;font-family:var(--mono)}
+.kcell .tc{font-size:11px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcell .tid{font-size:12px;font-weight:600;white-space:nowrap}.kcell .tn{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcell.lit{border:1px solid #7a3333;background:rgba(248,113,113,.1);color:var(--text);cursor:pointer;animation:kin .6s ease-out}.kcell.lit .tid{color:#fca5a5}.kcell.lit:hover{border-color:var(--red)}
+.kcell.sel{background:rgba(248,113,113,.28);border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.kcell.lit:not(:last-child)::after{content:'›';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--dim);z-index:1}
+@keyframes kin{from{background:rgba(248,113,113,.5);transform:translateY(-3px)}to{transform:none}}
+.kclr{padding:3px 10px;font-size:12px;flex:none}
+@media(max-width:600px){.kcell .tn{display:none}.kc .kl{display:none}}
+.badge.tech{color:#fca5a5;border-color:#7a3333;background:rgba(248,113,113,.1);cursor:pointer;font-family:var(--mono)}
+button.cite{cursor:pointer;font-family:var(--mono);margin:0}button.cite:hover{border-color:var(--violet);background:rgba(139,127,232,.25)}
+.fc .ff{row-gap:6px}.fc.hl{animation:hl 1.6s ease-out}@keyframes hl{0%,40%{background:rgba(139,127,232,.3);border-color:var(--violet)}100%{background:rgba(10,11,23,.5)}}
+.fc .fine{margin-top:6px;font-size:12px;color:var(--dim)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.filt{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border:1px solid #7a3333;border-radius:8px;background:rgba(248,113,113,.08);font-size:12px;color:var(--text)}.filt button{margin-left:auto;padding:2px 10px;font-size:12px}
+/* actions: risk tags, verification row, loop back */
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tg{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.tg.hi{color:#fca5a5;border-color:#7a3333;background:rgba(248,113,113,.1)}.tg.md{color:var(--amber);border-color:#7a6326;background:rgba(251,191,36,.08)}.tg.lo{color:var(--green);border-color:#2f6b45;background:rgba(74,222,128,.08)}.tg.irr{color:#fca5a5;border-color:#7a3333}
+.warnrow{margin-top:8px;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4;color:#fde68a;background:rgba(251,191,36,.1);border:1px solid #7a6326;border-radius:8px;padding:6px 9px}
+.warnrow b{color:#fbbf24;font-weight:600}
+.vrow{margin-top:8px;font-size:12px;border-radius:8px;padding:6px 9px;border:1px solid;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vrow.ok{color:var(--green);border-color:#2f6b45;background:rgba(74,222,128,.08)}.vrow.bad{color:#fca5a5;border-color:#7a3333;background:rgba(248,113,113,.1)}
+.vrow code{font-family:var(--mono);color:inherit;opacity:.9}.vrow .loop{margin-left:auto;color:var(--amber);font-weight:600}
+.ac.failed{border-color:#a04545}.astate.failed{color:#fca5a5;border-color:#7a3333;background:rgba(248,113,113,.12)}.astate.looping{color:var(--amber);border-color:#7a6326;background:rgba(251,191,36,.1)}
+.ac .auto{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+/* approval card extras */
+.mcard{max-height:calc(100vh - 32px);overflow:auto}
+.arowc{align-items:flex-start;flex-wrap:wrap}.arowc .t span.n{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.arowc .ctl{flex:none}.arowc .extra{flex:1 1 100%}.arowc .tags{margin-top:6px}
+.arowc.hi{border-top-color:#7a6326}
+.fref{font-size:12px;color:#b9b2ff;background:rgba(139,127,232,.12);border:1px solid #3d3a73;border-radius:6px;padding:0 6px;font-family:var(--mono)}
+/* reports */
+.cin{display:flex;align-items:center;gap:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(10,11,23,.55);margin-bottom:12px}
+.cin .l{display:block;color:var(--sub);font-size:12px;margin-bottom:2px}.cin b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--green);line-height:1}
+.cin.warn b{color:var(--amber)}.cin.crit b,.cin.over b{color:var(--red)}.cin .cm{font-size:12px;color:var(--sub);line-height:1.5}
+.rep{border:1px solid var(--line);border-radius:12px;background:rgba(10,11,23,.5);padding:12px 14px;margin-bottom:12px}
+.rep h4{margin:0 0 2px;font-family:var(--pix);font-weight:400;font-size:17px;color:#c4bdff}.rep .rsub{color:var(--dim);font-size:12px;margin-bottom:10px}
+.rep p{margin:0 0 9px;line-height:1.55;font-size:13px;color:var(--text)}
+.rep p.head{color:var(--sub);font-size:12px;letter-spacing:.08em;margin-top:12px}
+.rchip{display:inline-block;margin:0 1px 0 3px;padding:0 6px;font-size:12px;font-weight:600;font-family:var(--mono);color:#b9b2ff;background:rgba(139,127,232,.14);border:1px solid #3d3a73;border-radius:6px;cursor:pointer;vertical-align:baseline;line-height:1.5}
+.rchip:hover{background:rgba(139,127,232,.35);border-color:var(--violet)}.rchip.bad{color:var(--dim);border-style:dashed;cursor:default}
+/* evidence drawer */
+.drawer{position:absolute;left:0;right:0;bottom:0;max-height:78%;display:flex;flex-direction:column;z-index:20;background:linear-gradient(180deg,#1d1f3a,#15162b);border-top:1px solid var(--violet);border-radius:14px 14px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);animation:dr .22s ease-out}
+@keyframes dr{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}.drawer .dh b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c4bdff}
+.drawer .dh button{padding:3px 9px}.drawer .db{overflow:auto;padding:12px 16px 16px}
+.drawer .claim{font-size:13px;line-height:1.5;margin-bottom:10px}
+.drawer .lab{font-size:12px;color:var(--sub);letter-spacing:.06em;margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drawer pre{margin:0;padding:10px 12px;background:#0a0b17;border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:8px;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#d8dbf5}
+.drawer pre.hit{border-left-color:var(--green)}
+.drawer .untr{font-size:12px;color:var(--dim);margin-top:10px}
+.drawer .none{color:var(--amber);font-size:12px;border:1px dashed #7a6326;border-radius:8px;padding:8px 10px}
+/* audit extras */
+.asig{flex:1 1 100%;font-size:12px;color:var(--dim)}.asig b{font-weight:500}
+.seal{display:inline-flex;vertical-align:-3px;color:var(--amber)}.seal.ok{color:var(--green)}.seal.bad{color:var(--red)}
+.au li.cp .ar{border-color:#7a6326;background:rgba(251,191,36,.06)}
+.au .hh .mode{font-size:11px;color:var(--dim)}
+.actl button#dBtn,.actl button#kBtn{padding:8px 12px}
 </style>
 </head>
 <body>
@@ -785,7 +856,7 @@ function drawOverlay(now){
   const th=office.threat;
   wallText('THREAT LEVEL',23.5,33.5,12,'#7fb6c4','y',600);
   wallFit(th?th.level:'--',23.5,27,34,5.4*12*S*.88,th?th.c:'#2f4a55','y',600);
-  wallText(th?(th.level==='CONTAINED'?'host isolated · verified':'INC-2041 · live'):'awaiting alert',23.5,21.5,10,'#6f93a0','y',400);
+  wallText(th?(th.level==='CONTAINED'?'host isolated · verified':(office.mode==='live'?'INC-2041 · live':office.mode==='replay'?'INC-2041 · replay':'INC-2041 · scripted')):'awaiting alert',23.5,21.5,10,'#6f93a0','y',400);
   ctx.save();ctx.shadowColor='#8b7fe8';ctx.shadowBlur=office.running?14:7;
   wallText('PRAHARI SOC',13.25,37,15,office.running?'#c4bdff':'#9d93ee','x',600);ctx.restore();
   if(hoverTile&&selected){const P=[iso(hoverTile[0],hoverTile[1]),iso(hoverTile[0]+1,hoverTile[1]),iso(hoverTile[0]+1,hoverTile[1]+1),iso(hoverTile[0],hoverTile[1]+1)];
@@ -796,7 +867,7 @@ function drawOverlay(now){
   // evidence labels on flying docs and on carriers
   for(const f of office.fx){if(f.type!=='doc'||!f.label)continue;const k=(now-f.start)/f.dur,e2=k*k*(3-2*k),x=f.from[0]+(f.to[0]-f.from[0])*e2+.5,y=f.from[1]+(f.to[1]-f.from[1])*e2+.5,q=iso(x,y,14+Math.sin(k*Math.PI)*12);chip(f.label,q[0]*S,(q[1]-9)*S,'#fbbf24')}
   // tags and bubbles (sorted so lower characters draw on top)
-  const order=[...AG].sort((a,b)=>b.sy-a.sy);const placed=[];
+  const order=[...AG].sort((a,b)=>b.sy-a.sy);const placed=placedL.slice();   // room labels are obstacles too, so a tag never sits on one
   c.textAlign='left';c.textBaseline='middle';
   for(const a of order){
     const s=statusOf(a,now),hx=a.sx*S;let hy=(a.sy-32)*S;
@@ -901,12 +972,12 @@ function frame(now){
 }
 
 // ── UI panels ─────────────────────────────────────────────────────────────────
-const TOOLS={Triage:2,Planner:3,LogAnalyst:4,Identity:3,ThreatIntel:4,Challenger:1,Responder:5,Verifier:3,Analyst:2};
+let RBAC=null;   // {agent:[tools]} from an optional {type:'rbac'} event; counts are hidden until then
 const SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/></svg>';
 function renderRoster(){
   const now=performance.now();
-  $('roster').innerHTML=AG.map(a=>{const s=statusOf(a,now);const dc={working:'busy',done:'on',error:'err',talk:'talk'}[s]||'';const n=TOOLS[a.id]||0;
-    return `<div class="rs${a===selected?' sel':''}" data-id="${esc(a.id)}"><span class="sdot" style="background:${a.shirt}"></span><div class="rn"><b>${esc(a.id)}</b><span class="ra"><i class="dot ${dc}"></i><span>${esc(a.act)}</span></span></div><span class="tp" title="${n} tool permissions">${SHIELD}${n}</span></div>`}).join('');
+  $('roster').innerHTML=AG.map(a=>{const s=statusOf(a,now);const dc={working:'busy',done:'on',error:'err',talk:'talk'}[s]||'';const tl_=RBAC&&Array.isArray(RBAC[a.id])?RBAC[a.id]:null,n=tl_?tl_.length:0;
+    return `<div class="rs${a===selected?' sel':''}" data-id="${esc(a.id)}"><span class="sdot" style="background:${a.shirt}"></span><div class="rn"><b>${esc(a.id)}</b><span class="ra"><i class="dot ${dc}"></i><span>${esc(a.act)}</span></span></div>${tl_?`<span class="tp" title="${esc(n+' permitted tools: '+tl_.join(', '))}">${SHIELD}${n}</span>`:''}</div>`}).join('');
   $('pWork').textContent=AG.filter(a=>a.status==='working'||statusOf(a,now)==='talk').length;
 }
 $('roster').addEventListener('click',e=>{const el=e.target.closest('.rs');if(el)select(AGM[el.dataset.id])});
