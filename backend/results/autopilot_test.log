@@ -1,1 +1,20 @@
 signer listening on /tmp/tmp11qoddsr/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+run kesar-20261203-160851 (gemini, gemini-3.5-flash-lite)
+verdict        INCONCLUSIVE P3 (conf 0.0)   failed=LLMError in node plan: all attempts failed: HTTP 429 from gemini-3.5-flash-lite: [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d
+facts          final 0 | raw 0 (valid raw 0, raw citation validity 1.0, raw hallucinated-cite rate 0.0) | post-validator validity 1.0
+demotions      validator 0 | challenger 0 | verdict changes 0
+hypotheses     0
+re-plans       0   evidence requests 0 (released 0 events)
+policy gate    allow 3 | deny 1 (self-test 1; by rule {'deny_rbac': 1, 'deny_taint': 0, 'deny_token': 0})
+injection      flagged events 0
+actions        0 proposed | auto 0 | approved 0 | rejected 0 | timeouts 0 | containment verified 0 | disruptive without token 0
+timing         total 564.5s | time to verdict 0.0s
+llm            3 calls (1 cached, 0 parse retries) | tokens in 2574 out 640 | latency total 564.4s p50 130153ms max 433626ms | models ['gemini-3.5-flash-lite']
+audit chain    19 entries, verify OK
+replay         replays/kesar-latest.jsonl   chain replays/kesar-latest.chain.jsonl
+path           ingest > triage > plan > safe_fail > close
+result         replays/kesar-latest.result.json
+Thu Dec  3 16:18:16 UTC 2026 kesar failed (quota?); retry in 10 min
