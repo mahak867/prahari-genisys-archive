@@ -40,3 +40,6 @@ If `prahari.run` is missing the CLI exits 4 with `ENGINE NOT AVAILABLE` (baselin
 
 ## Pinned model (dev tuning + test)
 `gemini-3.5-flash-lite` for PRAHARI (all agents incl. Challenger) and for the baseline. Probe on 3 Dec 2026: `gemini-3.5-flash-lite` 200 in ~3 s; `gemini-3.5-flash` 200 in ~21 s (too slow for the whole eval); `gemini-3-flash-preview` HTTP 429 quota. Run evals with `EVAL_STRICT_MODEL=1`: llm.py then never falls back to another model, retries with longer backoff (12 attempts, up to 60 s sleeps) and records each failed attempt in `LLM.failures`; `manifest.json` records `strict_model` and the models actually served.
+
+Quota note: the key is free-tier, 500 requests/day per model (3.5-flash-lite; 20/day for 3.5-flash / 3-flash-preview), reset about 08:00 UTC. A dev run is about 290 live calls, TEST (1 run/alert + twins) about 590, so TEST spans two quota days: use `tools/autopilot_test.sh` (resumes after 429/503). dev-r1 had to run on gemini-3.1-flash-lite; see `TUNING.md`.
+Models: TEST and the Kesar demo re-record use the pinned `gemini-3.5-flash-lite`; engine tuning (dev rounds r1+) used `gemini-3.1-flash-lite` because of the free-tier daily quota (dev-r0 was on 3.5-flash-lite).

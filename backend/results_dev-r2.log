@@ -1,0 +1,2 @@
+signer listening on /tmp/tmplbw8gq7b/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+run dev-r2: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=gemini out=results/dev-r2
