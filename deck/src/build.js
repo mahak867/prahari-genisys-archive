@@ -139,13 +139,12 @@ async function main() {
   // ================= SLIDE 2: Problem =================
   {
     const s = slideFor("Indian SOCs drown in alerts, and the clock is now regulatory",
-      "Priya is the L1 analyst: about 240 alerts per shift at an MSSP serving many SMB clients. She does not need another dashboard; she needs a colleague who does the legwork and shows receipts.\n\nPain: ~70 min to investigate one alert (The Hacker News, 2025). CERT-In Directions (Apr 2022): report specified incidents within 6 hours. CERT-In handled over 29.44 lakh incidents in 2025 (PIB, Jan 2026). DPDP Rules 6 and 7 bite from 13 May 2027 (Rule 1(4); Rules published 13 Nov 2025). Rule 7(2): Board gets a description without delay and a detailed report within 72 h. Penalty ceilings under the DPDP Act Schedule: up to Rs 250 crore for weak safeguards, up to Rs 200 crore for not reporting a breach; ceilings, imposed after a Board inquiry. Not legal advice.\n\nRule 6(1)(c) requires 'visibility on the accessing of such personal data, through appropriate logs, monitoring and review, for enabling detection of unauthorised access, its investigation and remediation'. PRAHARI is that rule as a product.\n\nWhy not a chatbot or SOAR: slide 3 carries the measured comparison.");
+      "Priya is the L1 analyst: about 240 alerts per shift at an MSSP serving many SMB clients. She does not need another dashboard; she needs a colleague who does the legwork and shows receipts.\n\nPain: CERT-In Directions (Apr 2022): report specified incidents within 6 hours. CERT-In handled over 29.44 lakh incidents in 2025 (PIB, Jan 2026). DPDP Rules 6 and 7 bite from 13 May 2027 (Rule 1(4); Rules published 13 Nov 2025). Rule 7(2): Board gets a description without delay and a detailed report within 72 h. Penalty ceilings under the DPDP Act Schedule: up to Rs 250 crore for weak safeguards, up to Rs 200 crore for not reporting a breach; ceilings, imposed after a Board inquiry. Not legal advice.\n\nRule 6(1)(c) requires 'visibility on the accessing of such personal data, through appropriate logs, monitoring and review, for enabling detection of unauthorised access, its investigation and remediation'. PRAHARI is that rule as a product.\n\nWhy not a chatbot or SOAR: slide 3 carries the measured comparison.");
     txt(s, "WHO HURTS", 0.5, 1.35, 4, 0.25, { fontSize: 12, bold: true, color: AMB, charSpacing: 3 });
     box(s, 0.5, 1.65, 3.9, 1.1, { text: [{ text: "Priya, L1 analyst at an MSSP", options: { bold: true, color: TXT, fontSize: 15, breakLine: true } }, { text: "30-80 SMB clients, hundreds of alerts per shift, five consoles per alert", options: { color: MUTED, fontSize: 12.5 } }], align: "left", margin: 10 });
     box(s, 0.5, 2.87, 3.9, 1.1, { text: [{ text: "IT / security head at an MSME", options: { bold: true, color: TXT, fontSize: 15, breakLine: true } }, { text: "100-1,000 staff (fintech, health, D2C), no 24x7 SOC", options: { color: MUTED, fontSize: 12.5 } }], align: "left", margin: 10 });
     txt(s, "THE CLOCK AND THE PAIN, WITH SOURCES", 4.7, 1.35, 6, 0.25, { fontSize: 12, bold: true, color: AMB, charSpacing: 3 });
     const stats = [
-      ["~70 min", "to investigate one alert, manually", "The Hacker News, 2025", RED],
       ["6 hours", "CERT-In window to report specified incidents", "CERT-In Directions, Apr 2022", AMB],
       ["over 29.44 lakh", "incidents handled by CERT-In in 2025", "PIB, Jan 2026", AMB],
       ["13 May 2027", "DPDP Rules 6 and 7 bite (safeguards, breach)", "DPDP Rules 2025, Rule 1(4)", VIO],
@@ -180,7 +179,7 @@ async function main() {
   // ================= SLIDE 3: Solution =================
   {
     const s = slideFor("Alert in, cited verdict and CERT-In draft out, with a human at every disruptive gate",
-      "Four steps. Investigate: the planner queries SIEM, EDR, identity, cloud, CMDB and threat intel (all simulated, same interfaces as real ones). Prove: FACT ledger (each fact cites a log line, checked by code) versus HYPOTHESIS ledger; a Challenger attacks every conclusion. Propose: severity per policy and proportionate actions, with blast-radius and criticality shown. Approve and record: a human approves disruptive actions, a deterministic verifier re-queries state, every event is on a signed hash chain.\n\n22 of 22 PS 06 requirements are mapped to components; the traceability table is in the repo (docs/ps06_traceability.md, to be confirmed present at finalise).\n\nComparison: we compare only with typical LLM SOC copilots and US enterprise AI-SOC tools (Dropzone, Prophet, 7AI, Exaforce), and only on what they publish. Our column says where the number is on slide 9. Nobody else in our scan has CERT-In or DPDP drafts, because they are US-focused.");
+      "Four steps. Investigate: the planner queries SIEM, EDR, identity, cloud, CMDB and threat intel (all simulated, same interfaces as real ones). Prove: FACT ledger (each fact cites a log line, checked by code) versus HYPOTHESIS ledger; a Challenger attacks every conclusion. Propose: severity per policy and proportionate actions, with blast-radius and criticality shown. Approve and record: a human approves disruptive actions, a deterministic verifier re-queries state, every event is on a signed hash chain.\n\nOf 22 PS 06 requirements we track, 18 are running in the recorded run and 4 are simulated (identity/CMDB context, threat intel, action execution and its verification run against simulated integrations). None is claimed that is not built. The table is in the repo: docs/ps06_traceability.md. The requirement list is our breakdown of PS 06 and should be checked against the organisers' PDF.\n\nComparison: we compare only with typical LLM SOC copilots and US enterprise AI-SOC tools (Dropzone, Prophet, 7AI, Exaforce), and only on what they publish. Our column says where the number is on slide 9. Nobody else in our scan has CERT-In or DPDP drafts, because they are US-focused.");
     const steps = [
       ["1", "Investigate", "Plans, then queries SIEM, EDR, IdP, cloud, CMDB, TI", GRN],
       ["2", "Prove", "FACTs cite log lines; Challenger attacks the verdict", VIO],
@@ -195,7 +194,7 @@ async function main() {
       txt(s, st[2], x + 0.15, 2.05, 2.6, 0.7, { fontSize: 12.5, color: TXT });
       if (i < 3) arrow(s, x + 2.87, 2.1, x + 3.08, 2.1, { color: MUTED, w: 2 });
     });
-    box(s, 0.5, 2.95, 12.33, 0.4, { text: "22/22 PS 06 requirements mapped to components; traceability table in the repo", fs: 13, bold: true, color: GRN, fill: "10281C", line: GRN, r: 0.2 });
+    box(s, 0.5, 2.95, 12.33, 0.4, { text: "PS 06: 18/22 requirements running, 4 simulated (traceability table in repo)", fs: 13, bold: true, color: GRN, fill: "10281C", line: GRN, r: 0.2 });
     txt(s, "WHY PRAHARI BEATS TYPICAL SOC AGENTS", 0.5, 3.47, 8, 0.22, { fontSize: 12, bold: true, color: AMB, charSpacing: 3 });
     const Y = (t) => cell(t, { color: GRN, bold: true });
     const cmpRows = [
@@ -383,7 +382,7 @@ async function main() {
     if (PR.verdict_accuracy < BL.verdict_accuracy) wins.push("verdict accuracy");
     if (PR.time_median_s > BL.time_median_s) wins.push("speed");
     const s = slideFor(`Measured on ${NALERTS} labelled alerts: PRAHARI vs the same model used one-shot`,
-      "Honest reading of run " + N.run_id + " (" + N.split + " split): " + (wins.length ? "the one-shot baseline wins on " + wins.join(" and ") + ". " : "") + "PRAHARI's gains are in evidence quality (support precision " + P(PR.fact_support_precision_rule) + " vs " + P(BL.fact_support_precision_rule) + ", gold-evidence recall " + P(PR.gold_evidence_recall) + " vs " + P(BL.gold_evidence_recall) + "), a post-validator citation validity of " + P(PR.citation_validity_post_validator) + " (by construction; raw rate shown next to it), and the audit and approval controls. The Challenger overturns " + P(PR.challenger_overturn_rate) + " of verdicts and " + P(PR.challenger_correct_overturn) + " of those overturns are correct, which is a weak number: fix in progress.\n\nCaveats: synthetic alerts we generated; labels frozen before tuning; prompts tuned on 20 dev alerts only; LLM non-deterministic; finale numbers come from the held-out split. MTTI baseline: ~70 min manual (The Hacker News, 2025).\n\nTargets for the finale come from PLAN section 3 and are targets, not results.");
+      "Honest reading of run " + N.run_id + " (" + N.split + " split): " + (wins.length ? "the one-shot baseline wins on " + wins.join(" and ") + ". " : "") + "PRAHARI's gains are in evidence quality (support precision " + P(PR.fact_support_precision_rule) + " vs " + P(BL.fact_support_precision_rule) + ", gold-evidence recall " + P(PR.gold_evidence_recall) + " vs " + P(BL.gold_evidence_recall) + "), a post-validator citation validity of " + P(PR.citation_validity_post_validator) + " (by construction; raw rate shown next to it), and the audit and approval controls. The Challenger overturns " + P(PR.challenger_overturn_rate) + " of verdicts and " + P(PR.challenger_correct_overturn) + " of those overturns are correct, which is a weak number: fix in progress.\n\nCaveats: synthetic alerts we generated; labels frozen before tuning; prompts tuned on 20 dev alerts only; LLM non-deterministic; finale numbers come from the held-out split.\n\nTargets for the finale come from PLAN section 3 and are targets, not results.");
     const cm = (a, b, better) => cell(a, { bold: true, color: better === "p" ? GRN : TXT, align: "center" });
     const bt = (a, better) => cell(a, { bold: better === "b", color: better === "b" ? AMB : MUTED, align: "center" });
     const row = (name, p, b, tgt, better) => [cell(name, { fontSize: 10.5 }), cm(p, null, better), bt(b, better), cell(tgt, { color: MUTED, fontSize: 10, align: "center" })];
@@ -404,7 +403,23 @@ async function main() {
     rows.push(row("Time to verdict, median / p90", T(PR.time_median_s) + " / " + T(PR.time_p90_s), T(BL.time_median_s) + " / " + T(BL.time_p90_s), "< 5 min", better(PR.time_median_s, BL.time_median_s, false)));
     s.addTable(rows, { x: 0.5, y: 1.35, w: 7.6, colW: [2.7, 1.8, 1.55, 1.55], rowH: 0.345 });
     txt(s, "Amber = one-shot baseline wins; green = PRAHARI wins. Rates are fractions of alerts or cited claims.", 0.5, 6.22, 7.6, 0.2, { fontSize: 10, color: MUTED });
-    if (fs.existsSync(CONF_PNG)) {
+    // Confusion matrices: drawn natively from metrics.json (beside the numbers file) so they are legible; PNG is only a fallback.
+    let CM = null;
+    try { const M = JSON.parse(fs.readFileSync(path.join(path.dirname(NUMBERS_PATH), "metrics.json"), "utf8")); if (M.systems.prahari.confusion_matrix && M.systems.baseline.confusion_matrix) CM = [M.systems.prahari.confusion_matrix, M.systems.baseline.confusion_matrix]; } catch (e) { CM = null; }
+    if (CM) {
+      const ab = { TRUE_POSITIVE: "TP", BENIGN: "BEN", INCONCLUSIVE: "INC", ERROR: "ERR" };
+      CM.forEach((c, k) => {
+        const x = 8.3 + k * 2.33, w = 2.2;
+        txt(s, k === 0 ? "PRAHARI" : "One-shot", x, 1.33, w, 0.24, { fontSize: 12, bold: true, color: k === 0 ? GRN : AMB, align: "center" });
+        const t = [[hcell("true \\ pred", { fontSize: 8, align: "center", margin: [2, 1, 2, 1] })].concat(c.cols_pred.map((n) => hcell(ab[n] || n, { fontSize: 10.5, align: "center", margin: [2, 1, 2, 1] })))];
+        c.matrix.forEach((r, i) => t.push([cell(ab[c.rows_true[i]] || c.rows_true[i], { fontSize: 10.5, bold: true, color: MUTED, align: "center", margin: [2, 1, 2, 1] })].concat(r.map((v, j) => {
+          const diag = c.rows_true[i] === c.cols_pred[j];
+          return cell(String(v), { fontSize: 15, bold: true, align: "center", margin: [2, 1, 2, 1], color: v === 0 ? "5A5D80" : diag ? GRN : RED });
+        }))));
+        s.addTable(t, { x, y: 1.6, w, colW: [0.6, 0.4, 0.4, 0.4, 0.4], rowH: [0.3, 0.42, 0.42, 0.42] });
+      });
+      txt(s, "Rows = true label, columns = predicted. TP true positive, BEN benign, INC inconclusive, ERR error. Green = correct, red = wrong.", 8.3, 3.2, 4.53, 0.4, { fontSize: 10, color: MUTED });
+    } else if (fs.existsSync(CONF_PNG)) {
       s.addImage({ path: img(CONF_PNG, 1400), x: 8.3, y: 1.35, w: 4.53, h: 2.18 });
       txt(s, "Confusion: rows = label, columns = predicted", 8.3, 3.55, 4.53, 0.2, { fontSize: 9.5, color: MUTED, fontFace: MONO });
     }
@@ -414,7 +429,7 @@ async function main() {
     box(s, 8.3, 3.85, 4.53, 1.5, { fill: "2A2310", line: AMB });
     txt(s, [{ text: "WHERE THE BASELINE WINS", options: { bold: true, color: AMB, fontSize: 10.5, breakLine: true } }].concat(honest.map((h, i) => ({ text: h, options: { color: TXT, fontSize: 10.5, breakLine: i < honest.length - 1, paraSpaceBefore: 3 } }))), 8.4, 3.9, 4.35, 1.4, {});
     box(s, 8.3, 5.45, 4.53, 0.8, { fill: PANEL, line: LINE });
-    txt(s, [{ text: "MTTI baseline: ", options: { bold: true, color: GRN } }, { text: "~70 min manual (The Hacker News, 2025) vs measured median " + T(PR.time_median_s) + " here.", options: { color: TXT } }], 8.4, 5.5, 4.35, 0.7, { fontSize: 11 });
+    txt(s, [{ text: "Measured here: ", options: { bold: true, color: GRN } }, { text: "median alert-to-verdict " + T(PR.time_median_s) + " (p90 " + T(PR.time_p90_s) + "). No manual-investigation baseline is claimed: we have no verified source for one.", options: { color: TXT } }], 8.4, 5.5, 4.35, 0.7, { fontSize: 11 });
     txt(s, "Caveats: synthetic alerts we generated · labels frozen before tuning · prompts tuned on 20 dev alerts only · range over repeated runs where shown · LLM non-deterministic.", 0.5, 6.45, 12.33, 0.35, { fontSize: 10.5, color: TXT });
     runFoot(s, 6.8);
   }
@@ -441,7 +456,7 @@ async function main() {
     txt(s, "BUSINESS (INDICATIVE, TO VALIDATE)", 8.3, 3.45, 4.4, 0.25, { fontSize: 11, bold: true, color: AMB, charSpacing: 2 });
     bullets(s, ["MSME ₹14,999/month (up to 250 endpoints)", "MSSP ₹2,499 per client per month; on-prem licence", "Go-to-market: MSSPs, CA / IT-audit firms serving MSMEs", "India-first: CERT-In 6h and DPDP drafts built in"], 8.3, 3.8, 4.4, 1.7, 12.5, 5);
     txt(s, "“PRAHARI doesn't ask you to trust AI. It shows the evidence, asks before it acts, and proves it didn't cheat.”", 8.3, 5.35, 4.4, 0.95, { fontSize: 14, bold: true, color: GRN, valign: "middle" });
-    txt(s, "Acknowledgements: datasets splunk/attack_data, OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, MITRE ATT&CK® (© The MITRE Corporation) · models Gemini (Google), Foundation-Sec-8B-Instruct (Cisco, roadmap) · libraries Python, FastAPI, pptxgenjs · inspiration Vigil-SOC, agentic-soc-platform, SANS Find Evil! 2026 · UI derived from APEX (MIT), our own prior work. Synthetic data throughout.", 0.5, 6.74, 12.33, 0.28, { fontSize: 8.5, color: MUTED });
+    txt(s, "Acknowledgements: datasets splunk/attack_data, OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, MITRE ATT&CK® (© The MITRE Corporation) · models Gemini (Google), Foundation-Sec-8B-Instruct (Cisco, roadmap) · libraries Python, FastAPI, pptxgenjs · inspiration Vigil-SOC, agentic-soc-platform, SANS Find Evil! 2026 · UI derived from APEX (MIT), our own prior work. Synthetic data throughout.", 0.5, 6.7, 12.33, 0.4, { fontSize: 10, color: MUTED });
   }
 
   // ---------- DRAFT watermark when numbers are from the dev split ----------

@@ -12,15 +12,15 @@ One-time setup (already done in this checkout): `cd deck/src && npm install`
 cd /home/user/genisys/deck/src
 DECK_NUMBERS=/home/user/genisys/backend/results/RUN/deck_numbers.json \
 DEMO_URL=https://mahak867.github.io/prahari/demo/ \
-VERIFY_OUT=/path/to/verify_output.txt \
+VERIFY_OUT=/home/user/genisys/deck/verify_out.txt \
 ./r.sh
 ```
 
 - `DECK_NUMBERS`: path to the final `deck_numbers.json`. Default: `backend/results/dev-r0/deck_numbers.json` (dev draft).
 - `DEMO_URL`: the QR target. Unset (or containing `example.com`/`PLACEHOLDER`) = QR points at a placeholder and the slides say "PLACEHOLDER URL" in red. The Pages URL above is the planned one (UPGRADES h); confirm it is live before submitting.
-- `VERIFY_OUT` (optional): text file with the real output of `python backend/tools/verify_chain.py chain.jsonl backend/signer/pubkey.pem`, shown on slide 8. Without it slide 8 says "(real output pasted at finalise)".
+- `VERIFY_OUT` (optional): text file with the real output of `verify_chain.py`, shown on slide 8. `deck/verify_out.txt` is generated from the current Kesar replay (`OK: 195 entries, 18 signed checkpoints verified`). Regenerate it after any re-recording: `cd backend && .venv/bin/python tools/verify_chain.py replays/kesar-latest.chain.jsonl signer/pubkey.pem > ../deck/verify_out.txt`. Without it slide 8 says "(real output pasted at finalise)".
 - `r.sh` writes `deck/ZeroTrustIssues_PRAHARI_PS06_GENISYS27.{pptx,pdf}` and PNG previews in `/tmp/prahari-deck-png/` (override with `PNG_DIR`). Look at every PNG.
-- `confusion.png` is picked up from the same directory as `deck_numbers.json` (slide 9); if absent the image is simply omitted.
+- Slide 9 draws the two confusion matrices natively from `metrics.json` in the same directory as `deck_numbers.json` (`systems.*.confusion_matrix`); `confusion.png` there is only a fallback if `metrics.json` has no matrices.
 - Screenshots come from `prahari-ui/screens/*.png` (hero.png slide 1, 03-approval slide 8, five thumbnails slide 10). Re-shoot from the final replay, overwrite the same filenames, re-render.
 
 ## Final-submission gate (all must be true)
@@ -59,8 +59,8 @@ VERIFY_OUT=/path/to/verify_output.txt \
 | 2 | Board: detailed report within 72 h | FINAL R7 (Rule 7(2)(b)) |
 | 2 | Penalty ceilings up to ₹250 cr (safeguards), ₹200 cr (unreported breach) | FINAL V3 (DPDP Act Schedule); shown as ceilings |
 | 2 | Rule 6(1)(c) quote | FINAL R6, verbatim |
-| 2, 9 | ~70 min to investigate one alert (The Hacker News, 2025) | PLAN.md section 3 slide 2; NOT re-verified in compliance-facts.md. Confirm the source before submitting |
-| 3 | 22/22 PS 06 requirements mapped | UPGRADES section 2 wording; PLAN.md says the traceability table lives at `docs/ps06_traceability.md`, which does not exist in the repo yet. Create it or soften the chip |
+| 2, 9 | (removed) "~70 min per alert" | REMOVED from the deck: the primary page (thehackernews.com, Sept 2025) could not be fetched from this environment (host blocked), so the quote could not be verified. Search snippets attribute it to a vendor-sponsored survey. Re-add only with the URL and verbatim quote in `research/compliance-facts.md` |
+| 3 | "18/22 requirements running, 4 simulated" chip | `docs/ps06_traceability.md` (counts: 18 Running, 4 Simulated, 0 Planned). Update the chip if the table changes. The 22 requirement labels are our breakdown from PLAN.md:135; compare with the organisers' PS 06 text |
 | 3 | Comparison table rows | UPGRADES section 2 comparison block; peers only on what they publish |
 | 5 | Story identifiers: INC-2041, r.mehta, 203.0.113.45, 198.51.100.23/.61, FIN-WS-07, svc-backup, kf-customer-kyc, a.iyer, priya.k, vpn-gw-01 | `backend/data/canon.yaml` |
 | 5 | Times, 312 failures / 47 accounts, 6 MFA pushes, 2.3 GB, 03:30 backup, F1-F8, H1-H3, A1-A6, P1, confidence 0.9, E-08 | UPGRADES section 3 and PLAN.md section 3 slide 5 (scenario script) |
@@ -74,3 +74,6 @@ VERIFY_OUT=/path/to/verify_output.txt \
 - Slide 5 title wanted "CERT-In draft at +Y min": the numbers file has no report-latency field, so the slide says only that drafts land inside the 6-hour window. Add a field and a line if you want it.
 - Slide 7: injection n=10 and "citations auto-demoted (count)" are not in the numbers file, so the tiles show rates and raw-to-validated validity instead.
 - Slide 9: finale targets are from PLAN.md section 3 and labelled as targets. Targets without a number there are left blank.
+
+## Static demo site (hosting)
+`tools/build_site.sh` rebuilds `site/` (index.html + `replays/` with the Kesar replay, chain and public key) from `backend/replays/kesar-latest.*`. `site/index.html` opens in REPLAY mode on that run with in-browser chain verification (Audit tab, Verify chain). Run it after every re-recording, commit `site/`, and point `DEMO_URL` at where it is hosted. Local test: `python3 -m http.server -d site 8000`.
