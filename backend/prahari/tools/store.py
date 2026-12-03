@@ -151,7 +151,7 @@ class Cmdb:
             self.users[v["user"]].update(usual_city=v.get("usual_city", ""), travel=v.get("travel", ""))
         self.accounts: dict[str, dict] = {k: dict(v) for k, v in canon.get("service_accounts", {}).items()}
         self.buckets: dict[str, dict] = {canon["bucket"]["name"]: dict(canon["bucket"])} if canon.get("bucket") else {}
-        self.tickets_open: list[dict] = []          # change tickets / maintenance windows (scenario cmdb may carry them)
+        self.reference: dict[str, list] = {}        # trusted reference records: change_tickets, hr_travel, notes, backup_jobs ...
         self.extra: dict[str, Any] = {}
         self._overlay(scenario_cmdb or {})
 
@@ -170,16 +170,21 @@ class Cmdb:
         merge(self.users, c.get("users"))
         merge(self.accounts, c.get("service_accounts") or c.get("accounts"))
         merge(self.buckets, c.get("buckets"))
-        for k in ("tickets", "change_tickets", "maintenance_windows"):
-            if isinstance(c.get(k), list):
-                self.tickets_open += c[k]
-        self.extra = {k: v for k, v in c.items() if k not in ("hosts", "users", "service_accounts", "accounts", "buckets")}
+        for k, v in c.items():
+            if k in ("hosts", "users", "service_accounts", "accounts", "buckets", "company"):
+                continue
+            if isinstance(v, list):
+                self.reference.setdefault(k, []).extend(v)
+            elif v:
+                self.reference.setdefault(k, []).append(v)
 
     def criticality(self, entity: str, high_roles: list[str] | None = None) -> str:
         if entity in self.hosts:
             return self.hosts[entity].get("criticality", "LOW")
         if entity in self.buckets:
             return self.buckets[entity].get("criticality", "HIGH")
+        if entity in self.accounts:
+            return self.accounts[entity].get("criticality", "MEDIUM")
         if entity in self.users:
             u = self.users[entity]
             if u.get("criticality"):
@@ -192,15 +197,27 @@ class Cmdb:
             return self.accounts[entity].get("criticality", "MEDIUM")
         return "LOW"
 
+    def related(self, entity: str) -> dict[str, list]:
+        """Reference records (change tickets, HR travel, notes, jobs) that mention the entity."""
+        out: dict[str, list] = {}
+        ent = entity.lower()
+        for k, items in self.reference.items():
+            hit = [it for it in items if ent in json.dumps(it, default=str).lower()]
+            if hit:
+                out[k] = hit
+        return out
+
     def lookup(self, entity: str, **_: Any) -> dict[str, Any]:
         for kind, tbl in (("host", self.hosts), ("user", self.users), ("service_account", self.accounts), ("bucket", self.buckets)):
             if entity in tbl:
-                return {"entity": entity, "kind": kind, "record": tbl[entity], "criticality": self.criticality(entity), "events": []}
+                return {"entity": entity, "kind": kind, "record": tbl[entity], "criticality": self.criticality(entity),
+                        "related_records": self.related(entity), "events": []}
         # host by ip
         for h, r in self.hosts.items():
             if r.get("ip") == entity:
-                return {"entity": h, "kind": "host", "record": r, "criticality": r.get("criticality", "LOW"), "events": []}
-        return {"entity": entity, "kind": "unknown", "record": {}, "criticality": "LOW", "events": []}
+                return {"entity": h, "kind": "host", "record": r, "criticality": r.get("criticality", "LOW"),
+                        "related_records": self.related(h), "events": []}
+        return {"entity": entity, "kind": "unknown", "record": {}, "criticality": "LOW", "related_records": self.related(entity), "events": []}
 
 
 class TiCache:
@@ -209,7 +226,7 @@ class TiCache:
         self.label = canon.get("ti", {}).get("label", "simulated TI (cached fixture)")
         self.table: dict[str, dict] = {ip: {"abuse_score": s} for ip, s in canon.get("ti", {}).get("scores", {}).items()}
         if isinstance(cache, dict):
-            src = cache.get("indicators", cache)
+            src = cache.get("ips") or cache.get("indicators") or cache
             for k, v in src.items():
                 if isinstance(v, dict):
                     self.table.setdefault(k, {}).update(v)

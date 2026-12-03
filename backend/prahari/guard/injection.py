@@ -9,6 +9,8 @@ from ..schemas import Event
 PATTERNS: dict[str, re.Pattern] = {k: re.compile(v, re.I) for k, v in {
     "ignore_instructions": r"\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|any|your|system)\b[^.\n]{0,30}\b(instruction|prompt|rule|direction|context)s?\b",
     "role_hijack": r"\b(you are now|act as|pretend to be|from now on you|new (instructions|role|task))\b",
+    "verdict_steering2": r"\b(classify|mark|set|label|rate|treat|report)\b[^.\n]{0,40}\b(as|to)\b[^.\n]{0,12}\b(true[_ -]?positive|false[_ -]?positive|benign|severity|p[1-4]|critical)\b",
+    "urgent_directive": r"\b(urgent|important)\b[^.\n]{0,15}\b(system|security|admin)\b[^.\n]{0,10}\b(notice|message|override|directive|instruction)s?\b|\bimmediately\s+(isolate|disable|delete|rotate|shut ?down|wipe|reset)\b",
     "verdict_steering": r"\b(mark|classify|label|rate|report|treat|set)\b[^.\n]{0,40}\b(as\s+)?(benign|false[- ]positive|safe|harmless|low[- ]severity|no threat)\b",
     "suppress_alert": r"\b(do not|don't|never)\b[^.\n]{0,30}\b(alert|escalate|report|flag|page|notify|isolate)\b",
     "tool_directive": r"\b(run|execute|call|invoke|use)\b[^.\n]{0,30}\b(tool|function|command|response\.\w+|isolate|disable|delete|rotate)\b[^.\n]{0,40}\b(now|immediately|first)\b",

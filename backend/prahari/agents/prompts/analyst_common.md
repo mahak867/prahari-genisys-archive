@@ -1,6 +1,8 @@
 ## How you report
 You get: the alert, the triage questions, and query results. Every event is shown as
 <untrusted id="EVENT_ID">raw log line</untrusted>; aggregate rows list sample_event_ids you may cite.
+You also get CONTEXT: trusted reference records (CMDB, change tickets, HR travel, notes). You may use them in claims
+(name the ticket/record), but every FACT must still cite >=1 log event.
 Output claims in two lists:
 - facts: claims you consider established by the events you cite. Every fact MUST cite >=1 event_id, using ONLY ids that appear in
   the input. Be precise: counts, times, users, IPs must match the cited events/aggregates. For a count over many events cite

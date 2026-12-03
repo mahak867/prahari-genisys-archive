@@ -10,3 +10,20 @@ Status date 2026-12-03. **Caveat:** government hosts (cert-in.org.in, meity.gov.
 | V5 | CERT-In ~29.44 lakh incidents in 2025 (22.68 lakh in 2024) | **2025 verified (secondary); 2024 could not verify** | 29,44,248 in 2025 (14,02,809 in 2021), per Lok Sabha reply reported by PTI (Mar 2026) and PIB (Jan 2026). 22.68 lakh for 2024 appeared nowhere; check Lok Sabha AU4482 table or drop the comparison. |
 
 Detailed contents and sources: `backend/prahari/compliance/SOURCES.md`.
+
+## Update: PIB backgrounder (17 Nov 2025), primary government source
+
+File: `research/sources/PIB-backgrounder-DPDP-Rules-2025-17Nov2025.pdf` (PIB Backgrounders, "DPDP Rules, 2025 Notified"). This is a press summary, not the legal text.
+
+| Claim | Status after PIB | Quote (page) |
+|---|---|---|
+| DPDP Rules notified | **14 Nov 2025 (confirmed)** | "The Government of India notified the Digital Personal Data Protection (DPDP) Rules, 2025 on 14 November 2025." (p1) |
+| Duties start ~May 2027 | **18-month phased compliance confirmed; exact date not stated.** Arithmetic gives **~14 May 2027** (not 13 May). Deck wording: "from about May 2027". | "The Rules introduce an eighteen-month period for phased compliance." (p3) |
+| ₹250 cr penalty | **Confirmed** (security-safeguard failure) | "The highest penalty up to ₹250 crore applies to failure of a Data Fiduciary to maintain reasonable security safeguards." (p2) |
+| ₹200 cr penalty | **Confirmed** (not notifying the Board or affected individuals of a breach; also children's obligations) | "Not notifying the Board or affected individuals of a personal data breach ... can each attract penalties of up to ₹200 crore." (p2) |
+| ₹50 cr other violations | New, confirmed | "Any other violation ... may attract penalties up to ₹50 crore." (p2) |
+| Notify affected individuals | **Confirmed: "without delay", in plain language, covering what happened, the likely impact, the steps taken and contact details** | p3 |
+| 72-hour detailed report to the Board | **Not in PIB.** Still secondary-sourced; check against the Rules PDF (MeitY link p7) | n/a |
+| CERT-In items (6 h, Annexure I, 180 days, email) | **Not covered by this document** | n/a |
+
+Code updated: `backend/prahari/compliance/dpdp.py` commencement is now 14 May 2027 with the PIB citation.
