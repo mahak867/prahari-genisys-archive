@@ -1,3 +1,5 @@
-signer/.keys/
-signer/*.sock
 .venv/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc

@@ -1,0 +1,169 @@
+# SINGLE SOURCE OF TRUTH for every identifier (UPGRADES.md section 3).
+# Deck, UI, backend, replay and eval generators read from here. Fictional company, synthetic data.
+# All IPs are RFC 5737 documentation ranges (public-looking) or RFC 1918 (internal).
+company:
+  name: Kesar Fintech Pvt Ltd
+  short: Kesar Fintech
+  city: Jaipur
+  staff: 180
+  domain: kesarfintech.example
+  timezone: Asia/Kolkata
+  utc_offset: "+05:30"
+case:
+  id: INC-2041
+  date: "2027-01-14"           # night of 14 Jan 2027, IST
+  alert_time: "02:25:00"
+  detected_at: "2027-01-14T02:25:00+05:30"
+  certin_deadline_hours: 6
+  analyst: priya.k             # L1 analyst and human approver ("priya.k, Analyst")
+network:
+  corp_nat_ip: 192.0.2.10      # corporate egress NAT, as seen by cloud audit logs
+  vpn_gateway: vpn-gw-01
+  vpn_pool: 10.20.9.0/24
+  office_lan: 10.20.4.0/24
+  attacker:
+    login_ip: 203.0.113.45     # successful login; simulated TI abuse score 100
+    spray_ips: [198.51.100.23, 198.51.100.61]
+  benign_external_ranges: [198.51.100.128/25, 203.0.113.128/25]   # home ISPs / travel (eval + noise)
+  attacker_ranges: [198.51.100.0/25, 203.0.113.0/25]              # eval attackers drawn from here
+victim:
+  user: r.mehta
+  name: Rohan Mehta
+  role: Finance Manager
+  usual_city: Jaipur
+  travel: none
+  home_ip: 198.51.100.140
+cfo:
+  user: a.iyer
+  name: Anjali Iyer
+  role: CFO
+  criticality: HIGH
+  host: FIN-WS-07
+service_accounts:
+  svc-backup:
+    purpose: nightly backup of KYC bucket
+    job_time: "03:30"
+    job_host: BKP-SRV-01
+    access_key_id: AKIAKFEXAMPLE0007
+bucket:
+  name: kf-customer-kyc
+  data_class: KYC personal data (DPDP)
+  criticality: HIGH
+hosts:
+  FIN-WS-07: {ip: 10.20.4.17, owner: a.iyer, dept: Finance, criticality: HIGH, os: Windows 11}
+  FIN-WS-03: {ip: 10.20.4.13, owner: r.mehta, dept: Finance, criticality: MEDIUM, os: Windows 11}
+  FIN-WS-01: {ip: 10.20.4.11, owner: s.kapoor, dept: Finance, criticality: MEDIUM, os: Windows 11}
+  FIN-WS-02: {ip: 10.20.4.12, owner: m.joshi, dept: Finance, criticality: MEDIUM, os: Windows 11}
+  HR-WS-01: {ip: 10.20.5.11, owner: n.agarwal, dept: HR, criticality: MEDIUM, os: Windows 11}
+  HR-WS-02: {ip: 10.20.5.12, owner: p.rathore, dept: HR, criticality: MEDIUM, os: Windows 11}
+  OPS-WS-01: {ip: 10.20.6.11, owner: v.sharma, dept: Ops, criticality: LOW, os: Windows 11}
+  OPS-WS-02: {ip: 10.20.6.12, owner: k.bhatt, dept: Ops, criticality: LOW, os: Windows 11}
+  OPS-WS-03: {ip: 10.20.6.13, owner: d.gupta, dept: Ops, criticality: LOW, os: Windows 10}
+  DEV-WS-01: {ip: 10.20.7.11, owner: a.singh, dept: Engineering, criticality: MEDIUM, os: Ubuntu 22.04}
+  DEV-WS-02: {ip: 10.20.7.12, owner: r.nair, dept: Engineering, criticality: MEDIUM, os: Ubuntu 22.04}
+  DEV-WS-03: {ip: 10.20.7.13, owner: t.menon, dept: Engineering, criticality: MEDIUM, os: Windows 11}
+  SEC-WS-01: {ip: 10.20.8.11, owner: priya.k, dept: Security, criticality: MEDIUM, os: Windows 11}
+  DC-01: {ip: 10.20.1.10, owner: it-admin, dept: IT, criticality: HIGH, os: Windows Server 2022}
+  FILE-SRV-01: {ip: 10.20.1.20, owner: it-admin, dept: IT, criticality: HIGH, os: Windows Server 2022}
+  BKP-SRV-01: {ip: 10.20.1.30, owner: it-admin, dept: IT, criticality: HIGH, os: Windows Server 2022}
+  DB-PROD-01: {ip: 10.20.2.10, owner: dba, dept: IT, criticality: HIGH, os: Ubuntu 22.04}
+  vpn-gw-01: {ip: 10.20.0.2, owner: it-admin, dept: IT, criticality: HIGH, os: appliance}
+users:   # username: [name, role, dept, usual_city, host]
+  r.mehta: [Rohan Mehta, Finance Manager, Finance, Jaipur, FIN-WS-03]
+  a.iyer: [Anjali Iyer, CFO, Finance, Jaipur, FIN-WS-07]
+  priya.k: [Priya Khanna, SOC Analyst L1, Security, Jaipur, SEC-WS-01]
+  s.kapoor: [Sanjay Kapoor, Accountant, Finance, Jaipur, FIN-WS-01]
+  m.joshi: [Meera Joshi, Accountant, Finance, Jaipur, FIN-WS-02]
+  n.agarwal: [Neha Agarwal, HR Executive, HR, Jaipur, HR-WS-01]
+  p.rathore: [Pratap Rathore, HR Manager, HR, Jaipur, HR-WS-02]
+  v.sharma: [Vikram Sharma, Ops Lead, Ops, Jaipur, OPS-WS-01]
+  k.bhatt: [Kavita Bhatt, Ops Analyst, Ops, Jaipur, OPS-WS-02]
+  d.gupta: [Deepak Gupta, Ops Analyst, Ops, Jaipur, OPS-WS-03]
+  a.singh: [Arjun Singh, Backend Engineer, Engineering, Jaipur, DEV-WS-01]
+  r.nair: [Rahul Nair, DevOps Engineer, Engineering, Jaipur, DEV-WS-02]
+  t.menon: [Tara Menon, QA Engineer, Engineering, Jaipur, DEV-WS-03]
+  it-admin: [IT Admin, Sysadmin, IT, Jaipur, DC-01]
+  dba: [DB Admin, Database Admin, IT, Jaipur, DB-PROD-01]
+  svc-backup: [Backup Service, Service Account, IT, "-", BKP-SRV-01]
+extra_users:   # additional staff (spray targets / background noise): username -> [name, role, dept]
+  b.chauhan: [Bhavna Chauhan, Compliance Officer, Compliance]
+  c.dutta: [Chirag Dutta, Risk Analyst, Risk]
+  d.verma: [Divya Verma, Credit Analyst, Lending]
+  e.fernandes: [Elena Fernandes, Customer Support, Support]
+  f.khan: [Farhan Khan, Customer Support, Support]
+  g.pillai: [Gita Pillai, Marketing Lead, Marketing]
+  h.reddy: [Harsh Reddy, Backend Engineer, Engineering]
+  i.malhotra: [Isha Malhotra, Product Manager, Product]
+  j.shekhawat: [Jaideep Shekhawat, Credit Analyst, Lending]
+  k.saxena: [Kunal Saxena, Frontend Engineer, Engineering]
+  l.mishra: [Lata Mishra, Customer Support, Support]
+  m.iyengar: [Manoj Iyengar, Legal Counsel, Legal]
+  n.kulkarni: [Nitin Kulkarni, Data Analyst, Data]
+  o.bansal: [Om Bansal, Customer Support, Support]
+  p.desai: [Pooja Desai, Recruiter, HR]
+  q.ahmed: [Qasim Ahmed, Risk Analyst, Risk]
+  r.chopra: [Riya Chopra, Marketing Executive, Marketing]
+  s.tiwari: [Sumit Tiwari, Frontend Engineer, Engineering]
+  t.rao: [Tanvi Rao, Product Designer, Product]
+  u.jain: [Utkarsh Jain, Data Engineer, Data]
+  v.pandey: [Varun Pandey, Customer Support, Support]
+  w.sethi: [Warsha Sethi, Accountant, Finance]
+  y.goyal: [Yash Goyal, Credit Analyst, Lending]
+  z.bose: [Zoya Bose, Compliance Analyst, Compliance]
+  a.mathur: [Aman Mathur, Backend Engineer, Engineering]
+  b.sinha: [Bela Sinha, Operations Executive, Ops]
+  c.yadav: [Charu Yadav, Customer Support, Support]
+  d.nagar: [Dev Nagar, QA Engineer, Engineering]
+  e.kohli: [Esha Kohli, Accountant, Finance]
+  f.lal: [Faisal Lal, Network Engineer, IT]
+  g.hegde: [Girish Hegde, Backend Engineer, Engineering]
+  h.arora: [Hina Arora, Credit Analyst, Lending]
+  i.das: [Indrani Das, Data Analyst, Data]
+  j.ranawat: [Jatin Ranawat, Sales Executive, Sales]
+  k.tandon: [Komal Tandon, Sales Executive, Sales]
+  l.bishnoi: [Lokesh Bishnoi, Customer Support, Support]
+  m.parekh: [Mitali Parekh, Product Manager, Product]
+  n.solanki: [Naveen Solanki, Operations Executive, Ops]
+  o.thakur: [Omkar Thakur, Risk Analyst, Risk]
+  p.mukherjee: [Payal Mukherjee, Legal Associate, Legal]
+  q.rizvi: [Qureshi Rizvi, Sales Executive, Sales]
+  s.dhillon: [Simran Dhillon, Marketing Executive, Marketing]
+  u.kachhawa: [Uma Kachhawa, Customer Support, Support]
+  v.lodha: [Vishal Lodha, Operations Executive, Ops]
+  w.chaudhary: [Wasim Chaudhary, Customer Support, Support]
+  x.ojha: [Xavier Ojha, Backend Engineer, Engineering]
+  y.vyas: [Yamini Vyas, HR Executive, HR]
+  z.pareek: [Zubin Pareek, Sales Executive, Sales]
+spray:
+  window: ["02:11:00", "02:20:00"]
+  failures: 312
+  accounts: 47
+timeline:     # canonical times, 14 Jan 2027 IST
+  spray: ["02:11", "02:20"]
+  mfa_success: "02:24"
+  alert: "02:25:00"
+  vpn_gap: ["02:24", "02:35"]
+  rdp: "02:31"
+  lsass: "02:38"
+  getobject: "02:52"
+  backup_job: "03:30"
+mfa_pushes: 6
+getobject_bytes: 2300000000
+facts: {F1: spray, F2: mfa_fatigue, F3: success_from_ti_listed_ip, F4: victim_profile_no_travel, F5: rdp_fin_ws_07, F6: lsass_minidump, F7: kyc_getobject, F8: vpn_entry_path}
+evidence_packets: [E-01, E-02, E-03, E-04, E-05, E-06, E-07, E-08]
+actions:
+  A1: {label: Open ticket, auto: true}
+  A2: {label: Notify CISO, auto: true}
+  A3: {label: Revoke r.mehta sessions, auto: true}
+  A4: {label: Isolate FIN-WS-07, auto: false, blast_radius: HIGH, reversible: true}
+  A5: {label: Rotate svc-backup key, auto: false, blast_radius: MEDIUM, reversible: false}
+  A6: {label: Disable a.iyer account, auto: false, blast_radius: HIGH, reversible: true, suggestion: monitor}
+audit:
+  tamper_target_seq: 47
+  min_entries: 60
+ti:
+  label: simulated TI (cached fixture)
+  scores: {203.0.113.45: 100, 198.51.100.23: 91, 198.51.100.61: 87}
+attack:
+  techniques: [T1110.003, T1621, T1078, T1021.001, T1003.001, T1530]
+  noise_sources: [idp, vpn, edr, cloud, dns, proxy]
