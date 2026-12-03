@@ -1,8 +1,19 @@
+#!/usr/bin/env bash
+# Render deck: build PPTX, validate, convert to PDF in deck/, and PNG previews in $PNG_DIR (default /tmp/prahari-deck-png).
+# Env: DECK_NUMBERS, DEMO_URL, VERIFY_OUT (see FINALISE.md)
 set -e
-S=/root/.claude/skills/synced/b13c8d80-a58f-4ab9-8048-8a2214a0afce_f240f51a-d1dd-4eef-be04-8f32f33cd2b5/pptx/scripts
-cd /tmp/claude-0/-home-user/ccdafb93-6b0b-537e-893a-665d7a081e11/scratchpad/b
-NODE_PATH=$PWD/node_modules node build.js
-python3 $S/office/validate.py /home/user/genisys/deck/ZeroTrustIssues_PRAHARI_PS06_GENISYS27.pptx | tail -3
-cp /home/user/genisys/deck/ZeroTrustIssues_PRAHARI_PS06_GENISYS27.pptx d.pptx
-python3 $S/office/soffice.py --headless --convert-to pdf d.pptx >/dev/null 2>&1
-rm -f s-*.jpg; pdftoppm -jpeg -r 80 d.pdf s; ls $PWD/s-*.jpg
+S=$(ls -d /root/.claude/skills/synced/*/pptx/scripts | head -1)
+HERE=$(cd "$(dirname "$0")" && pwd)
+DECK=$(cd "$HERE/.." && pwd)
+PNG_DIR=${PNG_DIR:-/tmp/prahari-deck-png}
+NAME=ZeroTrustIssues_PRAHARI_PS06_GENISYS27
+cd "$HERE"
+[ -d node_modules ] || npm install --no-audit --no-fund
+NODE_PATH="$HERE/node_modules" node build.js
+python3 "$S/office/validate.py" "$DECK/$NAME.pptx" | tail -3
+mkdir -p "$PNG_DIR"; rm -f "$PNG_DIR"/*.png
+cp "$DECK/$NAME.pptx" "$PNG_DIR/$NAME.pptx"
+(cd "$PNG_DIR" && python3 "$S/office/soffice.py" --headless --convert-to pdf "$NAME.pptx" >/dev/null 2>&1)
+cp "$PNG_DIR/$NAME.pdf" "$DECK/$NAME.pdf"
+pdftoppm -png -r 80 "$DECK/$NAME.pdf" "$PNG_DIR/s"
+ls "$PNG_DIR"/s-*.png
