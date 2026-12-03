@@ -1,4 +1,2 @@
-signer listening on /tmp/tmplbw8gq7b/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+signer listening on /tmp/tmpdlnbr6ot/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
 run dev-r2: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=gemini out=results/dev-r2
-[1/46] prahari ALR-001__clean r0: - - ERR RuntimeError: engine aborted on LLM infrastructure error (EVAL_STRICT_MODEL): LL
-[2/46] prahari ALR-001 r0: - - ERR RuntimeError: engine aborted on LLM infrastructure error (EVAL_STRICT_MODEL): LL
