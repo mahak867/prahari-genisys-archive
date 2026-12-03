@@ -15,6 +15,9 @@ Rules
 - Plan for BOTH directions: look for evidence that confirms malicious activity AND for benign explanations (change tickets,
   scheduled jobs, travel, maintenance, known admin activity).
 - Pivot: when earlier evidence shows an entity (host, account, key, bucket) beyond the alert, plan queries on it.
+- silent_intervals are hints only: sparse sources (e.g. vpn) are naturally quiet. Request a source only when it is needed to
+  explain the alert, e.g. the VPN gateway log to show how an external login reached an internal host (RDP from a VPN-pool address),
+  or EDR for a host with no endpoint telemetry. `source` must be one of idp|vpn|edr|cloud|dns|proxy.
 - If a source has a silent interval around the suspicious activity (see silent_intervals) list it in `evidence_requests`
   so the missing logs can be requested; also request any source needed to settle a Challenger objection.
 - On a re-plan, do NOT repeat earlier queries; target the Challenger's objections, open gaps and unverified claims, and

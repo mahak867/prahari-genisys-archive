@@ -122,7 +122,8 @@ class CaseStore:
 
     def request_source(self, source: str, start: str, end: str, reason: str = "", **_: Any) -> dict[str, Any]:
         """Evidence request: ask the log platform for a source/window. Supplemental (late) logs join the window."""
-        a, b = parse_t(start), parse_t(end)
+        from datetime import timedelta
+        a, b = parse_t(start) - timedelta(minutes=15), parse_t(end) + timedelta(minutes=15)   # platform returns nearby records too
         found = [e for e in self.supplemental if e.source == source and a <= parse_t(e.time) <= b]
         new = self.add(found)
         in_window = self.query(source=source, start=start, end=end, limit=10**9)["total"]

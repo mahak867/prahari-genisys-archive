@@ -1,7 +1,7 @@
 # PRAHARI Round 1 upgrades (decided 2026-12-03, strategist)
 
 Inputs: `research/rivals-2026-12-03.md`, `PLAN.md` §0–4 and §12, `deck/src/build.js`, `prahari-ui/README.md` and `index.html` demo script.
-Submission target: **8 Dec, 10:00 IST** (V1 is still open; if the official deadline turns out to be 7 Dec 23:59, the 7 Dec steps move up by 12 hours).
+Submission target: **7 Dec (afternoon IST)**, moved up from 8 Dec on 3 Dec by the team; final deck to the team by 13:00 IST 7 Dec. Previously: 8 Dec, 10:00 IST (V1 is still open; if the official deadline turns out to be 7 Dec 23:59, the 7 Dec steps move up by 12 hours).
 
 > **RESOLVED (3 Dec):** Gemini works in this cloud env through the **OpenAI-compatible endpoint** `POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` with header `Authorization: Bearer dummy` (the proxy injects the real key). Working models: **`gemini-3-flash-preview`** (primary) and **`gemini-3.5-flash-lite`** (fast/cheap). `gemini-3.5-flash` returned "high demand" (retry later). `gemini-2.5-*` is retired for new users. The native `:generateContent` path still fails, so use only the OpenAI-compatible path.
 >

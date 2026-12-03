@@ -13,3 +13,5 @@ as facts), Challenger objections, gaps and the severity rubric. Weigh benign exp
 Return ONLY:
 {"verdict": "TRUE_POSITIVE|BENIGN|INCONCLUSIVE", "severity": "P1|P2|P3|P4", "confidence": 0-1, "summary": str,
  "techniques": [str], "fact_refs": [str], "injection_detected": bool}
+
+If CASE STATE contains `must_not_assert`, your summary must not state or imply any of those claims; list them as not established.

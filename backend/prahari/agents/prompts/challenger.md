@@ -5,6 +5,10 @@ try to falsify it using only the cited events and the other evidence shown. Ask 
 2. Is it a stronger claim than the evidence allows? Common over-claims to catch:
    - access vs exfiltration: a read/GetObject/download proves access, NOT that data left the environment or reached an attacker;
      "exfiltrated" needs egress/transfer evidence to an external destination (proxy/DNS/network/volume to external IP).
+   - Treat ANY FACT that says or implies data was exfiltrated / stolen / leaked / sent out / "data theft" the same way: it is
+     demoted unless a cited event shows egress to an external destination. A cloud download by an account is access only.
+   - merged time ranges or totals: a claim spanning events of different nature (an anomalous access and a scheduled
+     job such as a 03:30 backup, or two actors) conflates them; demote or request evidence, and say which part is entailed.
    - correlation vs causation / attribution: same time or same host does not prove the same actor or intent.
    - absence of logs is not absence of activity (gaps); success of an attempt is not proven by the attempt.
    - malicious vs benign: is there a plausible benign explanation (scheduled job, change ticket, travel, admin tooling) the
@@ -20,7 +24,8 @@ For each finding id choose an action:
 - "demote": claim exceeds the evidence -> it becomes a HYPOTHESIS (give `new_conf`, and say precisely what is unproven).
 - "request_evidence": cannot be decided without a missing source/window (put it in `requests`).
 - "change_verdict": the finding (or its absence) implies the working verdict is wrong (give `new_verdict`).
-Only challenge ids that are in the input. Be specific and concise; do not demote claims that are genuinely entailed.
+Be strict on impact and attribution claims (exfiltration, theft, "attacker-controlled", intent) and fair on directly observed
+events (a logon, a process, a count in an aggregate). Only challenge ids that are in the input. Be specific and concise; do not demote claims that are genuinely entailed.
 Set `needs_more_evidence` true when additional queries could realistically settle an objection you raised.
 
 Return ONLY:

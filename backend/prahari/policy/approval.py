@@ -60,11 +60,11 @@ class QueueApprover:
         self._ev.set()
 
     def decide(self, actions, timeout_s):
-        self._ev.clear()
         if self.on_request:
             self.on_request(actions)
         if not self._ev.wait(timeout_s):
             return {a["id"]: Decision(None, f"no human decision within {timeout_s:.0f}s", "") for a in actions}
+        self._ev.clear()
         by_id = {d.get("id"): d for d in self._decisions}
         by_label = {d.get("label"): d for d in self._decisions}
         out = {}

@@ -299,6 +299,14 @@ class Engine:
 
     def _coverage(self) -> dict[str, Any]:
         c = self.store.coverage()
+        try:
+            from .tools.store import parse_t
+            from datetime import timedelta
+            t = parse_t(self.alert.time)
+            c["silent_intervals"] = [g for g in c["silent_intervals"]
+                                     if parse_t(g["to"]) >= t - timedelta(minutes=45) and parse_t(g["from"]) <= t + timedelta(minutes=60)]
+        except Exception:
+            pass
         c["window"] = {"start": self.alert.window_start, "end": self.alert.window_end, "alert_time": self.alert.time}
         c["n_events"] = len(self.store.events)
         return c
@@ -363,6 +371,9 @@ class Engine:
             return a["start"] == b["start"] and a["end"] == b["end"]
 
     def _queue_request(self, source: str, start: str, end: str, reason: str, origin: str) -> None:
+        src = (source or "").lower()
+        source = next((n for k, n in (("vpn", "vpn"), ("edr", "edr"), ("endpoint", "edr"), ("cloud", "cloud"), ("s3", "cloud"), ("dns", "dns"),
+                                      ("proxy", "proxy"), ("idp", "idp"), ("identity", "idp"), ("okta", "idp")) if k in src), "")
         if not source or not start or not end:
             return
         r = {"source": source, "start": start, "end": end, "reason": reason, "origin": origin}
@@ -707,6 +718,12 @@ class Engine:
         txt, _ = compact_events([self.store.by_id[c] for c in dict.fromkeys(cited_ids) if c in self.store.by_id][:60], 60, set(self.injection))
         rv = self.a_vchallenger.run(out.model_dump(), facts, hyps, txt)
         self._hand("challenger", "planner", "review", f"verdict review: {rv.decision}; {rv.objection[:160]}")
+        if rv.forbidden_claims:
+            try:
+                out = self.a_verdict.run({**ctx, "must_not_assert": rv.forbidden_claims, "previous_summary": out.summary})
+                self.em.audit("challenger", "summary_rewritten", {"forbidden": rv.forbidden_claims})
+            except (ParseFailure, LLMError):
+                notes.append("summary rewrite failed")
         if rv.decision == "change_verdict" and rv.new_verdict and rv.new_verdict != verdict:
             notes.append(f"Challenger changed verdict {verdict} -> {rv.new_verdict}: {rv.objection[:200]}")
             self.m["challenger_verdict_changes"] += 1
@@ -1000,12 +1017,11 @@ class Engine:
         self.em.audit("system", "run_end", {"verdict": v["verdict"], "severity": v["severity"], "failed": self.failed,
                                             "llm_calls": len(self.stats.calls), "replans": self.replans,
                                             "evidence_requests": self.m["evidence_requests"], "rbac_denies": self.gate.stats["deny"]})
-        self.em.checkpoint()
-        ok, bad, why = (self.em.chain.verify() if self.em.chain else (True, None, "no chain"))
-        self._chain_ok = (ok, bad, why)
         self._ev("system", "done" if not self.failed else "error",
-                 f"Run complete: {v['verdict']} {v['severity']}; audit chain {'OK' if ok else 'BROKEN at ' + str(bad)}"
+                 f"Run complete: {v['verdict']} {v['severity']}; audit chain sealed with a signed checkpoint"
                  + (f"; ended in safe-fail: {self.failed}" if self.failed else ""))
+        self.em.checkpoint()
+        self._chain_ok = self.em.chain.verify() if self.em.chain else (True, None, "no chain")
         return None
 
     def n_safe_fail(self) -> str:

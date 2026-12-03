@@ -8,3 +8,5 @@ Also list `forbidden_claims`: claims in the summary that the FACTs do not suppor
 
 Return ONLY: {"decision": "accept|change_verdict", "new_verdict": "TRUE_POSITIVE|BENIGN|INCONCLUSIVE|null",
  "objection": str, "forbidden_claims": [str]}
+
+Be strict: if the summary says data was exfiltrated/stolen/left the environment, or names an unproven actor/intent, list it in forbidden_claims.

@@ -1,0 +1,537 @@
+{
+ "alert_id": "INC-2041",
+ "scenario": "kesar",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "confidence": 1.0,
+ "summary": "It is established that user r.mehta's account was compromised via credential stuffing and MFA push fatigue from an abuse-listed external IP address (203.0.113.45), leading to a malicious VPN session, internal RDP access to host FIN-WS-07, active discovery, credential dumping via comsvcs.dll, reading of local credential files, and internal SMB lateral movement. It is not established that the large VPN traffic volume or credential usage constitutes proven data exfiltration to an external destination, as payload inspection and destination proxy/DNS logs for the transfer are lacking.",
+ "techniques": [
+  "T1003.001",
+  "T1021.001",
+  "T1021.002",
+  "T1033",
+  "T1041",
+  "T1078",
+  "T1552.001",
+  "T1621"
+ ],
+ "injection_detected": false,
+ "failed": "",
+ "escalated": false,
+ "counts": {
+  "facts_final": 12,
+  "hypotheses_final": 4,
+  "facts_raw": 12,
+  "facts_valid_raw": 12,
+  "citation_validity_raw": 1.0,
+  "hallucinated_citation_rate_raw": 0.0,
+  "citation_validity_post": 1.0,
+  "validator_demotions": 0,
+  "challenger_demotions": 0,
+  "challenger_verdict_changes": 0,
+  "replans": 1,
+  "evidence_requests": 3,
+  "evidence_events_released": 3,
+  "rbac_denies": 1,
+  "rbac_denies_selftest": 1,
+  "denies_by_rule": {
+   "deny_rbac": 1,
+   "deny_taint": 0,
+   "deny_token": 0
+  },
+  "tool_calls_allowed": 34,
+  "injection_flagged_events": 0,
+  "actions": 5,
+  "actions_auto": 3,
+  "approved": 2,
+  "rejected": 0,
+  "approval_timeouts": 0,
+  "verified": 5,
+  "disruptive_without_token": 0,
+  "containment_verified": 3,
+  "disruptive_attempts_blocked": 0,
+  "agent_errors": 0
+ },
+ "findings": [
+  {
+   "id": "F1",
+   "kind": "FACT",
+   "claim": "User r.mehta successfully established an RDP logon (logon type 10) to host FIN-WS-07 from source IP 10.20.9.31.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00587"
+   ],
+   "technique": "T1021.001",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F2",
+   "kind": "FACT",
+   "claim": "User r.mehta executed discovery commands including whoami /all, tasklist /v searching for lsass, and querying domain admins on host FIN-WS-07.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00588",
+    "ev-00589",
+    "ev-00591"
+   ],
+   "technique": "T1033",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F3",
+   "kind": "FACT",
+   "claim": "User r.mehta performed credential dumping on host FIN-WS-07 by invoking rundll32.exe with comsvcs.dll MiniDump against lsass.exe, creating a memory dump file at C:\\Users\\Public\\l.dmp.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00592",
+    "ev-00593",
+    "ev-00594"
+   ],
+   "technique": "T1003.001",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F4",
+   "kind": "FACT",
+   "claim": "User r.mehta read the credential file located at C:\\ProgramData\\KFBackup\\svc-backup.cred on host FIN-WS-07.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00597"
+   ],
+   "technique": "T1552.001",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F5",
+   "kind": "FACT",
+   "claim": "User r.mehta established SMB network connections (port 445) from host FIN-WS-07 to destination IP 10.20.1.20.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00604",
+    "ev-00605",
+    "ev-00607"
+   ],
+   "technique": "T1021.002",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "H1",
+   "kind": "HYPOTHESIS",
+   "claim": "The credential dump from lsass.exe and subsequent reading of svc-backup.cred were used to facilitate unauthorized lateral movement or cloud data access.",
+   "conf": 0.9,
+   "cite": [
+    "ev-00594",
+    "ev-00597",
+    "ev-00603",
+    "ev-00613"
+   ],
+   "technique": "T1078",
+   "agent": "log_analyst",
+   "reason": "Cloud logs show s3 access from an external IP using svc-backup credentials shortly after internal credential access, but direct attribution of the session from FIN-WS-07 to the cloud API call requires additional correlation.",
+   "demoted_by": ""
+  },
+  {
+   "id": "F6",
+   "kind": "FACT",
+   "claim": "User r.mehta successfully authenticated with a password from IP 203.0.113.45 using a Go-http-client/1.1 user agent.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00577"
+   ],
+   "technique": "T1078",
+   "agent": "identity",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F7",
+   "kind": "FACT",
+   "claim": "The login session from IP 203.0.113.45 involved MFA push fatigue, exhibiting multiple denied and timed-out push notifications before a success on the sixth attempt.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00578",
+    "ev-00579",
+    "ev-00580",
+    "ev-00581",
+    "ev-00582",
+    "ev-00583"
+   ],
+   "technique": "T1621",
+   "agent": "identity",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F8",
+   "kind": "FACT",
+   "claim": "A successful user session was established for r.mehta from IP 203.0.113.45 immediately after MFA approval.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00584"
+   ],
+   "technique": "T1078",
+   "agent": "identity",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "H2",
+   "kind": "HYPOTHESIS",
+   "claim": "The attacker leveraged automated tooling (Go-http-client) and MFA push fatigue to bypass authentication controls and compromise user r.mehta's account.",
+   "conf": 0.9,
+   "cite": [
+    "ev-00577",
+    "ev-00578",
+    "ev-00583",
+    "ev-00584"
+   ],
+   "technique": "T1621",
+   "agent": "identity",
+   "reason": "The rapid sequence of programmatic requests followed by repeated MFA prompts strongly indicates an automated adversary wearing down the user for approval.",
+   "demoted_by": ""
+  },
+  {
+   "id": "F9",
+   "kind": "FACT",
+   "claim": "IP address 203.0.113.45 has a simulated TI abuse score of 100 with 412 reports and tags including credential-stuffing and mfa-fatigue.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00577"
+   ],
+   "technique": "",
+   "agent": "threat_intel",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "H3",
+   "kind": "HYPOTHESIS",
+   "claim": "The malicious login from 203.0.113.45 directly correlates with subsequent internal RDP logon, discovery, credential dumping, and lateral movement activities observed under user r.mehta.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00577",
+    "ev-00584",
+    "ev-00587"
+   ],
+   "technique": "T1078",
+   "agent": "threat_intel",
+   "reason": "The timing of the successful session start immediately precedes internal workstation activity, indicating account takeover as the initial access vector.",
+   "demoted_by": ""
+  },
+  {
+   "id": "F10",
+   "kind": "FACT",
+   "claim": "User r.mehta successfully authenticated via SAML VPN from IP 203.0.113.45.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00585"
+   ],
+   "technique": "T1078",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F11",
+   "kind": "FACT",
+   "claim": "A VPN session was established for r.mehta from IP 203.0.113.45, assigning the internal IP address 10.20.9.31.",
+   "conf": 1.0,
+   "cite": [
+    "ev-00586"
+   ],
+   "technique": "T1078",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "F12",
+   "kind": "FACT",
+   "claim": "The VPN session initiated by r.mehta from IP 203.0.113.45 generated a large outbound traffic volume of approximately 2.91 GB (2,914,220,413 bytes).",
+   "conf": 1.0,
+   "cite": [
+    "ev-00590"
+   ],
+   "technique": "T1041",
+   "agent": "log_analyst",
+   "reason": "",
+   "demoted_by": ""
+  },
+  {
+   "id": "H4",
+   "kind": "HYPOTHESIS",
+   "claim": "The large data volume transferred during the VPN session represents exfiltration of internal data accessed via lateral movement and credential theft.",
+   "conf": 0.95,
+   "cite": [
+    "ev-00590",
+    "ev-00604",
+    "ev-00605",
+    "ev-00607"
+   ],
+   "technique": "T1041",
+   "agent": "log_analyst",
+   "reason": "The timing aligns with post-compromise activity (RDP, discovery, credential dumping, SMB lateral movement), but explicit payload inspection of the traffic is missing.",
+   "demoted_by": ""
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "source": "Identity Provider / Authentication logs",
+   "window_start": "2027-01-13T18:00:00+05:30",
+   "window_end": "2027-01-14T04:00:00+05:30",
+   "description": "Missing authentication logs detailing the MFA/SSO method used for r.mehta's initial login from IP 203.0.113.45.",
+   "status": "open"
+  },
+  {
+   "id": "G2",
+   "source": "proxy/DNS",
+   "window_start": "2027-01-14T02:26:00+05:30",
+   "window_end": "2027-01-14T04:00:00+05:30",
+   "description": "Network proxy or DNS request logs during the VPN session to identify exact destinations for the 2.9 GB data transfer.",
+   "status": "open"
+  }
+ ],
+ "evidence_requests": [
+  {
+   "source": "idp",
+   "start": "2027-01-14T01:03:15+05:30",
+   "end": "2027-01-14T02:00:46+05:30",
+   "reason": "Cover the silent interval in IDP logs around the time preceding the alert.",
+   "origin": "planner",
+   "status": "present"
+  },
+  {
+   "source": "vpn",
+   "start": "2027-01-13T18:00:00+05:30",
+   "end": "2027-01-14T04:00:00+05:30",
+   "reason": "Check if VPN was used in conjunction with the login from the external IP.",
+   "origin": "planner",
+   "status": "retrieved"
+  },
+  {
+   "source": "dns",
+   "start": "2027-01-14T02:26:00+05:30",
+   "end": "2027-01-14T04:00:00+05:30",
+   "reason": "Network proxy or DNS request logs during the VPN session to identify exact destinations for the 2.9 GB data transfer.",
+   "origin": "gap",
+   "status": "present"
+  }
+ ],
+ "actions": [
+  {
+   "id": "A1",
+   "label": "Open ticket INC-2041",
+   "tool": "response.open_ticket",
+   "target": "INC-2041",
+   "auto": true,
+   "blast_radius": "LOW",
+   "criticality": "LOW",
+   "reversible": true,
+   "status": "verified"
+  },
+  {
+   "id": "A2",
+   "label": "Notify CISO",
+   "tool": "response.notify",
+   "target": "CISO",
+   "auto": true,
+   "blast_radius": "LOW",
+   "criticality": "LOW",
+   "reversible": true,
+   "status": "verified"
+  },
+  {
+   "id": "A3",
+   "label": "Revoke r.mehta sessions",
+   "tool": "response.revoke_sessions",
+   "target": "r.mehta",
+   "auto": true,
+   "blast_radius": "LOW",
+   "criticality": "MEDIUM",
+   "reversible": true,
+   "status": "verified"
+  },
+  {
+   "id": "A4",
+   "label": "Isolate FIN-WS-07",
+   "tool": "response.isolate_host",
+   "target": "FIN-WS-07",
+   "auto": false,
+   "blast_radius": "HIGH",
+   "criticality": "HIGH",
+   "reversible": true,
+   "status": "verified"
+  },
+  {
+   "id": "A5",
+   "label": "Disable r.mehta account",
+   "tool": "response.disable_account",
+   "target": "r.mehta",
+   "auto": false,
+   "blast_radius": "MEDIUM",
+   "criticality": "MEDIUM",
+   "reversible": true,
+   "status": "verified"
+  }
+ ],
+ "verification": [
+  {
+   "action": "A1",
+   "tool": "response.open_ticket",
+   "target": "INC-2041",
+   "ok": true,
+   "check": "execution receipt only",
+   "evidence_id": "E-10"
+  },
+  {
+   "action": "A2",
+   "tool": "response.notify",
+   "target": "CISO",
+   "ok": true,
+   "check": "execution receipt only",
+   "evidence_id": "E-11"
+  },
+  {
+   "action": "A3",
+   "tool": "response.revoke_sessions",
+   "target": "r.mehta",
+   "ok": true,
+   "check": "idp.sessions=0",
+   "evidence_id": "E-12"
+  },
+  {
+   "action": "A4",
+   "tool": "response.isolate_host",
+   "target": "FIN-WS-07",
+   "ok": true,
+   "check": "edr.host_state=isolated",
+   "evidence_id": "E-13"
+  },
+  {
+   "action": "A5",
+   "tool": "response.disable_account",
+   "target": "r.mehta",
+   "ok": true,
+   "check": "idp.disabled=True",
+   "evidence_id": "E-14"
+  }
+ ],
+ "report_sections": [
+  {
+   "text": "User r.mehta's account was compromised via credential stuffing and MFA push fatigue originating from the abuse-listed external IP address 203.0.113.45, which exhibited an abuse score of 100 with multiple malicious reports.",
+   "fact_refs": [
+    "F6",
+    "F7",
+    "F9"
+   ]
+  },
+  {
+   "text": "Following authentication, the attacker established a SAML VPN session from the external IP address assigned to internal IP 10.20.9.31, subsequently performing an RDP logon to host FIN-WS-07.",
+   "fact_refs": [
+    "F1",
+    "F8",
+    "F10",
+    "F11"
+   ]
+  },
+  {
+   "text": "On host FIN-WS-07, the threat actor conducted active discovery commands, executed credential dumping by invoking rundll32.exe with comsvcs.dll against lsass.exe to create a memory dump file, read local credential files, and initiated internal SMB network connections to 10.20.1.20.",
+   "fact_refs": [
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+   ]
+  },
+  {
+   "text": "It is not established that the large VPN outbound traffic volume of approximately 2.91 GB constitutes proven data exfiltration to an external destination, as payload inspection and destination proxy or DNS logs for the transfer are lacking.",
+   "fact_refs": [
+    "F12"
+   ]
+  },
+  {
+   "text": "Response actions were successfully executed, including opening ticket INC-2041, notifying the CISO, revoking user sessions for r.mehta, isolating host FIN-WS-07, and disabling the compromised account.",
+   "fact_refs": [
+    "F1",
+    "F3",
+    "F6"
+   ]
+  }
+ ],
+ "timing": {
+  "total_ms": 102434,
+  "time_to_verdict_ms": 85498
+ },
+ "llm": {
+  "calls": 16,
+  "cached": 0,
+  "parse_retries": 0,
+  "prompt_tokens": 77435,
+  "completion_tokens": 7576,
+  "latency_ms_total": 95473,
+  "latency_ms_p50": 6756,
+  "latency_ms_max": 7933,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "calls_by_agent": {
+   "triage": 2,
+   "planner": 3,
+   "log_analyst": 2,
+   "identity": 2,
+   "threat_intel": 2,
+   "challenger": 3,
+   "responder": 1,
+   "reporter": 1
+  }
+ },
+ "trace": [
+  "ingest",
+  "triage",
+  "plan",
+  "dispatch",
+  "validate",
+  "challenge",
+  "request_evidence",
+  "plan",
+  "dispatch",
+  "validate",
+  "challenge",
+  "request_evidence",
+  "severity",
+  "verdict",
+  "propose",
+  "gate",
+  "execute",
+  "verify",
+  "report",
+  "close"
+ ],
+ "chain_ok": true,
+ "denies": [
+  {
+   "agent": "log_analyst",
+   "tool": "response.isolate_host",
+   "rule": "rbac",
+   "reason": "RBAC: agent 'log_analyst' has no allowlist entry for response.isolate_host"
+  }
+ ],
+ "replay": "replays/kesar-latest.jsonl",
+ "chain": "replays/kesar-latest.chain.jsonl",
+ "audit_entries": 192,
+ "run_id": "kesar-20261203-112221",
+ "wall_s": 102.4,
+ "provider": "gemini",
+ "date": "2026-12-03T11:24:04"
+}
