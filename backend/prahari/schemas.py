@@ -166,6 +166,7 @@ class ThreatEvent(_Base):
 
 
 class ApprovalAction(_Base):
+    suggestion: str = ""           # e.g. "monitor" for HIGH-criticality targets
     id: str
     label: str
     note: str = ""
@@ -198,6 +199,39 @@ class ReportEvent(_Base):
     sections: list[ReportSection]
 
 
+class _Loose(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
+class MetaEvent(_Loose):
+    type: Literal["meta"] = "meta"
+    run_id: str
+
+
+class ApprovalResultEvent(_Loose):
+    type: Literal["approval_result"] = "approval_result"
+    decisions: list[dict[str, Any]]
+
+
+class ActionEvent(_Loose):
+    type: Literal["action"] = "action"
+    id: str
+    label: str = ""
+    state: str
+
+
+class VerifyEvent(_Loose):
+    type: Literal["verify"] = "verify"
+    id: str
+    ok: bool
+    detail: str = ""
+
+
+class RbacEvent(_Loose):
+    type: Literal["rbac"] = "rbac"
+    agents: dict[str, list[str]]
+
+
 UIEvent = Union[AgentEvent, Handoff, FindingEvent, FindingUpdate, ThreatEvent, ApprovalEvent, AuditEvent, ReportEvent]
 
 
@@ -216,7 +250,8 @@ def parse_ui_event(obj: dict[str, Any]) -> UIEvent:
     if t is None:
         return Handoff.model_validate(obj) if "to" in obj else AgentEvent.model_validate(obj)
     models = {"finding": FindingEvent, "finding_update": FindingUpdate, "threat": ThreatEvent,
-              "approval": ApprovalEvent, "audit": AuditEvent, "report": ReportEvent}
+              "approval": ApprovalEvent, "audit": AuditEvent, "report": ReportEvent, "meta": MetaEvent,
+              "approval_result": ApprovalResultEvent, "action": ActionEvent, "verify": VerifyEvent, "rbac": RbacEvent}
     if t not in models:
         raise ValueError(f"unknown event type {t!r}")
     return models[t].model_validate(obj)
