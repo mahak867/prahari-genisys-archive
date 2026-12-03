@@ -20,8 +20,8 @@ def ok(model_seen, body=None):
     return handler
 
 
-def make(tmp_path, handler, provider="gemini"):
-    cfg = Config(provider=provider, cache_dir=tmp_path / "c", max_retries=3)
+def make(tmp_path, handler, provider="gemini", strict=False):
+    cfg = Config(provider=provider, cache_dir=tmp_path / "c", max_retries=3, model="gemini-3-flash-preview", model_fallback="gemini-3.5-flash-lite", strict_model=strict)
     return LLM(cfg, httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
 
 
@@ -83,3 +83,18 @@ def test_live_gemini_returns_valid_json(tmp_path):
         except LLMError as e2:
             pytest.skip(f"Gemini unavailable after 2 tries: {e2}")
     assert isinstance(out, dict) and out.get("ok") is True
+
+
+def test_strict_model_never_falls_back_and_records_failures(tmp_path):
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content)["model"])
+        if len(seen) < 4:
+            return httpx.Response(429, json={"error": {"message": "quota"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": 1}'}}]})
+
+    llm = make(tmp_path, handler, strict=True)
+    assert llm.chat_json(MSG) == {"ok": 1}
+    assert set(seen) == {"gemini-3-flash-preview"} and len(seen) == 4
+    assert len(llm.failures) == 3 and llm.last_model == "gemini-3-flash-preview"

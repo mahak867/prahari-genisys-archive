@@ -37,3 +37,6 @@ pytest tests/test_eval.py
 ## Engine adapter
 `run_eval.run_prahari` calls `prahari.run.run_case(CaseInput, llm, replay_path=, chain_path=, approval=, signer=, options=Options(compliance=False), cfg=)` and maps the result dict plus the run's audit chain to `contract.SystemResult` (`engine_result_to_system`). Raw pre-validator FACTs, tool calls and Challenger demotions are read from the chain. Known approximations: injection flag = engine flagged any event in the case (not specifically the injected one); `keep` challenges are not recorded by the engine and are not needed.
 If `prahari.run` is missing the CLI exits 4 with `ENGINE NOT AVAILABLE` (baseline results are still written).
+
+## Pinned model (dev tuning + test)
+`gemini-3.5-flash-lite` for PRAHARI (all agents incl. Challenger) and for the baseline. Probe on 3 Dec 2026: `gemini-3.5-flash-lite` 200 in ~3 s; `gemini-3.5-flash` 200 in ~21 s (too slow for the whole eval); `gemini-3-flash-preview` HTTP 429 quota. Run evals with `EVAL_STRICT_MODEL=1`: llm.py then never falls back to another model, retries with longer backoff (12 attempts, up to 60 s sleeps) and records each failed attempt in `LLM.failures`; `manifest.json` records `strict_model` and the models actually served.

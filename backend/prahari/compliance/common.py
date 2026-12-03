@@ -98,11 +98,11 @@ def check_text(text: str, valid_ids: set[str], section: str, dropped: list[Dropp
         if not good:
             reason = f"invalid fact_ref {bad}" if bad else "no fact_ref"
             dropped.append(Dropped(section, raw, reason))
-            log.warning("compliance: dropped sentence in %s (%s): %s", section, reason, raw)
+            log.debug("compliance: dropped sentence in %s (%s): %s", section, reason, raw)
             continue
         if bad:
             dropped.append(Dropped(section, raw, f"invalid fact_ref {bad} stripped; kept {good}"))
-            log.warning("compliance: stripped invalid refs %s in %s", bad, section)
+            log.debug("compliance: stripped invalid refs %s in %s", bad, section)
         out.append(Sentence(body, good))
     return out
 

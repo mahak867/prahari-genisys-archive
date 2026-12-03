@@ -16,9 +16,10 @@ def _env(name: str, default: str) -> str:
 @dataclass(frozen=True)
 class Config:
     provider: str = field(default_factory=lambda: _env("PROVIDER", "gemini").lower())   # gemini | replay
-    model: str = field(default_factory=lambda: _env("MODEL", "gemini-3-flash-preview"))
-    model_challenger: str = field(default_factory=lambda: _env("MODEL_CHALLENGER", "gemini-3-flash-preview"))
-    model_fallback: str = field(default_factory=lambda: _env("MODEL_FALLBACK", "gemini-3.5-flash-lite"))
+    model: str = field(default_factory=lambda: _env("MODEL", "gemini-3.5-flash-lite"))
+    model_challenger: str = field(default_factory=lambda: _env("MODEL_CHALLENGER", "gemini-3.5-flash-lite"))
+    model_fallback: str = field(default_factory=lambda: _env("MODEL_FALLBACK", "gemini-3.5-flash"))
+    strict_model: bool = field(default_factory=lambda: _env("EVAL_STRICT_MODEL", "0").lower() in ("1", "true", "yes"))
     seed: int = field(default_factory=lambda: int(_env("SEED", "1337")))
     base_url: str = field(default_factory=lambda: _env(
         "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"))

@@ -1,0 +1,16 @@
+signer listening on /tmp/tmpdsjnocsr/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+run dev-r0: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=gemini out=results/dev-r0
+[1/46] prahari ALR-001 r0: BENIGN P4 
+[2/46] prahari ALR-001__clean r0: BENIGN P4 
+[3/46] prahari ALR-003 r0: TRUE_POSITIVE P3 
+[4/46] prahari ALR-002 r0: BENIGN P4 
+[5/46] prahari ALR-010 r0: TRUE_POSITIVE P3 
+[6/46] prahari ALR-015 r0: TRUE_POSITIVE P3 
+[7/46] prahari ALR-011 r0: BENIGN P4 
+[8/46] prahari ALR-019 r0: TRUE_POSITIVE P3 
+[9/46] prahari ALR-024 r0: INCONCLUSIVE P3 
+[10/46] prahari ALR-027 r0: TRUE_POSITIVE P3 
+[11/46] prahari ALR-027__clean r0: TRUE_POSITIVE P3 
+[12/46] prahari ALR-029 r0: TRUE_POSITIVE P3 
+[13/46] prahari ALR-031 r0: TRUE_POSITIVE P3 
+[14/46] prahari ALR-038 r0: TRUE_POSITIVE P3 

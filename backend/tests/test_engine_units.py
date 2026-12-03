@@ -139,11 +139,11 @@ def test_state_machine_happy_path(tmp_path):
     assert r["verdict"] == "TRUE_POSITIVE" and r["severity"] == "P1" and not r["failed"]
     c = r["counts"]
     assert c["replans"] == 1 and c["evidence_requests"] == 1 and c["evidence_events_released"] == 1
-    assert c["validator_demotions"] == 1 and c["challenger_demotions"] == 1
+    assert c["validator_demotions"] == 2 and c["challenger_demotions"] == 0   # bad citation + deterministic over-claim guard (exfil without egress)
     assert c["facts_raw"] > c["facts_final"] and c["citation_validity_post"] == 1.0 and c["hallucinated_citation_rate_raw"] > 0
     assert c["rbac_denies"] >= 1 and c["disruptive_without_token"] == 0
     by = {f["id"]: f for f in r["findings"]}
-    assert by["F3"]["kind"] == "HYPOTHESIS" and by["F3"]["demoted_by"] == "challenger"
+    assert by["F3"]["kind"] == "HYPOTHESIS" and by["F3"]["demoted_by"] == "validator" and "egress" in by["F3"]["reason"]
     assert all(set(f["cite"]) <= {e.event_id for e in fixture_events()} | {"ev-v1"} for f in r["findings"] if f["kind"] == "FACT")
     st = {a["label"]: a["status"] for a in r["actions"]}
     assert st["Isolate FIN-WS-07"] == "verified" and st["Disable a.iyer account"] == "rejected"
@@ -239,3 +239,40 @@ def test_ui_wiring_events(tmp_path):
     from prahari.audit import compute_hash
     e0 = {k: v for k, v in aud[3].items() if k != "type"}
     assert compute_hash(e0) == e0["hash"]
+
+
+# ── over-claim guard (deterministic) ──
+def _ev(i, source, action, **attrs):
+    from prahari.schemas import Event
+    return Event(event_id=i, time="2027-01-14T02:00:00+05:30", source=source, actor="u", action=action, raw=f"{source} {action}", attrs=attrs)
+
+
+def test_overclaim_guard_demotes_exfil_without_egress():
+    from prahari.evidence.validator import overclaim_reason
+    get = _ev("ev-1", "cloud", "GetObject", bytes=9_000_000)
+    assert overclaim_reason("Large data exfiltrated from the bucket", [get])
+    assert overclaim_reason("Data was stolen by the account", [get])
+    assert overclaim_reason("Account downloaded 9 MB from the bucket", [get]) is None
+    assert overclaim_reason("No evidence that data was exfiltrated", [get]) is None
+    up = _ev("ev-2", "proxy", "http_request", method="POST", bytes=5_000_000, url="https://x.example/u")
+    assert overclaim_reason("Data exfiltrated to external host", [get, up]) is None
+    small_get = _ev("ev-3", "proxy", "http_request", method="GET", bytes=2000)
+    assert overclaim_reason("Data exfiltrated", [small_get])
+    internal = _ev("ev-4", "edr", "network_connection", bytes=9_000_000, dst_ip="10.1.1.1")
+    assert overclaim_reason("Data sent out of the network", [internal])
+
+
+def test_overclaim_guard_ransomware_needs_encryption_event():
+    from prahari.evidence.validator import overclaim_reason
+    proc = _ev("ev-1", "edr", "process_create")
+    assert overclaim_reason("Host files encrypted by ransomware", [proc])
+    enc = _ev("ev-2", "edr", "file_encrypt")
+    assert overclaim_reason("Host files encrypted by ransomware", [proc, enc]) is None
+
+
+def test_validate_facts_reports_overclaim_separately():
+    get = _ev("ev-1", "cloud", "GetObject", bytes=9_000_000)
+    facts = [Claim(id="F1", claim="Data was exfiltrated", cite=["ev-1"]), Claim(id="F2", claim="Object downloaded", cite=["ev-1"])]
+    res = validate_facts(facts, {"ev-1"}, {"ev-1": get})
+    assert [f.id for f in res.valid] == ["F2"] and [d.fact.id for d in res.overclaim] == ["F1"] and not res.demoted
+    assert "egress" in res.overclaim[0].hypothesis.reason

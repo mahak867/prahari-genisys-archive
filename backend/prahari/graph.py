@@ -533,11 +533,19 @@ class Engine:
     # --- validator ---
     def n_validate(self) -> str:
         self._ev("verifier", "running", f"Citation validator: checking {len(self.pending_validation)} FACT(s) against {len(self.store.by_id)} case events")
-        res = validate_facts(self.pending_validation, set(self.store.by_id))
+        res = validate_facts(self.pending_validation, set(self.store.by_id), self.store.by_id)
         self.m["facts_raw"] += res.raw_facts
-        self.m["facts_valid_raw"] += len(res.valid)
+        self.m["facts_valid_raw"] += len(res.valid) + len(res.overclaim)    # overclaim demotions are not citation failures
         self.m["cited_ids_raw"] += res.raw_cited_ids
         self.m["bad_ids_raw"] += res.raw_bad_ids
+        for d in res.overclaim:
+            f = self.findings[d.fact.id]
+            f.update(kind="HYPOTHESIS", conf=d.hypothesis.conf, reason=d.hypothesis.reason, demoted_by="validator")
+            self.m["validator_demotions"] += 1
+            self.challenges.append({"round": self.round, "target": f["id"], "action": "demote", "objection": d.hypothesis.reason})
+            self.em.audit("verifier", "validator_demote", {"id": f["id"], "missing": [], "overclaim": True, "claim": f["claim"][:200], "reason": d.hypothesis.reason[:300]})
+            self._emit_update(f, "verifier")
+            self._ev("verifier", "rejected", f"{f['id']} demoted to HYPOTHESIS (over-claim guard): {d.hypothesis.reason}", flag="overclaim")
         for d in res.demoted:
             f = self.findings[d.fact.id]
             f.update(kind="HYPOTHESIS", conf=d.hypothesis.conf, cite=list(d.hypothesis.cite), reason=d.hypothesis.reason, demoted_by="validator")
@@ -546,7 +554,7 @@ class Engine:
             self._emit_update(f, "verifier")
             self._ev("verifier", "rejected", f"{f['id']} demoted to HYPOTHESIS: {d.hypothesis.reason}", flag="citation_invalid")
         self.pending_validation = []
-        self._ev("verifier", "done", f"{res.raw_facts - len(res.demoted)}/{res.raw_facts} FACTs have all citations in the case window; {len(res.demoted)} demoted")
+        self._ev("verifier", "done", f"{res.raw_facts - len(res.demoted)}/{res.raw_facts} FACTs have all citations in the case window; {len(res.demoted)} demoted, {len(res.overclaim)} over-claim demoted")
         return "challenge"
 
     # --- challenger ---

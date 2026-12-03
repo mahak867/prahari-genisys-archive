@@ -288,7 +288,7 @@ def write_manifest(out: Path, args_d: dict[str, Any], labels_sha: str, n_cases: 
         "provider": args_d["provider"],
         "seed": cfg.seed,
         "models_configured": {"model": cfg.model, "model_challenger": cfg.model_challenger, "model_fallback": cfg.model_fallback},
-        "models_served": served,
+        "models_served": served, "strict_model": cfg.strict_model,
         "split": args_d["split"], "systems": args_d["systems"], "runs": args_d["runs"],
         "alert_ids": args_d.get("alert_ids"), "n_cases": n_cases, "concurrency": args_d["concurrency"],
         "labels_sha256": labels_sha, "labels_verified": True,
