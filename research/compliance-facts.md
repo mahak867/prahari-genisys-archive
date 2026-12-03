@@ -27,3 +27,16 @@ File: `research/sources/PIB-backgrounder-DPDP-Rules-2025-17Nov2025.pdf` (PIB Bac
 | CERT-In items (6 h, Annexure I, 180 days, email) | **Not covered by this document** | n/a |
 
 Code updated: `backend/prahari/compliance/dpdp.py` commencement is now 14 May 2027 with the PIB citation.
+
+## FINAL (3 Dec): primary legal texts read (Gazette Rules, Gazette Act, PIB Jan 2026)
+Notes: `research/sources/notes-DPDP-Rules-2025.md`, `notes-DPDP-Act-2023.md`, `notes-PIB-Jan2026.md`. **Where the Gazette and PIB disagree, the Gazette wins.**
+
+| # | Claim | FINAL status | Deck wording |
+|---|---|---|---|
+| V2 | DPDP safeguard + breach duties start | **13 May 2027.** Rule 1(4): Rules 3, 5–16, 22, 23 commence 18 months after Gazette publication on **13 Nov 2025** (G.S.R. 846(E), Gazette No. 760). PIB's "14 Nov" is the press date. | "DPDP Rules 6 & 7 bite from **13 May 2027**" |
+| V3 | Penalties | Act Schedule row 1: up to **₹250 cr** (s.8(5) safeguards). Row 2: up to **₹200 cr** (s.8(6) breach notice). Both are ceilings, imposed after a Board inquiry finds a "significant" breach (s.33). | "Up to ₹250 cr for weak safeguards · ₹200 cr for not reporting a breach (DPDP Act, Schedule)" |
+| R7 | Breach notice | Rule 7(1): each affected Data Principal is told **without delay**. Rule 7(2)(a): the Board gets a description **without delay**. Rule 7(2)(b): **detailed report within 72 h**, longer only if the Board allows on written request. | "Board: notice without delay, detailed report in 72 h" |
+| R6 | Safeguards | Rule 6(1)(c): "visibility on the accessing of such personal data, through appropriate **logs, monitoring and review, for enabling detection of unauthorised access, its investigation and remediation**". Rule 6(1)(e): retain logs **1 year**. | **PRAHARI is literally Rule 6(1)(c) as a product.** |
+| V5 | CERT-In 2025 | "over **29.44 lakh** cyber incidents ... 1,530 alerts, 390 vulnerability notes, 65 advisories" (PIB, 23 Jan 2026). The exact figure 29,44,248 is NOT in PIB. The 2024 figure (22.68 lakh) is NOT verified, so drop it. | "Over 29.44 lakh incidents handled by CERT-In in 2025 (PIB, Jan 2026)" |
+| MSME | CERT-In "15 Elemental Cyber Defense Controls for MSMEs" (Sep 2025) | Confirmed (PIB p.4) | Map PRAHARI findings to these controls (roadmap / stretch) |
+| V4 | CERT-In 6-hour rule, Annexure I, email | Still secondary only; needs the CERT-In Directions PDF | Keep "CERT-In Directions, 28 Apr 2022" phrasing until checked |

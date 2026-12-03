@@ -199,7 +199,8 @@ class Engine:
         while node is not None:
             self.trace.append(node)
             try:
-                self._budget()
+                if node not in ("safe_fail", "close"):
+                    self._budget()
                 node = getattr(self, "n_" + node)()
             except SafeFail as e:
                 self.failed = str(e)

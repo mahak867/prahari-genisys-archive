@@ -128,7 +128,7 @@ def test_empty_case_gets_to_fill_not_invention():
 
 def test_dpdp_applicability_banner_and_timer(ctx):
     d = generate_dpdp(ctx)
-    assert any("14 May 2027" in b for b in d.banners)
+    assert any("13 May 2027" in b for b in d.banners)
     assert "2027-01-17 02:25:00 IST" in d.markdown()
     late = CaseContext(**{**ctx.__dict__, "detected_at": "2027-06-01T10:00:00+05:30"})
     assert generate_dpdp(late).banners == []

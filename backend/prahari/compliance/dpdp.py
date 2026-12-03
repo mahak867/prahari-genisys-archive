@@ -3,7 +3,7 @@
 Rule 7(2): Board gets (a) a description "without delay" (nature, extent, timing, location, likely impact) and
 (b) updated/detailed information within 72 h of becoming aware (extendable by the Board on written request).
 Rule 7(1): each affected Data Principal is told "without delay" (nature, consequences, mitigation, safety steps, contact).
-Obligations commence 18 months after the Rules' publication (notified 14 Nov 2025 per PIB backgrounder 17 Nov 2025 -> ~14 May 2027): the draft says so when the case
+Obligations commence 18 months after the Rules' publication (G.S.R. 846(E), Gazette of India No. 760 dated 13 Nov 2025; Rule 1(4) -> 13 May 2027): the draft says so when the case
 date is earlier (readiness exercise, not yet a legal obligation).
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ from .case import CaseContext, assets
 from .clock import IST, UTC, dpdp_clock, fmt, parse_ts
 from .common import Block, Draft, Dropped, Field_, Phraser, build_section, check_text, facts_mentioning, to_fill
 
-RULE7_COMMENCEMENT = datetime(2027, 5, 14, tzinfo=IST)   # computed: Rules notified 14 Nov 2025 (PIB) + 18 months (see SOURCES.md)
+RULE7_COMMENCEMENT = datetime(2027, 5, 13, tzinfo=IST)   # Rule 1(4): 18 months after Gazette publication on 13 Nov 2025 (G.S.R. 846(E))
 PERSONAL_DATA_KW = ("kyc", "personal", "customer", "pii", "aadhaar", "pan ", "account holder")
 PENALTY_NOTE = ("Maximum penalties under the Schedule: up to Rs 250 crore for failure to take reasonable security safeguards "
                 "(s.8(5)); up to Rs 200 crore for failure to give the Board/Data Principals notice of a breach (s.8(6)). Ceilings, "
@@ -34,8 +34,8 @@ def generate_dpdp(ctx: CaseContext, phraser: Phraser | None = None) -> Draft:
     v = ctx.verdict
     banners = []
     if aware < RULE7_COMMENCEMENT:
-        banners.append(f"Rule 7 breach-intimation duties apply from about 14 May 2027 (18 months after the Rules were notified on 14 Nov 2025 per PIB; "
-                       f"date derived by arithmetic - verify against the Gazette). This incident ({fmt(aware)}) pre-dates that: "
+        banners.append(f"Rule 7 breach-intimation duties apply from 13 May 2027 (Rule 1(4): eighteen months after Gazette publication on 13 Nov 2025, G.S.R. 846(E); "
+                       f"first operative day 13 or 14 May - confirm with counsel). This incident ({fmt(aware)}) pre-dates that: "
                        f"this draft is a readiness exercise, not a statutory filing.")
     pd_facts = [f for f in facts if any(k in f.claim.lower() for k in PERSONAL_DATA_KW)]
 

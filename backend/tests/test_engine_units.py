@@ -222,3 +222,20 @@ def test_replay_provider_uses_cache_only(tmp_path):
     from prahari.agents import TriageAgent
     with pytest.raises(ReplayMiss):
         TriageAgent(LLM(cfg)).call("x")
+
+
+def test_ui_wiring_events(tmp_path):
+    r = run(tmp_path)
+    lines = [json.loads(l)["event"] for l in (tmp_path / "r.jsonl").read_text().splitlines()]
+    types = [e.get("type") for e in lines]
+    assert types[0] == "meta" and "rbac" in types and "approval_result" in types and "action" in types and "verify" in types
+    appr = next(e for e in lines if e.get("type") == "approval")
+    cfo = next(a for a in appr["actions"] if "a.iyer" in a["label"])
+    assert cfo["suggestion"] == "monitor" and cfo["criticality"] == "HIGH"
+    res = next(e for e in lines if e.get("type") == "approval_result")
+    assert any(d["id"] == cfo["id"] and d["approved"] is False for d in res["decisions"])
+    aud = [e for e in lines if e.get("type") == "audit"]
+    assert all({"kind", "payload", "prev_hash", "hash"} <= set(a) for a in aud)
+    from prahari.audit import compute_hash
+    e0 = {k: v for k, v in aud[3].items() if k != "type"}
+    assert compute_hash(e0) == e0["hash"]
