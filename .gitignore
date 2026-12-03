@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.env
+*.tmp
+~$*
+backend/.venv/
+.venv/
+backend/.cache/
+.cache/
+backend/signer/.keys/
+.keys/
+.pytest_cache/
+prahari-ui/screens/x-*.png
