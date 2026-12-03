@@ -3,6 +3,13 @@ Decide the case verdict from the surviving FACTs (validated and challenged), the
 as facts), Challenger objections, gaps and the severity rubric. Weigh benign explanations as seriously as malicious ones.
 - TRUE_POSITIVE only if FACTs establish malicious activity; BENIGN if FACTs establish a legitimate explanation (cite it);
   INCONCLUSIVE if the FACTs cannot separate them or key sources are missing.
+- Benign-context step (mandatory): read `trusted_context_reading` (code-computed). If a change ticket / travel / scheduled job matches the alert's entity AND time and the FACTs show the
+  activity stayed inside its scope, the verdict is BENIGN: name the record id in `summary` and cite the FACTs that tie the events to it. If the record does not match (other IP, outside
+  the window) or the activity goes beyond it (a successful login or lateral movement after a "pentest" spray, new host, data access outside scope) it does not excuse the activity.
+- Anomalous is not malicious: TRUE_POSITIVE needs FACTs that establish an attack technique or compromise (e.g. spray followed by success, MFA fatigue then approval, credential dumping,
+  lateral movement, key misuse). An unusual login or access with no explanation but no technique evidenced is INCONCLUSIVE, not TRUE_POSITIVE.
+- Missing telemetry: if `declared_telemetry_gaps` or `gaps` show the source that would decide the question is missing/offline, do not guess: verdict INCONCLUSIVE, and state the gap
+  (source, host, period) and what evidence would settle it. Never state impact (exfiltration, encryption/ransomware, data theft) without a FACT citing egress/encryption events.
 - `fact_refs` must list ONLY ids of FACTs (kind FACT) that support the verdict; never cite hypotheses as support.
 - State in `summary` what is established, and separately what is NOT established (do not assert unproven claims such as
   exfiltration unless a FACT shows it).

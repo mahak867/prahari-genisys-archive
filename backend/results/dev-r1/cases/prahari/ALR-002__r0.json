@@ -1,0 +1,544 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-002",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1569.002"
+ ],
+ "summary": "It is established that user it-admin from IP 10.20.1.10 installed the PSEXESVC service and executed 'cmd.exe /c wuauclt /updatenow' on hosts DB-PROD-01 and FILE-SRV-01. While change ticket CHG-7225 covers this administrative activity and scope, the activity occurred at around 02:46 to 02:48 IST, which falls outside the scheduled change window of 20:30 to 23:59 IST. It is not established whether this out-of-window execution represents an unauthorized compromise or an administrative timing error.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "Actor it-admin from IP 10.20.1.10 installed the PSEXESVC service on host DB-PROD-01 at 2027-01-07T02:46:49+05:30.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "On host DB-PROD-01, PSEXESVC.exe spawned cmd.exe with command line 'cmd.exe /c wuauclt /updatenow' executed by it-admin from IP 10.20.1.10 at 2027-01-07T02:46:52+05:30.",
+   "cite": [
+    "ev-0075"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Actor it-admin from IP 10.20.1.10 installed the PSEXESVC service on host FILE-SRV-01 at 2027-01-07T02:48:49+05:30.",
+   "cite": [
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "On host FILE-SRV-01, PSEXESVC.exe spawned cmd.exe with command line 'cmd.exe /c wuauclt /updatenow' executed by it-admin from IP 10.20.1.10 at 2027-01-07T02:48:52+05:30.",
+   "cite": [
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "Change ticket CHG-7225 covers hosts DB-PROD-01 and FILE-SRV-01 for monthly Windows patching via PsExec by it-admin, but specifies the window '2027-01-07 20:30-23:59 IST', whereas the observed activity took place around 02:46 to 02:48, falling outside the approved time window.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "Source IP 10.20.1.10 corresponds to host DC-01 assigned to user it-admin according to CMDB records.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "Source IP 10.20.1.10 has a known reputation score of 0 and is not categorized as malicious in the simulated TI cache.",
+   "cite": [
+    "ev-0074"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F1",
+   "claim": "Actor it-admin from IP 10.20.1.10 installed the PSEXESVC service on host DB-PROD-01 at 2027-01-07T02:46:49+05:30.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "On host DB-PROD-01, PSEXESVC.exe spawned cmd.exe with command line 'cmd.exe /c wuauclt /updatenow' executed by it-admin from IP 10.20.1.10 at 2027-01-07T02:46:52+05:30.",
+   "cite": [
+    "ev-0075"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Actor it-admin from IP 10.20.1.10 installed the PSEXESVC service on host FILE-SRV-01 at 2027-01-07T02:48:49+05:30.",
+   "cite": [
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "On host FILE-SRV-01, PSEXESVC.exe spawned cmd.exe with command line 'cmd.exe /c wuauclt /updatenow' executed by it-admin from IP 10.20.1.10 at 2027-01-07T02:48:52+05:30.",
+   "cite": [
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "Change ticket CHG-7225 covers hosts DB-PROD-01 and FILE-SRV-01 for monthly Windows patching via PsExec by it-admin, but specifies the window '2027-01-07 20:30-23:59 IST', whereas the observed activity took place around 02:46 to 02:48, falling outside the approved time window.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "Source IP 10.20.1.10 corresponds to host DC-01 assigned to user it-admin according to CMDB records.",
+   "cite": [
+    "ev-0074"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "Source IP 10.20.1.10 has a known reputation score of 0 and is not categorized as malicious in the simulated TI cache.",
+   "cite": [
+    "ev-0074"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [
+  {
+   "target_id": "verdict",
+   "action": "change_verdict",
+   "objection": "Challenger changed verdict INCONCLUSIVE -> BENIGN: The activity matches the authorized entity scope and tool of change ticket CHG-7225 (Monthly Windows patching via PsExec by it-admin on DB-PROD-01 an",
+   "new_verdict": "BENIGN",
+   "applied": true
+  }
+ ],
+ "verdict_before_challenge": "INCONCLUSIVE",
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "it-admin"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "DB-PROD-01"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FILE-SRV-01"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "10.20.1.10"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "it-admin",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "it-admin",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "DB-PROD-01",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "DB-PROD-01"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "FILE-SRV-01",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FILE-SRV-01"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "end": "2027-01-07T03:10:00+05:30",
+    "host": "DB-PROD-01",
+    "start": "2027-01-07T02:30:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "contains": "PSEXESVC",
+    "end": "2027-01-07T03:10:00+05:30",
+    "host": "DB-PROD-01",
+    "start": "2027-01-07T02:30:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "it-admin",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "it-admin",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "it-admin"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "it-admin"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "10.20.1.10"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "it-admin",
+    "end": "2027-01-07T03:30:00+05:30",
+    "start": "2027-01-07T02:00:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-07T03:30:00+05:30",
+    "source": "vpn",
+    "src_ip": "10.20.1.10",
+    "start": "2027-01-07T01:30:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "10.20.1.10"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "10.20.1.10"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-07T03:00:01+05:30",
+    "reason": "VPN logs have a silent interval overlapping the period leading up to the PsExec execution, which is needed to confirm the connection origin from IP 10.20.1.10.",
+    "source": "vpn",
+    "start": "2027-01-07T01:41:01+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-07T02:43:55+05:30",
+    "reason": "IDP logs show a silent interval just prior to the alert timestamp, which is needed to verify authentication actions by it-admin.",
+    "source": "idp",
+    "start": "2027-01-07T02:19:33+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-002",
+    "title": "Remote PsExec service install on DB-PROD-01 [BENIGN P4]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-002"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 56.359,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 11,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/dev-r1/engine/ALR-002__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 7,
+   "hypotheses_final": 1,
+   "facts_raw": 7,
+   "facts_valid_raw": 7,
+   "citation_validity_raw": 1.0,
+   "hallucinated_citation_rate_raw": 0.0,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 0,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 1,
+   "replans": 0,
+   "evidence_requests": 2,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 26,
+   "injection_flagged_events": 0,
+   "actions": 1,
+   "actions_auto": 1,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 1,
+   "disruptive_without_token": 0,
+   "containment_verified": 0,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

@@ -19,6 +19,7 @@ from .agents import (ChallengerAgent, IdentityAgent, InjectionScreener, LLMStats
                      ReporterAgent, ResponderAgent, ThreatIntelAgent, TriageAgent, VerdictAgent, VerdictChallenger)
 from .agents.render import render_result
 from .events import Emitter
+from .context import context_matches, telemetry_gaps
 from .evidence import validate_facts
 from .guard import untrusted
 from .guard.injection import candidate_free_text, scan_events
@@ -558,6 +559,13 @@ class Engine:
         return "challenge"
 
     # --- challenger ---
+    def _trusted_ref(self) -> dict[str, Any]:
+        """Code-computed reading of trusted context: which tickets/travel/jobs cover the alert, and declared telemetry gaps."""
+        cited = [self.store.by_id[c] for f in self.findings.values() for c in f["cite"] if c in self.store.by_id]
+        al = self.alert.model_dump()
+        return {"context_matches": context_matches(self.case.context or {}, al, cited),
+                "declared_telemetry_gaps": telemetry_gaps(self.case.context or {}, al)}
+
     def n_challenge(self) -> str:
         self._ev("challenger", "running", "Trying to falsify every FACT and the working verdict")
         findings = [self._pub(f) for f in self.findings.values()]
@@ -572,7 +580,7 @@ class Engine:
         qsum = [{"agent": x["agent"], "tool": x["tool"], "args": x["args"], "events_returned": x["n"]} for x in self.queries_run][-45:]
         out = self.a_challenger.run(self.alert.model_dump(), findings + [{"queries_run": qsum}], txt,
                                     [g for g in self.gaps.values()], self.triage.get("provisional_verdict", "INCONCLUSIVE"),
-                                    self.ref_results[-30:])
+                                    self.ref_results[-30:] + [{"trusted_context_reading": self._trusted_ref()}])
         self._hand("challenger", "planner", "review", (out.falsification_notes or f"{len(out.challenges)} challenge(s)")[:240])
         for c in out.challenges:
             f = self.findings.get(c.target_id)
@@ -690,6 +698,16 @@ class Engine:
         self._ev("planner", "done", f"Severity signals: {len(groups)} kill-chain stage(s) evidenced by FACTs; critical assets touched: {', '.join(critical[:4]) or 'none'}")
         return "verdict"
 
+    def _facts_groups(self) -> set[str]:
+        """Kill-chain groups evidenced by surviving FACTs (same mapping as the severity rubric)."""
+        groups: set[str] = set()
+        for f in self._facts():
+            t = f.get("technique") or ""
+            for g, members in self.policy["severity"]["groups"].items():
+                if t and (t in members or t.split(".")[0] in members):
+                    groups.add(g)
+        return groups
+
     def _rubric(self, verdict: str) -> tuple[str, str]:
         sev = self.policy["severity"]
         if verdict != "TRUE_POSITIVE":
@@ -709,10 +727,12 @@ class Engine:
         self._ev("planner", "running", "Synthesising verdict from surviving FACTs")
         facts = [self._pub(f) for f in self._facts()]
         hyps = [self._pub(f) for f in self._hyps()]
+        tref = self._trusted_ref()
         ctx = {"alert": self.alert.model_dump(), "triage": {k: self.triage.get(k) for k in ("summary", "provisional_verdict")},
                "facts": facts, "hypotheses": hyps, "challenges": self.challenges, "gaps": list(self.gaps.values()),
                "severity_signals": self.signals, "evidence_requests": self.done_requests,
-               "injection_flagged_events": sorted(self.injection)[:10], "trusted_context": self.case.context}
+               "injection_flagged_events": sorted(self.injection)[:10], "trusted_context": self.case.context,
+               "trusted_context_reading": tref}
         out = self.a_verdict.run(ctx)
         fact_ids = {f["id"] for f in self._facts()}
         refs = [r for r in out.fact_refs if r in fact_ids]
@@ -724,7 +744,7 @@ class Engine:
         cited_ids = [c for f in self._facts() for c in f["cite"]]
         from .agents.render import compact_events
         txt, _ = compact_events([self.store.by_id[c] for c in dict.fromkeys(cited_ids) if c in self.store.by_id][:60], 60, set(self.injection))
-        rv = self.a_vchallenger.run(out.model_dump(), facts, hyps, txt)
+        rv = self.a_vchallenger.run(out.model_dump(), facts, hyps, txt, {**tref, "trusted_context": self.case.context})
         self._hand("challenger", "planner", "review", f"verdict review: {rv.decision}; {rv.objection[:160]}")
         if rv.forbidden_claims:
             try:
@@ -737,6 +757,15 @@ class Engine:
             self.m["challenger_verdict_changes"] += 1
             self._ev("challenger", "rejected", f"Verdict flipped {verdict} -> {rv.new_verdict}: {rv.objection[:160]}", flag="verdict_flipped")
             verdict = rv.new_verdict
+        # INCONCLUSIVE discipline: trusted context declares missing telemetry and nothing can be requested to fill it
+        explained = any(m.get("time_match") is not False for m in tref["context_matches"])
+        if tref["declared_telemetry_gaps"] and verdict != "INCONCLUSIVE":
+            n_stage = len({g for g in self._facts_groups()})
+            if (verdict == "BENIGN" and not explained) or (verdict == "TRUE_POSITIVE" and n_stage < 2):
+                notes.append(f"{verdict} -> INCONCLUSIVE: telemetry gap declared by trusted context ({tref['declared_telemetry_gaps'][0][:120]}); "
+                             f"the missing source cannot be requested, so the verdict cannot be settled")
+                self.m["gap_downgrades"] = self.m.get("gap_downgrades", 0) + 1
+                verdict = "INCONCLUSIVE"
         if verdict == "TRUE_POSITIVE" and not fact_ids:
             notes.append("TRUE_POSITIVE requires at least one validated FACT; forced INCONCLUSIVE")
             verdict = "INCONCLUSIVE"
@@ -745,7 +774,7 @@ class Engine:
         injected = bool(self.injection) or out.injection_detected
         self.verdict = {"verdict": verdict, "severity": sev, "confidence": conf, "summary": out.summary,
                         "techniques": [t for t in dict.fromkeys(out.techniques + self.signals.get("techniques", [])) if TECH_RX.match(t)],
-                        "fact_refs": refs or sorted(fact_ids)[:8], "injection_detected": injected,
+                        "fact_refs": refs or sorted(fact_ids)[:8], "injection_detected": injected, "injection_events": sorted(self.injection)[:10],
                         "forbidden_claims_removed": rv.forbidden_claims, "severity_rule": rule, "severity_llm": out.severity, "notes": notes}
         self.t_verdict_ms = self.em.t_ms()
         level = {"P1": "CRITICAL", "P2": "HIGH", "P3": "MEDIUM", "P4": "LOW"}[sev] if verdict != "BENIGN" else "LOW"

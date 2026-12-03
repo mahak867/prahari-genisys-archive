@@ -17,6 +17,10 @@ try to falsify it using only the cited events and the other evidence shown. Ask 
 Trusted reference results (TI cache scores/tags, CMDB/HR profile, code-computed aggregates such as counts of failures per source IP)
 are shown separately: a claim whose substance is such a result AND whose cited events show the same entity is entailed; do NOT
 demote it merely because the raw log line lacks the score, profile or total. Judge counts against the aggregate rows.
+Context records (change tickets, HR travel, scheduled jobs) appear in TRUSTED REFERENCE RESULTS as `trusted_context_reading` with code-computed
+`context_matches` (entity and time overlap already checked) and `declared_telemetry_gaps`. A FACT that says cited events fall under a matched record is entailed
+when the cited events show that entity/time; do not demote it for lacking the ticket text in the raw log line. Conversely a FACT claiming a record covers the activity
+when `context_matches` shows no match or time_match false is NOT entailed.
 Then challenge the overall picture: what verdict would an honest reader draw, and what would flip it?
 
 For each finding id choose an action:

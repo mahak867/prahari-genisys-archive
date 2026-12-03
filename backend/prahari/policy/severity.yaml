@@ -9,7 +9,7 @@ rules:        # first match wins; applies only when verdict == TRUE_POSITIVE
   - {id: multi_stage_on_critical,  min_groups: 3, critical_asset: true,  severity: P1}
   - {id: cred_or_exfil_on_critical, any_of: [credential_access, exfiltration], critical_asset: true, severity: P1}
   - {id: multi_stage,              min_groups: 2, severity: P2}
-  - {id: single_stage,             min_groups: 1, severity: P3}
+  - {id: single_stage,             min_groups: 1, severity: P2}   # a confirmed intrusion with any evidenced kill-chain stage is at least P2
 default:
   TRUE_POSITIVE: P2
   INCONCLUSIVE: P3
