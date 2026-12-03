@@ -40,3 +40,9 @@ Notes: `research/sources/notes-DPDP-Rules-2025.md`, `notes-DPDP-Act-2023.md`, `n
 | V5 | CERT-In 2025 | "over **29.44 lakh** cyber incidents ... 1,530 alerts, 390 vulnerability notes, 65 advisories" (PIB, 23 Jan 2026). The exact figure 29,44,248 is NOT in PIB. The 2024 figure (22.68 lakh) is NOT verified, so drop it. | "Over 29.44 lakh incidents handled by CERT-In in 2025 (PIB, Jan 2026)" |
 | MSME | CERT-In "15 Elemental Cyber Defense Controls for MSMEs" (Sep 2025) | Confirmed (PIB p.4) | Map PRAHARI findings to these controls (roadmap / stretch) |
 | V4 | CERT-In 6-hour rule, Annexure I, email | Still secondary only; needs the CERT-In Directions PDF | Keep "CERT-In Directions, 28 Apr 2022" phrasing until checked |
+
+### V4 (CERT-In Directions) final handling, 3 Dec
+- www.cert-in.org.in and eparlib.sansad.in drop connections from this cloud machine (they appear to refuse non-Indian traffic), even after being allow-listed. Law-firm mirrors are not reachable either.
+- **6-hour reporting** (Direction No. 20(3)/2022-CERT-In, 28 Apr 2022, s.70B(6); in force 60 days later) is consistently reported by Khaitan, Nishith Desai, Mondaq and PIB release PRID 1826388 (search results). **Deck may say "CERT-In Directions (Apr 2022): report within 6 hours".**
+- **Annexure I list** in `certin.py`: still unverified word-for-word. The draft labels categories "Candidate Annexure I category", and the analyst confirms before filing. **Do not quote the list on slides.**
+- **The 2024 incident count (22.68 lakh) is dropped from the deck.**
