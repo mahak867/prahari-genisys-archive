@@ -77,3 +77,8 @@ VERIFY_OUT=/home/user/genisys/deck/verify_out.txt \
 
 ## Static demo site (hosting)
 `tools/build_site.sh` rebuilds `site/` (index.html + `replays/` with the Kesar replay, chain and public key) from `backend/replays/kesar-latest.*`. `site/index.html` opens in REPLAY mode on that run with in-browser chain verification (Audit tab, Verify chain). Run it after every re-recording, commit `site/`, and point `DEMO_URL` at where it is hosted. Local test: `python3 -m http.server -d site 8000`.
+
+## Hosted demo (live)
+- DEMO_URL=https://prahari-soc.vercel.app (Vercel project prahari-soc, root dir `site/`, auto-deploys on every push to main).
+- Production domain is public (Standard protection: only preview/deployment URLs need Vercel login). Check once from a phone that isn't logged in to Vercel before submitting.
+- After re-recording Kesar: `bash tools/build_site.sh`, commit site/, push → redeploys automatically.
