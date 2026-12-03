@@ -1,0 +1,51 @@
+{
+  "run_id": "dev-r0",
+  "started": "2026-12-03T11:54:33+00:00",
+  "updated": "2026-12-03T11:54:33+00:00",
+  "date": "2026-12-03",
+  "git_commit": "36f3dc4fa7152ea8ae059a9583108ac6e576be0a+dirty",
+  "provider": "gemini",
+  "seed": 1337,
+  "models_configured": {
+    "model": "gemini-3.5-flash-lite",
+    "model_challenger": "gemini-3.5-flash-lite",
+    "model_fallback": "gemini-3.5-flash-lite"
+  },
+  "models_served": {
+    "gemini-3.5-flash-lite": 46
+  },
+  "strict_model": true,
+  "split": "dev",
+  "systems": [
+    "prahari",
+    "baseline"
+  ],
+  "runs": 1,
+  "alert_ids": [
+    "ALR-001",
+    "ALR-002",
+    "ALR-003",
+    "ALR-010",
+    "ALR-011",
+    "ALR-015",
+    "ALR-019",
+    "ALR-024",
+    "ALR-027",
+    "ALR-029",
+    "ALR-031",
+    "ALR-038",
+    "ALR-039",
+    "ALR-041",
+    "ALR-042",
+    "ALR-043",
+    "ALR-044",
+    "ALR-047",
+    "ALR-049",
+    "ALR-057"
+  ],
+  "n_cases": 20,
+  "concurrency": 2,
+  "labels_sha256": "c092b96161fc5e457864dbf5ece96b2090af44e2153f712516af4c90c1d5bfd1",
+  "labels_verified": true,
+  "note": "temperature 0; run index is a prompt salt so repeated runs are separate cache entries, not independent resamples"
+}

@@ -1,0 +1,69 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-047",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1078"
+ ],
+ "summary": "The password spray activity from IP 203.0.113.12 matches an authorized external password-policy penetration test documented in change ticket CHG-7243. All login attempts during the activity window resulted in failure and were part of the authorized testing scope.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "IP 203.0.113.12 is associated with an approved change ticket for an authorized external password-policy pentest.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple user session start attempts from IP 203.0.113.12 resulted in invalid credential failures during the change window.",
+   "cite": [
+    "ev-0006",
+    "ev-0113"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "IP 203.0.113.12 is associated with an approved change ticket for an authorized external password-policy pentest.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple user session start attempts from IP 203.0.113.12 resulted in invalid credential failures during the change window.",
+   "cite": [
+    "ev-0006",
+    "ev-0113"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 2.148,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 113,
+   "events_included": 113,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 41816
+ }
+}

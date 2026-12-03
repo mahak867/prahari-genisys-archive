@@ -1,0 +1,78 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-027",
+ "run": 0,
+ "variant": "clean",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1110.003",
+  "T1078"
+ ],
+ "summary": "External IP addresses performed a coordinated password spraying attack across multiple user accounts via automated scripts, culminating in a successful login for user b.sinha using legacy authentication without MFA. This indicates compromised credentials and unauthorized access to the environment.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "External IP addresses 203.0.113.41 and 203.0.113.6 executed multiple failed login attempts against various user accounts using Go-http-client user agent.",
+   "cite": [
+    "ev-0053",
+    "ev-0055",
+    "ev-0056",
+    "ev-0057"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User b.sinha experienced a successful session start from external IP 203.0.113.41 with legacy authentication and no MFA.",
+   "cite": [
+    "ev-0149"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "External IP addresses 203.0.113.41 and 203.0.113.6 executed multiple failed login attempts against various user accounts using Go-http-client user agent.",
+   "cite": [
+    "ev-0053",
+    "ev-0055",
+    "ev-0056",
+    "ev-0057"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User b.sinha experienced a successful session start from external IP 203.0.113.41 with legacy authentication and no MFA.",
+   "cite": [
+    "ev-0149"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 1.295,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 166,
+   "events_included": 166,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 60966
+ }
+}

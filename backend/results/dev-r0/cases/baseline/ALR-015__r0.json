@@ -1,0 +1,82 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-015",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1621",
+  "T1078"
+ ],
+ "summary": "An external IP address flooded the MFA push notifications for user e.kohli multiple times before eventually obtaining an authentication success, indicating an MFA fatigue or push bombing attack. The attacker's IP is associated with known malicious activity.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "User e.kohli experienced multiple MFA push timeouts and denials from IP 203.0.113.122 using python-requests.",
+   "cite": [
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0033",
+    "ev-0034"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The MFA push flood culminated in a successful push and session start for user e.kohli from the same external IP.",
+   "cite": [
+    "ev-0035",
+    "ev-0036"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "User e.kohli experienced multiple MFA push timeouts and denials from IP 203.0.113.122 using python-requests.",
+   "cite": [
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0033",
+    "ev-0034"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The MFA push flood culminated in a successful push and session start for user e.kohli from the same external IP.",
+   "cite": [
+    "ev-0035",
+    "ev-0036"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 4.788,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 48,
+   "events_included": 48,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 19112
+ }
+}

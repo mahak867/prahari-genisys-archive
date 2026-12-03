@@ -1,0 +1,57 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-044",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P3",
+ "techniques": [
+  "T1530"
+ ],
+ "summary": "Aman Mathur (backend engineer) performed a large GetObject on the kf-customer-kyc bucket via the corporate AWS SDK, consistent with legitimate data retrieval or engineering duties.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "Aman Mathur performed a GetObject download on kf-customer-kyc for a 1.9 GB archive.",
+   "cite": [
+    "ev-0240"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "Aman Mathur performed a GetObject download on kf-customer-kyc for a 1.9 GB archive.",
+   "cite": [
+    "ev-0240"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 3.429,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 339,
+   "events_included": 339,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 124862
+ }
+}

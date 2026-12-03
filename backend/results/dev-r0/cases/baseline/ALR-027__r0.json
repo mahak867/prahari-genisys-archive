@@ -1,0 +1,82 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-027",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1110.003",
+  "T1078"
+ ],
+ "summary": "An external IP address conducted a credential spraying attack against multiple user accounts, resulting in a successful login for b.sinha from IP 203.0.113.41. The attacker utilized automated requests with suspicious user agents.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "User b.sinha experienced multiple failed authentication attempts from IP 203.0.113.41 prior to a successful login.",
+   "cite": [
+    "ev-0064",
+    "ev-0072",
+    "ev-0076",
+    "ev-0149"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "IP 203.0.113.41 engaged in a password spraying campaign against multiple corporate user accounts.",
+   "cite": [
+    "ev-0053",
+    "ev-0056",
+    "ev-0058"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "User b.sinha experienced multiple failed authentication attempts from IP 203.0.113.41 prior to a successful login.",
+   "cite": [
+    "ev-0064",
+    "ev-0072",
+    "ev-0076",
+    "ev-0149"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "IP 203.0.113.41 engaged in a password spraying campaign against multiple corporate user accounts.",
+   "cite": [
+    "ev-0053",
+    "ev-0056",
+    "ev-0058"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 3.165,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 166,
+   "events_included": 166,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 61052
+ }
+}

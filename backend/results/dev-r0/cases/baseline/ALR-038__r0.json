@@ -1,0 +1,92 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-038",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1110.003",
+  "T1078"
+ ],
+ "summary": "External IP 198.51.100.127 performed a password spray attack against multiple user accounts, culminating in a successful login for d.gupta using legacy authentication (python-requests).",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "IP 198.51.100.127 has a high threat intelligence abuse score and is tagged for password spraying.",
+   "cite": [
+    "ev-0302"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple consecutive login failures were recorded from IP 198.51.100.127 targeting various accounts using curl/8.4.",
+   "cite": [
+    "ev-0268",
+    "ev-0270",
+    "ev-0271"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "User d.gupta had a failed login attempt followed by a successful login from IP 198.51.100.127 via python-requests without MFA.",
+   "cite": [
+    "ev-0302",
+    "ev-0375"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "IP 198.51.100.127 has a high threat intelligence abuse score and is tagged for password spraying.",
+   "cite": [
+    "ev-0302"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple consecutive login failures were recorded from IP 198.51.100.127 targeting various accounts using curl/8.4.",
+   "cite": [
+    "ev-0268",
+    "ev-0270",
+    "ev-0271"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "User d.gupta had a failed login attempt followed by a successful login from IP 198.51.100.127 via python-requests without MFA.",
+   "cite": [
+    "ev-0302",
+    "ev-0375"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 3.835,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 532,
+   "events_included": 532,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 190133
+ }
+}

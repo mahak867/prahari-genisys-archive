@@ -1,0 +1,85 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-010",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1078"
+ ],
+ "summary": "The login by user c.yadav from a new IP address succeeded with multi-factor authentication, and subsequent proxy telemetry indicates normal webmail access. The lack of EDR telemetry is due to an agent heartbeat loss shortly before the login.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "User c.yadav successfully authenticated from IP 198.51.100.225 with push MFA.",
+   "cite": [
+    "ev-0051"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User c.yadav subsequently accessed corporate webmail from the expected endpoint SUP-WS-39.",
+   "cite": [
+    "ev-0052"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The endpoint SUP-WS-39 experienced an EDR agent heartbeat loss prior to the login event.",
+   "cite": [
+    "ev-0024"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "User c.yadav successfully authenticated from IP 198.51.100.225 with push MFA.",
+   "cite": [
+    "ev-0051"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User c.yadav subsequently accessed corporate webmail from the expected endpoint SUP-WS-39.",
+   "cite": [
+    "ev-0052"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The endpoint SUP-WS-39 experienced an EDR agent heartbeat loss prior to the login event.",
+   "cite": [
+    "ev-0024"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 35.594,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 66,
+   "events_included": 66,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 25988
+ }
+}

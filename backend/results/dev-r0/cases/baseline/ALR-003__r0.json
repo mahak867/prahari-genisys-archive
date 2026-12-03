@@ -1,0 +1,102 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-003",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P2",
+ "techniques": [
+  "T1078",
+  "T1621"
+ ],
+ "summary": "An external IP (203.0.113.18) performed a password authentication followed by an MFA push flood consisting of 9 prompt attempts against user x.ojha before a successful login was achieved. The client user agent used during the attack was 'Go-http-client/1.1', indicating automated credential stuffing / MFA fatigue behavior.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The actor x.ojha successfully authenticated via password from IP 203.0.113.18 using a Go HTTP client.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple MFA push requests (totalling 9 attempts, including timeouts and denials) were sent to user x.ojha from IP 203.0.113.18.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The MFA push flood ultimately resulted in a successful session start for user x.ojha from the suspicious IP.",
+   "cite": [
+    "ev-0204"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The actor x.ojha successfully authenticated via password from IP 203.0.113.18 using a Go HTTP client.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Multiple MFA push requests (totalling 9 attempts, including timeouts and denials) were sent to user x.ojha from IP 203.0.113.18.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The MFA push flood ultimately resulted in a successful session start for user x.ojha from the suspicious IP.",
+   "cite": [
+    "ev-0204"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 2.753,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 310,
+   "events_included": 310,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 114760
+ }
+}

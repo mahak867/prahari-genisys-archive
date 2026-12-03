@@ -1,0 +1,78 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-019",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1021.001",
+  "T1033",
+  "T1087.002",
+  "T1482"
+ ],
+ "summary": "Risk analyst c.dutta established an unauthorized RDP connection to high-criticality database server DB-PROD-01, followed immediately by suspicious discovery commands including whoami, nltest, and domain group enumeration.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "User c.dutta initiated an RDP connection to the high-criticality database server DB-PROD-01 from workstation RIS-WS-31.",
+   "cite": [
+    "ev-0094"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Following the RDP session, c.dutta executed discovery commands including whoami /all, nltest, and querying Domain Admins.",
+   "cite": [
+    "ev-0095",
+    "ev-0096",
+    "ev-0097"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "User c.dutta initiated an RDP connection to the high-criticality database server DB-PROD-01 from workstation RIS-WS-31.",
+   "cite": [
+    "ev-0094"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Following the RDP session, c.dutta executed discovery commands including whoami /all, nltest, and querying Domain Admins.",
+   "cite": [
+    "ev-0095",
+    "ev-0096",
+    "ev-0097"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 1.487,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 140,
+   "events_included": 140,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 52662
+ }
+}

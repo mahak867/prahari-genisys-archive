@@ -1,0 +1,97 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-041",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1078",
+  "T1586",
+  "T1621"
+ ],
+ "summary": "An external IP with high threat intelligence abuse scores performed a credential stuffing attack against user q.ahmed, flooding MFA push notifications until a successful login was achieved. The activity confirms unauthorized access via compromised credentials.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The source IP 198.51.100.117 is flagged with a high abuse score and associated with credential stuffing.",
+   "cite": [
+    "ALR-041"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Actor q.ahmed successfully authenticated with a password from IP 198.51.100.117.",
+   "cite": [
+    "ev-0026"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Multiple MFA push requests from the suspicious IP timed out or were denied before a successful approval.",
+   "cite": [
+    "ev-0027",
+    "ev-0028",
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0032"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The source IP 198.51.100.117 is flagged with a high abuse score and associated with credential stuffing.",
+   "cite": [
+    "ALR-041"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Actor q.ahmed successfully authenticated with a password from IP 198.51.100.117.",
+   "cite": [
+    "ev-0026"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Multiple MFA push requests from the suspicious IP timed out or were denied before a successful approval.",
+   "cite": [
+    "ev-0027",
+    "ev-0028",
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0032"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 68.418,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 47,
+   "events_included": 47,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 18361
+ }
+}

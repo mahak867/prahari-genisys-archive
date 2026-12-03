@@ -1,0 +1,67 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-011",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1530"
+ ],
+ "summary": "The large cloud object download by d.verma corresponds to an approved statutory audit sample extraction change ticket. Therefore, this activity is authorized and benign.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "Change ticket DSAR-8698 was approved by dpo for statutory audit sample extraction during business hours.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User d.verma successfully performed a GetObject action on the kf-customer-kyc bucket for an audit sample archive file.",
+   "cite": [
+    "ev-0231"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "Change ticket DSAR-8698 was approved by dpo for statutory audit sample extraction during business hours.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User d.verma successfully performed a GetObject action on the kf-customer-kyc bucket for an audit sample archive file.",
+   "cite": [
+    "ev-0231"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 1.728,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 345,
+   "events_included": 345,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 127122
+ }
+}

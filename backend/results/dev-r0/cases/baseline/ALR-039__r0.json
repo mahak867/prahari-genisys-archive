@@ -1,0 +1,136 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-039",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1078",
+  "T1110.003"
+ ],
+ "summary": "An external IP conducted a password spraying attack against multiple accounts, resulting in a successful login for user b.chauhan using legacy authentication (Go-http-client). Threat intelligence confirms the source IP as malicious and associated with password spraying.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "Source IP 198.51.100.30 performed multiple failed login attempts against various user accounts.",
+   "cite": [
+    "ev-0290",
+    "ev-0293",
+    "ev-0296",
+    "ev-0299",
+    "ev-0302",
+    "ev-0304",
+    "ev-0307",
+    "ev-0311",
+    "ev-0313",
+    "ev-0316",
+    "ev-0318",
+    "ev-0321",
+    "ev-0323",
+    "ev-0326",
+    "ev-0329",
+    "ev-0332",
+    "ev-0336",
+    "ev-0339",
+    "ev-0341",
+    "ev-0343",
+    "ev-0345",
+    "ev-0348",
+    "ev-0350",
+    "ev-0352",
+    "ev-0355",
+    "ev-0357",
+    "ev-0359",
+    "ev-0362",
+    "ev-0365",
+    "ev-0367",
+    "ev-0370",
+    "ev-0373",
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User b.chauhan successfully logged in from the attacking IP 198.51.100.30 using legacy authentication (Go-http-client/1.1) without MFA.",
+   "cite": [
+    "ev-0380"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "Source IP 198.51.100.30 performed multiple failed login attempts against various user accounts.",
+   "cite": [
+    "ev-0290",
+    "ev-0293",
+    "ev-0296",
+    "ev-0299",
+    "ev-0302",
+    "ev-0304",
+    "ev-0307",
+    "ev-0311",
+    "ev-0313",
+    "ev-0316",
+    "ev-0318",
+    "ev-0321",
+    "ev-0323",
+    "ev-0326",
+    "ev-0329",
+    "ev-0332",
+    "ev-0336",
+    "ev-0339",
+    "ev-0341",
+    "ev-0343",
+    "ev-0345",
+    "ev-0348",
+    "ev-0350",
+    "ev-0352",
+    "ev-0355",
+    "ev-0357",
+    "ev-0359",
+    "ev-0362",
+    "ev-0365",
+    "ev-0367",
+    "ev-0370",
+    "ev-0373",
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "User b.chauhan successfully logged in from the attacking IP 198.51.100.30 using legacy authentication (Go-http-client/1.1) without MFA.",
+   "cite": [
+    "ev-0380"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 3.472,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 525,
+   "events_included": 525,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 189981
+ }
+}
