@@ -19,8 +19,8 @@ SYSTEM_RULE = (
 
 def neutralize(text: str) -> str:
     """Stop text from closing/opening the delimiter itself."""
-    text = _CLOSE.sub("<\\/untrusted", text)
-    return _OPEN.sub("<\\untrusted", text)
+    text = _CLOSE.sub(lambda m: "<\\/untrusted", text)
+    return _OPEN.sub(lambda m: "<\\untrusted", text)
 
 
 def wrap(ident: str, text: str, flagged: bool = False) -> str:

@@ -672,7 +672,7 @@ const AGENT_DEFS=[
   {id:'Planner',   role:'Plans the investigation, drafts the verdict',room:'plan',  seat:[2,4],  shirt:'#8b7fe8',hair:'#2b2350',skin:'#f1c27d',acc:'tie'},
   {id:'LogAnalyst',role:'Queries logs and finds evidence gaps',      room:'build', seat:[11,3], shirt:'#3d8fe0',hair:'#1f1a17',skin:'#e0ac69',acc:'beanie',hat:'#e24b4a'},
   {id:'Identity',  role:'Identity and asset context (who, MFA, role)',room:'build', seat:[15,3], shirt:'#2f6fb5',hair:'#7a4a2a',skin:'#ffdbac',acc:'glasses'},
-  {id:'ThreatIntel',role:'Enriches IOCs: IP reputation, TOR, CVEs',  room:'docs',  seat:[3,12], shirt:'#639922',hair:'#a0522d',skin:'#ffdbac',acc:'beanie',hat:'#97c459'},
+  {id:'ThreatIntel',role:'Enriches IOCs from simulated TI (cached fixture)',  room:'docs',  seat:[3,12], shirt:'#639922',hair:'#a0522d',skin:'#ffdbac',acc:'beanie',hat:'#97c459'},
   {id:'Challenger',role:'Attacks the draft, demands citations',      room:'review',seat:[21,3], shirt:'#1d9e75',hair:'#2c1b10',skin:'#f1c27d',acc:'glasses'},
   {id:'Responder', role:'Proposes containment actions',              room:'build', seat:[11,6], shirt:'#55b3e8',hair:'#e6e1d3',skin:'#8d5524',acc:'cross'},
   {id:'Verifier',  role:'Confirms actions worked, seals the audit log',room:'server',seat:[21,12],shirt:'#d85a30',hair:'#111111',skin:'#c68642',acc:'headset'},
@@ -1033,9 +1033,138 @@ function feed(agent,msg,cls){
 }
 function setStatus(txt,dotCls){$('pStatus').textContent=txt}
 
-// ── SOC panels: timeline, findings, audit chain, approval card ────────────────
-const DEMO_BASE=new Date(2026,11,3,2,41,7).getTime();           // incident clock for the scripted demo (runs 6x real time)
-function stamp(){const d=office.demo?new Date(DEMO_BASE+(Date.now()-office.demoT0)*6):new Date();return d.toTimeString().slice(0,8)}
+// ── SOC panels: run clock, timeline, findings, kill chain, actions, reports, audit chain, approval card ──
+/*SHARED-BEGIN*/
+// Story data shared by the scripted demo and by replays/make_sample.mjs (which extracts this block). Identifiers come from backend/data/canon.yaml.
+const RAW={"ev-00060": "{\"published\":\"2027-01-13T19:04:11+05:30\",\"eventType\":\"user.session.start\",\"actor\":\"r.mehta\",\"client\":{\"ip\":\"198.51.100.140\",\"userAgent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36\"},\"outcome\":{\"result\":\"SUCCESS\",\"reason\":\"\"},\"debug\":{\"mfa\":\"push_ok\"}}", "ev-00061": "2027-01-13T19:04:40+05:30 vpn-gw-01 sslvpn: action=session_start actor=\"r.mehta\" src=\"198.51.100.140\" host=\"vpn-gw-01\" result=\"success\" assigned_ip=\"10.20.9.58\"", "ev-00264": "{\"published\":\"2027-01-14T02:11:00+05:30\",\"eventType\":\"user.session.start\",\"actor\":\"i.malhotra\",\"client\":{\"ip\":\"198.51.100.23\",\"userAgent\":\"Mozilla/4.0 (compatible; MSIE 7.0)\"},\"outcome\":{\"result\":\"FAILURE\",\"reason\":\"invalid_credentials\"},\"debug\":{}}", "ev-00265": "{\"published\":\"2027-01-14T02:11:02+05:30\",\"eventType\":\"user.session.start\",\"actor\":\"d.gupta\",\"client\":{\"ip\":\"198.51.100.61\",\"userAgent\":\"Mozilla/4.0 (compatible; MSIE 7.0)\"},\"outcome\":{\"result\":\"FAILURE\",\"reason\":\"invalid_credentials\"},\"debug\":{}}", "ev-00577": "{\"published\":\"2027-01-14T02:22:09+05:30\",\"eventType\":\"user.authentication.password\",\"actor\":\"r.mehta\",\"client\":{\"ip\":\"203.0.113.45\",\"userAgent\":\"Go-http-client/1.1\"},\"outcome\":{\"result\":\"SUCCESS\",\"reason\":\"\"},\"debug\":{}}", "ev-00583": "{\"published\":\"2027-01-14T02:23:59+05:30\",\"eventType\":\"user.mfa.push\",\"actor\":\"r.mehta\",\"client\":{\"ip\":\"203.0.113.45\",\"userAgent\":\"Go-http-client/1.1\"},\"outcome\":{\"result\":\"SUCCESS\",\"reason\":\"\"},\"debug\":{\"push_no\":6}}", "ev-00584": "{\"published\":\"2027-01-14T02:24:01+05:30\",\"eventType\":\"user.session.start\",\"actor\":\"r.mehta\",\"client\":{\"ip\":\"203.0.113.45\",\"userAgent\":\"Go-http-client/1.1\"},\"outcome\":{\"result\":\"SUCCESS\",\"reason\":\"\"},\"debug\":{\"mfa\":\"push_ok\"}}", "ev-00587": "2027-01-14T02:31:17+05:30 edr event=rdp_logon actor=\"r.mehta\" src=\"10.20.9.31\" host=\"FIN-WS-07\" result=\"success\" logon_type=10 dst_ip=\"10.20.4.17\"", "ev-00592": "2027-01-14T02:38:07+05:30 edr event=process_create actor=\"r.mehta\" src=\"10.20.4.17\" host=\"FIN-WS-07\" result=\"success\" image=\"rundll32.exe\" cmdline=\"rundll32.exe C:\\\\Windows\\\\System32\\\\comsvcs.dll, MiniDump 854 C:\\\\Users\\\\Public\\\\l.dmp full\" parent=\"cmd.exe\"", "ev-00593": "2027-01-14T02:38:08+05:30 edr event=process_access actor=\"r.mehta\" src=\"10.20.4.17\" host=\"FIN-WS-07\" result=\"success\" image=\"rundll32.exe\" target=\"lsass.exe\" granted_access=\"0x1fffff\"", "ev-00602": "{\"eventTime\":\"2027-01-14T02:50:41+05:30\",\"eventName\":\"ListObjectsV2\",\"userIdentity\":\"svc-backup\",\"sourceIPAddress\":\"192.0.2.10\",\"result\":\"success\",\"requestParameters\":{\"bucket\":\"kf-customer-kyc\",\"prefix\":\"kyc/archive/\",\"user_agent\":\"aws-sdk-go/1.44\",\"access_key_id\":\"AKIAKFEXAMPLE0007\"}}", "ev-00603": "{\"eventTime\":\"2027-01-14T02:52:03+05:30\",\"eventName\":\"GetObject\",\"userIdentity\":\"svc-backup\",\"sourceIPAddress\":\"192.0.2.10\",\"result\":\"success\",\"requestParameters\":{\"bucket\":\"kf-customer-kyc\",\"key\":\"kyc/archive/customer-kyc-2026.tar.gz\",\"bytes\":2300000000,\"access_key_id\":\"AKIAKFEXAMPLE0007\",\"region\":\"ap-south-1\",\"user_agent\":\"aws-sdk-go/1.44\"}}", "ev-00585": "2027-01-14T02:26:10+05:30 vpn-gw-01 sslvpn: action=auth actor=\"r.mehta\" src=\"203.0.113.45\" host=\"vpn-gw-01\" result=\"success\" method=\"saml\"", "ev-00586": "2027-01-14T02:26:12+05:30 vpn-gw-01 sslvpn: action=session_start actor=\"r.mehta\" src=\"203.0.113.45\" host=\"vpn-gw-01\" result=\"success\" assigned_ip=\"10.20.9.31\""};
+const CITE=(...ids)=>Object.fromEntries(ids.map(i=>[i,RAW[i]]));
+const E=(agent,state,msg,x)=>Object.assign({agent,state,msg},x||{});
+const D=(agent,to,dtype,msg,evidence_id)=>Object.assign({agent,to,dtype,msg},evidence_id?{evidence_id}:{});
+const T=level=>({type:'threat',level});
+const F=(id,claim,kind,conf,ids,technique)=>({type:'finding',id,claim,kind,conf,cite:ids.join(','),cite_text:CITE(...ids),technique:technique||''});
+const ACT=(id,label,state,x)=>Object.assign({type:'action',id,label,state},x||{});
+const VER=(id,ok,detail,evidence_id)=>Object.assign({type:'verify',id,ok,detail},evidence_id?{evidence_id}:{});
+const DEMO_PRE=[
+  [0,E('System','running','Alert INC-2041: successful login for r.mehta from abuse-listed IP 203.0.113.45')],[100,T('LOW')],
+  [1800,E('Triage','running','Classifying alert INC-2041…')],
+  [4200,E('Triage','done','Classified: suspicious login, CFO workstation in scope · severity P1')],[4250,T('HIGH')],
+  [5600,D('Triage','Planner','handoff','case INC-2041 opened','INC-2041')],
+  [7600,E('Planner','running','Drafting investigation plan…')],
+  [10200,E('Planner','done','Plan: idp spray + MFA trail, identity profile, simulated TI, then host and cloud')],
+  [11500,D('Planner','LogAnalyst','handoff','pull idp log 02:11–02:24: spray and MFA pushes')],
+  [12800,D('Planner','Identity','handoff','profile r.mehta: role, usual city, travel')],
+  [14500,E('LogAnalyst','running','Querying idp log, window 02:11–02:24…')],
+  [15500,E('Identity','running','Checking r.mehta role and location baseline…')],
+  [18500,F('F1','312 failed logins across 47 accounts from 198.51.100.23 and 198.51.100.61 between 02:11 and 02:20 (password spray)','FACT',1,['ev-00264','ev-00265'],'T1110.003')],
+  [19800,D('LogAnalyst','Planner','evidence','spray: 312 failures, 47 accounts','E-01')],
+  [21500,F('F2','6 MFA pushes to r.mehta in about 2 minutes, the 6th accepted (MFA fatigue)','FACT',1,['ev-00577','ev-00583'],'T1621')],
+  [23000,D('LogAnalyst','Planner','evidence','6 MFA pushes, then login from 203.0.113.45','E-02')],
+  [23600,F('F3','Successful login for r.mehta at 02:24 from 203.0.113.45 (simulated TI abuse score 100)','FACT',1,['ev-00584'],'T1078')],
+  [24500,D('Planner','ThreatIntel','handoff','enrich 203.0.113.45 and the two spray IPs')],
+  [25500,E('ThreatIntel','running','Looking up IPs in simulated TI (cached fixture)…')],
+  [27500,E('Identity','done','r.mehta: Finance Manager, usual city Jaipur, no travel')],
+  [27600,F('F4','r.mehta is Finance Manager, usual city Jaipur, no travel; normal login 13 Jan from 198.51.100.140','FACT',1,['ev-00060','ev-00061'],'')],
+  [28800,D('Identity','Planner','evidence','profile and baseline login, 13 Jan','E-03')],
+  [29500,E('ThreatIntel','done','203.0.113.45 score 100 · 198.51.100.23 score 91 · 198.51.100.61 score 87 (simulated TI)')],
+  [31000,E('LogAnalyst','running','⚠ Gap: vpn-gw-01 logs missing for 02:24–02:35',{flag:'gap'})],
+  [32500,D('LogAnalyst','Identity','request','need vpn-gw-01 logs 02:24–02:35 (gap G1)')],
+  [35000,D('Identity','LogAnalyst','evidence','vpn-gw-01 log released','E-04')],
+  [36500,F('F8','VPN logs (gap G1) show a VPN session for r.mehta from 203.0.113.45 at 02:26: the entry path','FACT',1,['ev-00585','ev-00586'],'T1078')],
+  [38500,E('LogAnalyst','running','Querying edr log for FIN-WS-07…')],
+  [41000,F('F5','Same identity RDP to FIN-WS-07 (CFO workstation) at 02:31 from VPN address 10.20.9.31','FACT',1,['ev-00587'],'T1021.001')],
+  [42300,D('LogAnalyst','Planner','evidence','RDP logon to FIN-WS-07 at 02:31','E-05')],
+  [44000,F('F6','02:38 rundll32 comsvcs.dll MiniDump of lsass.exe on FIN-WS-07 (credential dumping)','FACT',1,['ev-00592','ev-00593'],'T1003.001')],
+  [45300,D('LogAnalyst','Planner','evidence','lsass MiniDump on FIN-WS-07 at 02:38','E-06')],
+  [47000,E('LogAnalyst','running','Querying cloud audit log for kf-customer-kyc…')],
+  [49000,F('F7','svc-backup key: ListObjectsV2 then 2.3 GB GetObject on kf-customer-kyc at 02:52 (not the 03:30 backup job)','FACT',1,['ev-00602','ev-00603'],'T1530')],
+  [50300,D('LogAnalyst','Planner','evidence','kf-customer-kyc read by svc-backup at 02:52','E-07')],
+  [51500,E('LogAnalyst','done','Entry path, lateral movement, credential dump and bucket access traced')],
+  [53000,E('Planner','running','Compiling draft verdict…')],
+  [55500,E('Planner','done','Draft v1: true positive; account compromised and data exfiltrated')],
+  [55600,{type:'finding',id:'H2',claim:'Data exfiltrated from kf-customer-kyc',kind:'FACT',conf:.85,cite:'',cite_text:{},technique:''}],
+  [56500,D('Planner','Challenger','review','draft v1: please challenge')],
+  [58500,E('Challenger','running','Challenging draft v1: does every claim cite a log line?')],
+  [62000,E('Challenger','rejected',"'Data exfiltrated' not proven: GetObject is not egress and no proxy, DNS or EDR egress event exists. Demote to HYPOTHESIS 0.55")],
+  [62100,{type:'finding_update',id:'H2',kind:'HYPOTHESIS',conf:.55,cite:'',note:'GetObject is not egress; no proxy, DNS or EDR egress evidence in the case window'}],
+  [64500,E('Planner','done','Draft v2: exfiltration is a hypothesis (0.55); every other claim cited')],
+  [66000,D('Planner','Responder','handoff','contain: draft v2 ready')],
+  [67500,E('Responder','running','Proposing containment actions…')],
+  [69500,E('Responder','done','6 actions: A1–A3 auto-executed, A4–A6 need approval')],
+  [69600,ACT('A1','Open ticket','executed',{auto:true,note:'ticket opened for INC-2041',fact_refs:['F3']})],
+  [69700,ACT('A2','Notify CISO','executed',{auto:true,note:'CISO paged',fact_refs:['F3','F6']})],
+  [69800,ACT('A3','Revoke r.mehta sessions','executed',{auto:true,note:'all IdP and VPN sessions revoked',fact_refs:['F3','F8']})],
+  [70500,D('Responder','Analyst','approval','3 disruptive actions need your approval')],
+  [71500,E('Analyst','running','Reviewing A4, A5, A6…')],
+  [72500,{type:'approval',actions:[
+    {id:'A4',label:'Isolate FIN-WS-07',note:'CFO workstation, host of the credential dump',blast_radius:'HIGH',criticality:'HIGH',reversible:true,fact_refs:['F5','F6'],demo_decision:'approve'},
+    {id:'A5',label:'Rotate svc-backup key',note:'key used for the 02:52 GetObject; the 03:30 backup job will need the new key',blast_radius:'MEDIUM',criticality:'MEDIUM',reversible:false,fact_refs:['F7'],demo_decision:'approve'},
+    {id:'A6',label:'Disable a.iyer account',note:'CFO account; no evidence it was used by the attacker',blast_radius:'HIGH',criticality:'HIGH',reversible:true,fact_refs:['F5'],suggestion:'monitor',demo_decision:'reject'}]}],
+];
+const DEMO_POST=[
+  [500,E('Responder','running','Executing approved A4 and A5 via EDR and IAM…')],
+  [2200,ACT('A4','Isolate FIN-WS-07','executed')],[2300,ACT('A5','Rotate svc-backup key','executed')],
+  [2600,E('Responder','done','A4 executed: FIN-WS-07 isolated · A5 executed: svc-backup key rotated')],
+  [3000,D('Responder','Verifier','handoff','verify A4 and A5 by re-querying state')],
+  [5500,E('Verifier','running','Re-querying edr.host_state and iam.key_status…')],
+  [7500,VER('A4',true,'edr.host_state=isolated','E-08')],
+  [8000,VER('A5',false,'iam.key_status=active: the old key still works')],
+  [8100,E('Verifier','error','A5 FAILED: old svc-backup key still valid. Re-investigate',{flag:'verify_failed'})],
+  [9500,D('Verifier','Responder','request','A5 failed verification: retry the rotation')],
+  [11000,E('Responder','running','Retrying A5: revoking the old key AKIAKFEXAMPLE0007…')],
+  [12500,ACT('A5','Rotate svc-backup key','executed')],
+  [13500,E('Responder','done','A5 re-executed: old key revoked')],
+  [15000,E('Verifier','running','Re-verifying A5…')],
+  [16500,VER('A5',true,'iam.key_status=inactive')],
+  [17000,E('Verifier','done','A4 and A5 verified')],[17100,T('CONTAINED')],
+  [18500,E('Reporter','running','Drafting CERT-In report and DPDP breach assessment…')],
+  [20500,{type:'report',kind:'certin',sections:[
+    {text:'Kesar Fintech Pvt Ltd detected a successful login for user r.mehta from IP 203.0.113.45 on 14 Jan 2027 at 02:25 IST.',fact_refs:['F3']},
+    {text:'Between 02:11 and 02:20, 312 failed logins across 47 accounts came from 198.51.100.23 and 198.51.100.61.',fact_refs:['F1']},
+    {text:'Six MFA pushes were sent to r.mehta in about two minutes and the sixth was accepted.',fact_refs:['F2']},
+    {text:'The same identity entered through vpn-gw-01 at 02:26 and opened an RDP session to FIN-WS-07, the CFO workstation, at 02:31.',fact_refs:['F8','F5']},
+    {text:'At 02:38 a credential dump of lsass.exe ran on FIN-WS-07.',fact_refs:['F6']},
+    {text:'At 02:52 the svc-backup key read 2.3 GB from the kf-customer-kyc bucket; whether data left the network is not established.',fact_refs:['F7']},
+    {text:'FIN-WS-07 was isolated and the svc-backup key rotated, and both actions were verified by re-querying state.',fact_refs:['F5','F7']}]}],
+  [21500,{type:'report',kind:'dpdp',sections:[
+    {text:'The bucket kf-customer-kyc holds KYC personal data of customers.',fact_refs:['F7']},
+    {text:'A service-account key was used to list and read the bucket at 02:50 to 02:52, outside the 03:30 backup job.',fact_refs:['F7']},
+    {text:'The key was exposed on FIN-WS-07, where a credential dump ran at 02:38.',fact_refs:['F6','F5']},
+    {text:'No egress evidence exists, so exfiltration is not confirmed; the Data Protection Board assessment must treat this as a possible breach.',fact_refs:['F7']}]}],
+  [22500,E('Reporter','done','CERT-In draft and DPDP assessment ready for human review')],
+  [23500,E('System','done','Incident INC-2041 contained · A1–A5 executed and verified · A6 rejected (monitor instead)')],
+];
+const DEMO_APPROVAL_AT=DEMO_PRE[DEMO_PRE.length-1][0];
+// Every emitted event is also an audit entry. Returns {actor,kind,payload} (payload: strings, ints, bools only; no floats) or null.
+function auditOf(ev){
+  const t=ev.type,S=v=>String(v==null?'':v);
+  if(t==='meta'||t==='rbac'||t==='audit')return null;
+  if(!t&&ev.agent&&ev.to)return{actor:ev.agent,kind:'handoff.'+S(ev.dtype||'handoff'),payload:Object.assign({to:S(ev.to),msg:S(ev.msg)},ev.evidence_id?{evidence_id:S(ev.evidence_id)}:{})};
+  if(!t&&ev.agent)return{actor:ev.agent,kind:'node.'+S(ev.state),payload:{msg:S(ev.msg)}};
+  if(t==='finding')return{actor:'engine',kind:'finding',payload:{id:S(ev.id),kind:S(ev.kind),technique:S(ev.technique),cite:S(ev.cite),claim:S(ev.claim)}};
+  if(t==='finding_update')return{actor:'Challenger',kind:'finding_update',payload:{id:S(ev.id),kind:S(ev.kind),conf_pct:Math.round(100*(Number(ev.conf)||0))}};
+  if(t==='threat')return{actor:'engine',kind:'threat',payload:{level:S(ev.level)}};
+  if(t==='approval')return{actor:'Responder',kind:'approval.request',payload:{actions:(ev.actions||[]).map(a=>S(a.id||a.label)).join(',')}};
+  if(t==='approval_result')return{actor:'Analyst',kind:'approval.decision',payload:{decisions:(ev.decisions||[]).map(d=>S(d.id)+':'+(d.approved?'approved':'rejected')).join(',')}};
+  if(t==='action')return{actor:'Responder',kind:'action.'+S(ev.state),payload:{id:S(ev.id),label:S(ev.label)}};
+  if(t==='verify')return{actor:'Verifier',kind:ev.ok?'verify.ok':'verify.failed',payload:Object.assign({id:S(ev.id),detail:S(ev.detail)},ev.evidence_id?{evidence_id:S(ev.evidence_id)}:{})};
+  if(t==='report')return{actor:'Reporter',kind:'report.'+S(ev.kind),payload:{sections:(ev.sections||[]).length}};
+  return{actor:'engine',kind:S(t),payload:{}};
+}
+/*SHARED-END*/
+
+const CANON={case_id:'INC-2041',detected_at:'2027-01-14T02:25:00+05:30',certin_hours:6};   // backend/data/canon.yaml
+let DETECT=Date.parse(CANON.detected_at);
+const HR=3600e3,IST_MS=5.5*HR,DEMO_X=6;
+const fmtIST=ms=>new Date(ms+IST_MS).toISOString().slice(11,19);
+const RUN={id:'',model:'',date:'',sample:false};
+let MODE='idle',FF=false,PUBKEY=null,PUBKEY_NAME='';
+const RP={lines:[],dur:0,t:0,speed:1,playing:false,idx:0,last:0,cur:null,ready:false,done:false,url:''};
+const LIVE={t0:0};
+// One incident clock for every mode. Replay: detected_at + playback position. Demo: detected_at + 6x real time. Live: detected_at + real time since the run began.
+function vnow(){return MODE==='replay'?DETECT+RP.t:MODE==='demo'?DETECT+(Date.now()-office.demoT0)*DEMO_X:MODE==='live'?DETECT+(Date.now()-LIVE.t0):Date.now()}
+function stampMs(){return MODE==='replay'&&RP.cur!=null?DETECT+RP.cur:vnow()}
+function stamp(){return fmtIST(stampMs())}
+function relT(ms){const d=Math.max(0,(vnow()-ms)/1000);return d<5?'just now':d<60?Math.floor(d)+'s ago':d<3600?Math.floor(d/60)+'m ago':Math.floor(d/3600)+'h ago'}
 const IC={
  alert:'<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17v.01"/>',
  plan:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -1044,52 +1173,166 @@ const IC={
  challenge:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
  approval:'<path d="M12 3l2.4 2 3.1-.2.9 3 2.6 1.8-1 2.9 1 2.9-2.6 1.8-.9 3-3.1-.2L12 21l-2.4-2-3.1.2-.9-3L3 14.4l1-2.9L3 8.6l2.6-1.8.9-3 3.1.2L12 3Z"/><path d="M9 12l2 2 4-4"/>',
  exec:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
- verify:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'};
+ verify:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ report:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>'};
 const ico=(k,z)=>`<svg viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.evidence}</svg>`;
+const SEAL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.2 3.2-.4 1 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-1 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-1-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5 1-3.1 3.2.4L12 2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
 function evType(agent,msg,cls){
   if(cls==='gap'||/gap|missing|need /i.test(msg))return'gap';
   if(agent==='Challenger')return'challenge';
   if(agent==='Analyst')return'approval';
   if(agent==='Verifier')return'verify';
-  if(agent==='Responder')return/Exec|isolated|revoked/i.test(msg)?'exec':'plan';
+  if(agent==='Reporter')return'report';
+  if(agent==='Responder')return/Exec|isolated|revoked|rotated/i.test(msg)?'exec':'plan';
   if(agent==='Planner')return'plan';
   if(agent==='Triage'||agent==='System')return'alert';
   return'evidence'}
-const INC={id:'INC-2041',phase:'idle',t0:null,t1:null,sev:null,tamper:null};
-const ACTS=[];
-function stampMs(){return office.demo?DEMO_BASE+(Date.now()-office.demoT0)*6:Date.now()}
-function relT(ms){const d=Math.max(0,(stampMs()-ms)/1000);return d<5?'just now':d<60?Math.floor(d)+'s ago':d<3600?Math.floor(d/60)+'m ago':Math.floor(d/3600)+'h ago'}
-function tl(agent,msg,cls){const a=AGM[agent],ul=$('tl'),li=document.createElement('li'),col=a?a.shirt:'#9ba1c6',ms=stampMs();li.className=(cls||'')+' new';li.style.setProperty('--c',col);
+const INC={id:CANON.case_id,phase:'idle',t0:null,t1:null,sev:null,sevLabel:null,tamper:null};
+const ACTS=[],REPS=[],FIND=[];
+let KCF=null;                    // ATT&CK technique filter for the Findings tab
+function tl(agent,msg,cls){const a=AGM[agent],ul=$('tl'),li=document.createElement('li'),col=a?a.shirt:'#9ba1c6',ms=stampMs();li.className=(cls||'')+(FF?'':' new');li.style.setProperty('--c',col);
   li.innerHTML=`<span class="node">${ico(evType(agent,msg,cls))}</span><div><div class="th"><b style="color:${col}">${esc(agent)}</b><span class="tm"><span>${stamp()}</span> · <span class="rel" data-t="${ms}">just now</span></span></div><div class="m">${esc(msg)}</div></div>`;
-  ul.appendChild(li);const p=$('pane-tl');p.scrollTop=p.scrollHeight;$('cTl').textContent=ul.children.length}
-const FIND=[];
+  ul.appendChild(li);if(!FF){const p=$('pane-tl');p.scrollTop=p.scrollHeight}$('cTl').textContent=ul.children.length}
+
+// ── run mode badge ────────────────────────────────────────────────────────────
+function wsHost(){try{return ws?new URL(ws.url).host:''}catch(e){return ''}}
+function setMode(m){MODE=m;office.mode=m;office.demo=m==='demo';renderMode();$('task').hidden=$('runBtn').hidden=(m==='replay'&&!wsOpen);$('rbar').hidden=m!=='replay'}
+function renderMode(){
+  const b=$('modeB'),t=$('modeT'),s=$('modeS');let key=MODE,txt='CONNECTING',ss='';
+  if(MODE==='demo'){txt='SCRIPTED DEMO';ss='synthetic story, not a recorded run'}
+  else if(MODE==='replay'){if(RUN.sample){key='sample';txt='SAMPLE REPLAY';ss='hand-authored from canon · '+(RUN.id||'sample')}else{txt='REPLAY OF REAL RUN '+(RUN.id||'(unnamed)');ss=[RUN.model,RUN.date].filter(Boolean).join(' · ')}}
+  else if(MODE==='live'){txt='LIVE';ss=wsHost()}
+  b.dataset.m=key;t.textContent=txt;s.textContent=ss;b.title=txt+(ss?' · '+ss:'')+' · CERT-In clock and timeline times are '+(MODE==='demo'?'scripted':'incident time, IST')}
+function hms(ms){const t=Math.floor(Math.abs(ms)/1000);return String(Math.floor(t/3600)).padStart(2,'0')+':'+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function renderCin(){
+  const P=$('cinP'),Tt=$('cinT'),B=$('cinBig'),C=$('cinCard'),M=$('cinMeta'),dl=DETECT+CANON.certin_hours*HR;
+  M.innerHTML=`Detected <b>${fmtIST(DETECT)} IST</b> · CERT-In deadline <b>${fmtIST(dl)} IST</b> (detected_at + ${CANON.certin_hours} h).<br>The clock runs on incident time (${MODE==='demo'?'scripted demo: 6x real time':MODE==='replay'?'replay position':'real time since the run began'}).`;
+  if(INC.t0==null){Tt.textContent='CERT-In 6h: --:--:--';P.dataset.s='idle';B.textContent='--:--:--';C.className='cin';return}
+  const left=dl-vnow(),s=left<=0?'over':left<15*60e3?'crit':left<HR?'warn':'ok';
+  Tt.textContent=left<=0?'CERT-In 6h: OVERDUE '+hms(left):'CERT-In 6h: '+hms(left)+' left';P.dataset.s=s;B.textContent=(left<=0?'-':'')+hms(left);C.className='cin '+(s==='ok'?'':s)}
+
+// ── findings and the ATT&CK kill-chain strip ──────────────────────────────────
+const KC_ORDER=['T1110.003','T1621','T1078','T1021.001','T1003.001','T1530'];
+const TECH={'T1110.003':['Credential Access','Password spraying'],'T1621':['Credential Access','MFA fatigue'],'T1078':['Initial Access','Valid accounts'],'T1021.001':['Lateral Movement','Remote Desktop'],'T1003.001':['Credential Access','LSASS dump'],'T1530':['Collection','Cloud storage data'],
+  'T1566':['Initial Access','Phishing'],'T1190':['Initial Access','Public app exploit'],'T1059':['Execution','Scripting'],'T1569.002':['Execution','Service execution'],'T1098':['Persistence','Account manipulation'],'T1486':['Impact','Data encrypted'],'T1041':['Exfiltration','Exfil over C2'],'T1567':['Exfiltration','Exfil to web service'],'T1048':['Exfiltration','Exfil alt protocol'],'T1550':['Lateral Movement','Alt auth material'],'T1550.002':['Lateral Movement','Pass the hash'],'T1105':['Command and Control','Ingress tool transfer']};
+const techOf=s=>{const m=/T\d{4}(?:\.\d{3})?/.exec(s||'');return m?m[0]:''};
+function kcCells(){const set=new Set(KC_ORDER);const extra=[];FIND.forEach(f=>{if(f.technique&&!set.has(f.technique)){set.add(f.technique);extra.push(f.technique)}});return KC_ORDER.concat(extra)}
+function renderKC(){
+  const cnt={};FIND.forEach(f=>{if(f.technique)cnt[f.technique]=(cnt[f.technique]||0)+1});
+  $('kcs').innerHTML=kcCells().map(t=>{const info=TECH[t]||['ATT&CK',t],n=cnt[t]||0;
+    return `<button class="kcell${n?' lit':''}${KCF===t?' sel':''}" data-t="${esc(t)}" ${n?'':'disabled'} title="${esc(t+' · '+info[0]+' · '+info[1]+(n?' · '+n+' finding'+(n>1?'s':'')+' (click to filter)':' · not seen yet'))}"><span class="tc">${esc(info[0].toUpperCase())}</span><span class="tid">${esc(t)}</span><span class="tn">${esc(info[1])}</span></button>`}).join('');
+  $('kClr').hidden=!KCF}
+function citeIds(f){return String(f.cite||'').split(/[\s,]+/).filter(Boolean)}
 function renderFindings(flipId,newId){
-  $('fcs').innerHTML=FIND.map(f=>{const hyp=f.kind!=='FACT',c=Math.max(0,Math.min(1,Number(f.conf)||0));
-    return `<article class="fc${f.id===flipId?' flip':''}${f.id===newId?' in':''}"><div class="fh"><span class="fid">${esc(f.id)}</span>${f.was&&hyp?`<span class="badge fact was">${esc(f.was)}</span><span class="arrow">→</span>`:''}${hyp?`<span class="badge hyp">HYPOTHESIS</span>`:'<span class="badge fact">FACT</span>'}</div>
+  const list=FIND.filter(f=>!KCF||f.technique===KCF);
+  $('fcs').innerHTML=(KCF?`<div class="filt">Showing findings for <b>${esc(KCF)}</b> · ${esc((TECH[KCF]||['',''])[0])} <button id="fClr">Show all</button></div>`:'')+(list.map(f=>{const hyp=f.kind!=='FACT',c=Math.max(0,Math.min(1,Number(f.conf)||0)),ids=citeIds(f);
+    const chips=ids.length?(/^[\w.:\/-]+$/.test(ids.join(''))&&!/\s/.test(f.cite)?ids.map(i=>`<button class="cite" data-fid="${esc(f.id)}" data-cid="${esc(i)}" title="Show the raw log line (proof)">${esc(i)}</button>`).join(''):`<button class="cite" data-fid="${esc(f.id)}" title="Show proof">${esc(f.cite)}</button>`):'<code class="cite none">no source</code>';
+    return `<article class="fc${f.id===flipId?' flip':''}${f.id===newId?' in':''}" data-id="${esc(f.id)}"><div class="fh"><span class="fid">${esc(f.id)}</span>${f.was&&hyp?`<span class="badge fact was">${esc(f.was)}</span><span class="arrow">→</span>`:''}${hyp?`<span class="badge hyp">HYPOTHESIS</span>`:'<span class="badge fact">FACT</span>'}${f.technique?`<button class="badge tech" data-t="${esc(f.technique)}" title="${esc((TECH[f.technique]||['ATT&CK'])[0]+' · filter by this technique')}">${esc(f.technique)}</button>`:''}</div>
       <p class="fcl">${esc(f.claim)}</p>
-      <div class="ff">${f.cite?`<code class="cite">${esc(f.cite)}</code>`:'<code class="cite none">no source</code>'}${hyp?`<span class="conf"><span class="bar"><i style="width:${c*100}%"></i></span><b>${c.toFixed(2)}</b></span>`:''}</div>
-      ${f.was&&hyp?'<div class="chn">challenged by Challenger · downgraded from '+esc(f.was)+' (no supporting evidence)</div>':''}</article>`}).join('')
-    ||'<div class="empty">No findings yet.</div>';
-  $('cFi').textContent=FIND.length;
-}
-function renderActions(){
-  const ST=['Proposed','Approved','Executed','Verified'],order={proposed:0,approved:1,executed:2,verified:3};
-  $('acs').innerHTML=ACTS.map((a,i)=>{const rej=a.state==='rejected',k=order[a.state];
-    const steps=rej?[['done','✓','Proposed'],['no','✕','Rejected'],['off','','Executed'],['off','','Verified']]
-      :ST.map((n,j)=>[j<k||(j===k&&k===3)?'done':j===k?'cur':'',j<k||(j===k&&k===3)?'✓':'',n]);
-    return `<article class="ac ${a.state}"><div class="ah"><span class="aid">ACT-${i+1}</span><b>${esc(a.label)}</b><span class="astate ${a.state}">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div>
-      ${a.note?`<div class="anote">${esc(a.note)}</div>`:''}${rej?`<span class="why">Rejected · ${esc(a.reason||'disproportionate')}</span>`:''}
-      <ol class="sts">${steps.map(([c,g,n])=>`<li class="${c}"><span class="d">${g}</span>${n}</li>`).join('')}</ol></article>`}).join('')||'<div class="empty">No actions proposed yet.</div>';
-  $('cAc').textContent=ACTS.length;
-}
+      <div class="ff"><span class="fchips">${chips}</span>${hyp?`<span class="conf"><span class="bar"><i style="width:${c*100}%"></i></span><b>${c.toFixed(2)}</b></span>`:''}</div>
+      ${f.was&&hyp?'<div class="chn">challenged by Challenger · downgraded from '+esc(f.was)+(f.note?': '+esc(f.note):' (no supporting evidence)')+'</div>':''}</article>`}).join('')||`<div class="empty">${FIND.length?'No findings with this technique.':'No findings yet.'}</div>`);
+  $('cFi').textContent=FIND.length;renderKC()}
 function onFinding(m){
   if(m.type==='finding_update'){const f=FIND.find(x=>x.id===m.id);if(!f)return;
     if(m.kind&&m.kind!==f.kind)f.was=f.kind;
-    Object.assign(f,{kind:m.kind||f.kind,conf:m.conf!=null?m.conf:f.conf,cite:m.cite!==undefined?m.cite:f.cite});renderFindings(f.id);
+    Object.assign(f,{kind:m.kind||f.kind,conf:m.conf!=null?m.conf:f.conf,cite:m.cite!==undefined&&m.cite!==null?m.cite:f.cite,cite_text:m.cite_text!==undefined&&m.cite_text!==null?m.cite_text:f.cite_text,note:m.note||f.note});
+    if(m.technique)f.technique=techOf(m.technique);if(!FF)renderFindings(f.id);
     tl('Challenger',`${f.id} ${f.was||''} → ${f.kind}${f.kind==='HYPOTHESIS'?' ('+Number(f.conf).toFixed(2)+')':''}`,'err');return}
-  FIND.push({id:m.id,claim:m.claim,kind:m.kind||'HYPOTHESIS',conf:m.conf!=null?m.conf:.5,cite:m.cite});renderFindings(null,m.id);
-}
-// real SHA-256 hash chain: crypto.subtle when available, pure-JS fallback otherwise (plain-http pages)
+  const ex=FIND.find(x=>x.id===m.id);const rec={id:m.id,claim:m.claim,kind:m.kind||'HYPOTHESIS',conf:m.conf!=null?m.conf:.5,cite:m.cite==null?'':String(m.cite),cite_text:m.cite_text,technique:techOf(m.technique)};
+  if(ex)Object.assign(ex,rec);else FIND.push(rec);
+  if(!FF)renderFindings(null,m.id)}
+function showTab(k){$('tabs').querySelectorAll('button').forEach(x=>{const on=x.dataset.tab===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  for(const q of ['tl','fi','ac','rp','au'])$('pane-'+q).hidden=q!==k;
+  if(k==='tl'){const p=$('pane-tl');p.scrollTop=p.scrollHeight}}
+function setKCF(t){KCF=KCF===t?null:t;renderFindings();if(KCF)showTab('fi')}
+$('kcs').addEventListener('click',e=>{const b=e.target.closest('.kcell.lit');if(b)setKCF(b.dataset.t)});
+$('kClr').onclick=()=>setKCF(KCF);
+$('fcs').addEventListener('click',e=>{
+  if(e.target.closest('#fClr')){setKCF(KCF);return}
+  const t=e.target.closest('.badge.tech');if(t){setKCF(t.dataset.t);return}
+  const c=e.target.closest('button.cite');if(c)openDrawer(c.dataset.fid,c.dataset.cid)});
+function jumpToFinding(id){const f=FIND.find(x=>x.id===id);if(!f)return;if(KCF&&f.technique!==KCF){KCF=null;renderFindings()}showTab('fi');
+  const el=$('fcs').querySelector(`[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'center',behavior:FF?'auto':'smooth'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}}
+
+// ── evidence drawer: proof on click ───────────────────────────────────────────
+function openDrawer(fid,cid){
+  const f=FIND.find(x=>x.id===fid);if(!f)return;const ids=citeIds(f),ct=f.cite_text;
+  const lineFor=id=>ct==null?null:typeof ct==='string'?null:Array.isArray(ct)?null:(id in ct?String(ct[id]):null);
+  let body=`<div class="claim"><span class="badge ${f.kind==='FACT'?'fact':'hyp'}">${esc(f.kind)}</span> ${f.technique?`<span class="badge tech">${esc(f.technique)}</span> `:''}${esc(f.claim)}</div>`;
+  let any=false;
+  if(typeof ct==='string'&&ct.trim()){any=true;body+=`<div class="lab">RAW LOG TEXT · cited ${ids.map(i=>`<span class="fref">${esc(i)}</span>`).join(' ')}</div><pre class="hit">${esc(ct)}</pre>`}
+  else if(Array.isArray(ct)&&ct.length){any=true;body+=`<div class="lab">RAW LOG TEXT · cited ${ids.map(i=>`<span class="fref">${esc(i)}</span>`).join(' ')}</div>`+ct.map(l=>`<pre class="hit">${esc(String(l))}</pre>`).join('')}
+  else for(const id of ids){const l=lineFor(id);if(l!=null){any=true;body+=`<div class="lab"><span class="fref">${esc(id)}</span>${id===cid?'<span>· you clicked this one</span>':''}</div><pre class="${id===cid?'hit':''}">${esc(l)}</pre>`}else if(ct&&typeof ct==='object'&&!Array.isArray(ct))body+=`<div class="lab"><span class="fref">${esc(id)}</span><span>· raw line not attached</span></div>`}
+  if(!any)body+=`<div class="none">${ids.length?'No raw line was attached to this finding in the event stream (<code>cite_text</code> missing). Cited event ids: '+ids.map(esc).join(', ')+'. Look them up in the case log.':'This claim cites no event, so there is no log line to show. The validator demotes uncited FACTs to HYPOTHESIS.'}</div>`;
+  body+='<div class="untr">Log lines are untrusted data from the case window, shown as plain text. Nothing here is executed.</div>';
+  $('drT').textContent=`${f.id} · proof${cid?' · '+cid:''}`;$('drB').innerHTML=body;$('drawer').hidden=false;$('drX').focus({preventScroll:true})}
+function closeDrawer(){$('drawer').hidden=true}
+$('drX').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){closeDrawer();e.stopPropagation()}},true);
+
+// ── actions: proposed -> approved -> executed -> verified, with a verify-failed loop back ──
+const ORD={proposed:0,approved:1,executed:2,verified:3,failed:3};
+const isHi=v=>/^high$/i.test(String(v||'').trim());
+function actById(id){return ACTS.find(a=>a.id===id)}
+function upsertAct(x,reset){
+  const id=String(x.id||('A'+(ACTS.length+1)));let a=actById(id);
+  if(!a){a={id,label:x.label||id,state:'proposed',loops:0};ACTS.push(a)}
+  for(const k of ['label','note','auto','blast_radius','criticality','reversible','fact_refs','suggestion','reason'])if(x[k]!==undefined)a[k]=x[k];
+  if(x.state)a.state=x.state;else if(reset)a.state='proposed';
+  if(a.state==='executed'&&a.verify&&!a.verify.ok)a.looped=true;   // re-executed after a failed verification
+  return a}
+function tagsHtml(a){const t=[],cr=String(a.criticality||''),br=String(a.blast_radius||'');
+  if(cr)t.push(`<span class="tg ${isHi(cr)?'hi':/med/i.test(cr)?'md':'lo'}">criticality ${esc(cr)}</span>`);
+  if(br)t.push(`<span class="tg ${isHi(br)?'hi':/med/i.test(br)?'md':'lo'}">blast radius ${esc(br)}</span>`);
+  if(a.reversible===true)t.push('<span class="tg lo">reversible</span>');else if(a.reversible===false)t.push('<span class="tg irr">irreversible</span>');
+  if(a.suggestion)t.push(`<span class="tg md">suggested: ${esc(a.suggestion)}</span>`);
+  (a.fact_refs||[]).forEach(r=>t.push(`<span class="fref">${esc(r)}</span>`));
+  return t.length?`<div class="tags">${t.join('')}</div>`:''}
+function warnHtml(a){if(!(isHi(a.blast_radius)||isHi(a.criticality)))return'';
+  return `<div class="warnrow"><span aria-hidden="true">⚠</span><span><b>High blast radius.</b> This can disrupt a critical asset. Approval is mandatory${a.suggestion?`; the default suggestion is <b>${esc(a.suggestion)}</b>`:''}.</span></div>`}
+function renderActions(){
+  const num=a=>{const m=/^A(\d+)$/.exec(a.id);return m?+m[1]:1e6};
+  const list=ACTS.map((a,i)=>[a,i]).sort((p,q)=>num(p[0])-num(q[0])||p[1]-q[1]).map(p=>p[0]);
+  $('acs').innerHTML=list.map(a=>{const rej=a.state==='rejected',fail=a.state==='failed',k=ORD[a.state],autoA=!!a.auto;
+    const names=['Proposed',autoA?'Auto':'Approved','Executed','Verified'];
+    const steps=rej?[['done','✓','Proposed'],['no','✕','Rejected'],['off','','Executed'],['off','','Verified']]
+      :fail?[['done','✓',names[0]],['done','✓',names[1]],['done','✓',names[2]],['no','✕','Verify failed']]
+      :names.map((n,j)=>[j<k||(j===k&&k===3)?'done':j===k?'cur':'',j<k||(j===k&&k===3)?'✓':'',n]);
+    const v=a.verify;
+    const vrow=v?(v.ok?`<div class="vrow ok"><b>${esc(a.id)} contained: VERIFIED</b><code>(${esc(v.detail||'state re-queried')}${v.evidence_id?', '+esc(v.evidence_id):''})</code>${a.looped?'<span class="loop">↺ passed after a retry</span>':''}</div>`
+      :`<div class="vrow bad"><b>${esc(a.id)}: FAILED → re-investigate</b><code>(${esc(v.detail||'state did not change')}${v.evidence_id?', '+esc(v.evidence_id):''})</code><span class="loop">↺ looping back to the Responder</span></div>`):'';
+    const stl=fail?'failed':a.state,stLabel=fail?'Verify failed':rej?'Rejected':(a.looped&&a.state==='executed'?'Re-executed':a.state[0].toUpperCase()+a.state.slice(1));
+    return `<article class="ac ${esc(a.state)}"><div class="ah"><span class="aid">${esc(a.id)}</span><b>${esc(a.label)}</b>${autoA?'<span class="auto">auto-executed</span>':''}<span class="astate ${esc(stl)}">${esc(stLabel)}</span></div>
+      ${a.note?`<div class="anote">${esc(a.note)}</div>`:''}${tagsHtml(a)}${warnHtml(a)}${rej?`<span class="why">Rejected · ${esc(a.reason||'disproportionate')}</span>`:''}${vrow}
+      <ol class="sts">${steps.map(([c,g,n])=>`<li class="${c}"><span class="d">${g}</span>${n}</li>`).join('')}</ol></article>`}).join('')||'<div class="empty">No actions proposed yet.</div>';
+  $('cAc').textContent=ACTS.length}
+function onVerify(m){
+  const id=String(m.id||m.action||''),a=actById(id);if(!a)return;
+  a.verify={ok:!!m.ok,detail:m.detail||'',evidence_id:m.evidence_id||''};
+  if(m.ok)a.state='verified';else{a.state='failed';a.loops=(a.loops||0)+1}
+  tl('Verifier',m.ok?`${id} contained: VERIFIED (${a.verify.detail||'state re-queried'}${a.verify.evidence_id?', '+a.verify.evidence_id:''})`:`${id} FAILED → re-investigate (${a.verify.detail})`,m.ok?'done':'err');
+  if(!FF)renderActions()}
+function onActionEvent(m){const a=upsertAct(m,false);if(!FF)renderActions();if(a.auto&&m.state==='executed')tl('Responder',`${a.id} auto-executed: ${a.label}`,'done')}
+
+// ── reports tab: sentence-level [F#] chips, CERT-In clock ─────────────────────
+const REP_TITLE={certin:['CERT-In incident report','Draft for human review. Sections follow the CERT-In incident reporting form.'],dpdp:['DPDP breach assessment','Draft for human review, not legal advice.'],summary:['Incident summary','']};
+function secHtml(sec){
+  const refs=(sec.fact_refs||[]).map(String),seen=new Set();let t=esc(sec.text||'');
+  const chip=id=>{const ok=FIND.some(f=>f.id===id);return `<button class="rchip${ok?'':' bad'}" data-f="${esc(id)}" title="${ok?'Jump to finding '+esc(id):'No finding '+esc(id)+' in this run'}">${esc(id)}</button>`};
+  t=t.replace(/\[(F\d+)\]/g,(m,id)=>{seen.add(id);return chip(id)});
+  t=t.replace(/\[TO FILL[^\]]*\]/g,m=>`<mark class="fill">${m}</mark>`);
+  return `<p>${sec.heading||sec.title?`<b>${esc(sec.heading||sec.title)}: </b>`:''}${t}${refs.filter(r=>!seen.has(r)).map(chip).join('')}</p>`}
+function renderReports(){
+  $('cRp').textContent=REPS.length;
+  $('rps').innerHTML=REPS.map(r=>{const ti=REP_TITLE[r.kind]||[String(r.kind||'Report'),''],n=r.sections.length,cited=r.sections.filter(s=>(s.fact_refs||[]).length||/\[F\d+\]/.test(s.text||'')).length;
+    return `<section class="rep"><h4>${esc(ti[0])}</h4><div class="rsub">${esc(ti[1])} ${n} sentence${n===1?'':'s'}, ${cited} with a FACT id.</div>${r.sections.map(secHtml).join('')}</section>`}).join('')||'<div class="empty">No report yet. The Reporter drafts the CERT-In report and DPDP assessment after containment.</div>'}
+$('rps').addEventListener('click',e=>{const c=e.target.closest('.rchip:not(.bad)');if(c)jumpToFinding(c.dataset.f)});
+function onReport(m){const kind=m.kind||'summary',rec={kind,sections:(m.sections||[]).map(s=>typeof s==='string'?{text:s,fact_refs:[]}:s)},i=REPS.findIndex(r=>r.kind===kind);
+  if(i>=0)REPS[i]=rec;else REPS.push(rec);if(!FF)renderReports();tl('Reporter',`${(REP_TITLE[kind]||[kind])[0]} draft ready (${rec.sections.length} sentences)`,'done')}
+
+// ── audit chain: exactly the backend hash rule (backend/prahari/audit/README.md) ──
+/*HASH-BEGIN*/
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':(v&&typeof v==='object')?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 function sha256js(s){const m=[...new TextEncoder().encode(s)],P=[];for(let n=2;P.length<64;n++)if(P.every(p=>n%p))P.push(n);
   let H=P.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*4294967296));const K=P.map(p=>Math.floor((Math.cbrt(p)%1)*4294967296)),L=m.length*8;
   m.push(128);while(m.length%64!==56)m.push(0);for(let i=7;i>=0;i--)m.push(i>3?0:(L>>>(i*8))&255);
@@ -1101,98 +1344,155 @@ function sha256js(s){const m=[...new TextEncoder().encode(s)],P=[];for(let n=2;P
     H=[a,b,c,d,e,f,g,h].map((v,i)=>(H[i]+v)>>>0)}
   return H.map(v=>v.toString(16).padStart(8,'0')).join('')}
 async function sha256(s){
-  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  if(typeof crypto!=='undefined'&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   return sha256js(s)}
-const AUD=[];let audQ=Promise.resolve();const ZERO='0'.repeat(64);
-const canon=e=>[e.n,e.ts,e.agent,e.event,e.prev,JSON.stringify(e.payload)].join('|');
-function auditAppend(agent,event,payload){const ts=stamp();
-  audQ=audQ.then(async()=>{const e={n:AUD.length+1,ts,agent,event,payload:payload||{},prev:AUD.length?AUD[AUD.length-1].hash:ZERO};
-    e.hash=await sha256(canon(e));AUD.push(e);if(audState!=='bad')audState='';renderAudit(audState==='bad'?INC.tamper:0);audStat();
-    if(rack.mode!=='fail'){rack.mode='pass';rack.until=performance.now()+900}}).catch(err=>console.error('audit append failed:',err));
+// hash = hex(SHA-256(utf8(prev_hash + canonical_json(entry without "hash")))). The replay wrapper key "type" and UI-only keys (leading "_") are not part of the entry.
+const bodyOf=e=>{const o={};for(const k of Object.keys(e))if(k!=='hash'&&k!=='type'&&k[0]!=='_')o[k]=e[k];return o};
+const entryHash=e=>sha256(e.prev_hash+canonical(bodyOf(e)));
+/*HASH-END*/
+const AUD=[];let audQ=Promise.resolve();const ZERO='0'.repeat(64);let audState='',audEdit=-1,audShown=0,LASTV=null,SIGS={};
+const noFloat=v=>typeof v==='number'?(Number.isInteger(v)?v:String(v)):Array.isArray(v)?v.map(noFloat):(v&&typeof v==='object')?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,noFloat(x)])):v;
+function normAudit(m){
+  if(m.hash===undefined&&m.seq===undefined)return null;
+  if(m.payload!==undefined&&m.prev_hash!==undefined&&m.kind!==undefined){const e={};for(const k of Object.keys(m))if(k!=='type')e[k]=m[k];return e}
+  // schema form {seq, ts, actor, event, payload_digest, prev, hash}: the hash cannot be recomputed from it, only linked
+  return{seq:m.seq,ts:m.ts,actor:m.actor,kind:m.kind||m.event,payload_digest:m.payload_digest,prev_hash:m.prev_hash!==undefined?m.prev_hash:m.prev,hash:m.hash,_link:true}}
+function pushAudit(e){const last=AUD[AUD.length-1];if(last&&last.seq===e.seq&&last.hash===e.hash)return;AUD.push(e);if(audState==='ok')audState='';
+  if(!FF){renderAudit(audState==='bad'?INC.tamper:null);audStat();if(rack.mode!=='fail'){rack.mode='pass';rack.until=performance.now()+900}}}
+function auditAppend(actor,kind,payload){   // client-built chain (scripted demo, or a backend that sends bare audit events)
+  audQ=audQ.then(async()=>{const e={seq:AUD.length,ts:new Date(stampMs()).toISOString(),actor,kind,payload:noFloat(payload||{}),prev_hash:AUD.length?AUD[AUD.length-1].hash:ZERO,_client:true};e.hash=await entryHash(e);pushAudit(e)}).catch(err=>console.error('audit append failed:',err));
   return audQ}
-let audState='';
 function audStat(){const n=AUD.length;
-  $('aStat').innerHTML=audState==='ok'?`<b style="color:var(--green)">✓ ${n}/${n} entries verified</b> · chain intact`
-    :audState==='bad'?`<b style="color:var(--red)">✗ broken at #${INC.tamper}</b> · ${n-INC.tamper} later ${n-INC.tamper===1?'entry':'entries'} unverifiable`
-    :audState==='edit'?`edited the payload of #${audEdit} on disk · now press <b>Verify chain</b>`
-    :n?`${n} entries · SHA-256 chain · press <b>Verify chain</b>`:'SHA-256 hash chain · each entry commits to the previous one'}
-let audEdit=0,audShown=0;
-function renderAudit(badN){
-  const h8=x=>x.slice(0,8);
-  $('au').innerHTML=AUD.map(e=>{const bad=badN&&e.n===badN,unv=badN&&e.n>badN,isNew=e.n>audShown&&!badN;
-    return `<li class="${bad?'bad':unv?'unv':''}${isNew?' in':''}"><span class="lk"></span><div class="ar"><div class="al"><b>#${e.n}</b><span class="ae">${esc(e.agent)} · ${esc(e.event)}</span>${bad?'<span class="tag bad">TAMPERED</span>':unv?'<span class="tag unv">unverifiable</span>':''}<span class="at">${esc(e.ts)}</span></div>
-      <div class="hh"><code class="hc prev" title="previous hash ${e.prev}">${e.prev===ZERO?'genesis':h8(e.prev)}</code><span class="arr">→</span><code class="hc cur" title="sha256:${e.hash}">${h8(e.hash)}</code></div></div></li>`}).join('')||'<li><span></span><div class="empty">No entries yet.</div></li>';
+  $('aStat').innerHTML=audState==='ok'?`<b style="color:var(--green)">✓ ${n}/${n} entries verified</b> · chain intact${LASTV&&LASTV.nlink?` · ${LASTV.nlink} entries link-checked only`:''}`
+    :audState==='bad'?`<b style="color:var(--red)">✗ broken at #${INC.tamper}</b> · ${esc(LASTV&&LASTV.reason||'')} · ${Math.max(0,n-INC.tamper-1)} later ${n-INC.tamper-1===1?'entry':'entries'} unverifiable`
+    :audState==='edit'?`edited the payload of #${audEdit} in this browser copy · now press <b>Verify chain</b>`
+    :n?`${n} entries · SHA-256 chain · press <b>Verify chain</b>`:'SHA-256 hash chain · each entry commits to the previous one';
+  const ncp=AUD.filter(e=>e.kind==='checkpoint').length,client=AUD.length&&AUD.every(e=>e._client);let sg='';
+  if(!n)sg='';
+  else if(client)sg='Client-side chain built in this browser · unsigned (no signer in the scripted demo).';
+  else if(!ncp)sg='Backend chain · no signed checkpoints in this stream.';
+  else if(LASTV&&LASTV.ok&&LASTV.sig==='verified')sg=`<span class="seal ok">${SEAL}</span> <b>${LASTV.sigOk}/${ncp} checkpoints signature-verified</b> with ${esc(PUBKEY_NAME||'the loaded public key')} · head signed by prahari-signer · key not held by agents`;
+  else if(LASTV&&LASTV.ok&&LASTV.sig==='unsupported')sg=`<span class="seal">${SEAL}</span> ${ncp} signed checkpoints · this browser cannot verify Ed25519 · verify with <code>verify_chain.py chain.jsonl pubkey.pem</code>`;
+  else sg=`<span class="seal">${SEAL}</span> ${ncp} signed checkpoint${ncp===1?'':'s'} · ${PUBKEY?'press Verify chain':'no public key loaded (use "Public key…" or ?pubkey=)'} · or verify with <code>verify_chain.py chain.jsonl pubkey.pem</code>`;
+  $('aSig').innerHTML=sg}
+function renderAudit(badSeq){
+  badSeq=badSeq==null?null:badSeq;const h8=x=>String(x||'').slice(0,8);
+  $('au').innerHTML=AUD.map(e=>{const bad=badSeq!=null&&e.seq===badSeq,unv=badSeq!=null&&e.seq>badSeq,isNew=e.seq>=audShown&&badSeq==null&&!FF,cp=e.kind==='checkpoint',p=cp&&e.payload||{};
+    const sg=SIGS[e.seq];
+    return `<li class="${bad?'bad':unv?'unv':''}${cp?' cp':''}${isNew?' in':''}"><span class="lk"></span><div class="ar"><div class="al"><b>#${esc(e.seq)}</b><span class="ae">${esc(e.actor)} · ${esc(e.kind)}</span>${cp?`<span class="seal ${sg==='ok'?'ok':sg==='bad'?'bad':''}" title="signed checkpoint covering #${esc(p.covers_seq)} (${esc(p.alg||'Ed25519')})${sg==='ok'?' · signature verified':sg==='bad'?' · SIGNATURE INVALID':''}">${SEAL}</span>`:''}${bad?'<span class="tag bad">TAMPERED</span>':unv?'<span class="tag unv">unverifiable</span>':''}<span class="at">${esc(String(e.ts||'').replace(/^.*T/,'').replace('Z',' UTC'))}</span></div>
+      ${cp?`<div class="hh"><span class="mode">signed · covers #${esc(p.covers_seq)} · ${esc(p.alg||'Ed25519')}${sg==='ok'?' · verified':''}</span></div>`:''}
+      <div class="hh"><code class="hc prev" title="previous hash ${esc(e.prev_hash)}">${e.prev_hash===ZERO?'genesis':h8(e.prev_hash)}</code><span class="arr">→</span><code class="hc cur" title="sha256:${esc(e.hash)}">${h8(e.hash)}</code>${e._link?'<span class="mode" title="This entry arrived without its payload, so only the link was checked">link only</span>':''}</div></div></li>`}).join('')||'<li><span></span><div class="empty">No entries yet.</div></li>';
   audShown=AUD.length;
-  $('pane-au').scrollTop=badN?0:$('pane-au').scrollHeight;$('pTok').textContent=AUD.length;$('cAu').textContent=AUD.length}
-async function verifyChain(){await audQ;let prev=ZERO;
-  for(const e of AUD){if(e.prev!==prev||await sha256(canon(e))!==e.hash)return e.n;prev=e.hash}return 0}
+  if(!FF)$('pane-au').scrollTop=badSeq!=null?0:$('pane-au').scrollHeight;$('pTok').textContent=AUD.length;$('cAu').textContent=AUD.length}
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let pubKeyObj=null,pubKeyFor=null;
+async function getPubKey(){if(!PUBKEY)return null;if(pubKeyFor===PUBKEY)return pubKeyObj;pubKeyFor=PUBKEY;pubKeyObj=null;
+  try{if(!(crypto&&crypto.subtle))return null;const der=b64u8(PUBKEY.replace(/-----[^-]+-----/g,'').replace(/\s+/g,''));pubKeyObj=await crypto.subtle.importKey('spki',der,{name:'Ed25519'},false,['verify'])}catch(e){pubKeyObj=null}
+  return pubKeyObj}
+async function verifyChain(){await audQ;SIGS={};let prev=ZERO,nlink=0,sigOk=0,sigBad=0,ncp=0,sig='n/a';const hashes=[];
+  const key=await getPubKey();const fail=(seq,reason)=>({ok:false,seq,reason,n:AUD.length});
+  for(let i=0;i<AUD.length;i++){const e=AUD[i];
+    if(e.seq!==i)return fail(i,'seq discontinuity');
+    if(e.prev_hash!==prev)return fail(i,'prev_hash does not link to previous entry');
+    if(e._link)nlink++;else if(await entryHash(e)!==e.hash)return fail(i,'hash mismatch (entry content altered)');
+    if(e.kind==='checkpoint'){const p=e.payload||{},cs=p.covers_seq,ch=p.covers_hash;ncp++;
+      if(!Number.isInteger(cs)||!(cs>=0&&cs<i)||hashes[cs]!==ch)return fail(i,'checkpoint does not match the chain it covers');
+      if(key){try{const ok=await crypto.subtle.verify({name:'Ed25519'},key,b64u8(p.signature||''),new TextEncoder().encode(canonical({seq:cs,hash:ch})));
+          if(!ok){SIGS[i]='bad';return fail(i,'forged checkpoint (invalid Ed25519 signature)')}SIGS[i]='ok';sigOk++}catch(err){sigBad++}}}
+    hashes.push(e.hash);prev=e.hash}
+  if(ncp){sig=key&&sigOk===ncp?'verified':(PUBKEY&&!key)?'unsupported':'unchecked'}
+  return{ok:true,n:AUD.length,ncp,nlink,sigOk,sig}}
 function clearTamper(){document.body.classList.remove('tampered');$('redflash').classList.remove('on');$('banner').hidden=true;office.tamper=false;INC.tamper=null}
 function flashRed(n){
   document.body.classList.add('tampered');const f=$('redflash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');office.tamper=true;INC.tamper=n;
   $('bannerTxt').textContent='⚠ Tampering detected at entry #'+n+' — later entries unverifiable';$('banner').hidden=false;rack.mode='fail';rack.until=0}
-$('vBtn').onclick=async()=>{const bad=await verifyChain();
-  if(bad){flashRed(bad);audState='bad';renderAudit(bad);audStat()}
+$('vBtn').onclick=async()=>{const r=await verifyChain();LASTV=r;
+  if(!r.ok){flashRed(r.seq);audState='bad';renderAudit(r.seq);audStat()}
   else{clearTamper();audState='ok';renderAudit();audStat()}};
 $('tBtn').onclick=()=>{if(!AUD.length){$('aStat').textContent='nothing to tamper with yet';return}
-  const e=AUD[Math.min(3,AUD.length-1)],p=e.payload;let s=String(p.msg==null?'':p.msg);const t=s.replace(/\d+/,'0');p.msg=t!==s?t:s+' (edited)';
-  audEdit=e.n;audState='edit';audStat()};
+  const i=AUD.length>47?47:Math.min(3,AUD.length-1),e=AUD[i];
+  if(e.payload&&typeof e.payload==='object'){const p=e.payload,k=typeof p.msg==='string'?'msg':Object.keys(p).find(x=>typeof p[x]==='string');
+    if(k){const s=p[k],t=s.replace(/\d+/,'0');p[k]=t!==s?t:s+' (edited)'}else p._edited='1'}
+  else e.hash=(e.hash[0]==='0'?'1':'0')+e.hash.slice(1);
+  audEdit=i;audState='edit';audStat()};
 $('bannerX').onclick=()=>{$('banner').hidden=true;$('redflash').classList.remove('on')};
-function resetPanels(){$('tl').innerHTML='';$('cTl').textContent=0;FIND.length=0;ACTS.length=0;renderFindings();renderActions();AUD.length=0;audQ=Promise.resolve();audState='';audShown=0;renderAudit();clearTamper();Object.assign(INC,{phase:'idle',t0:null,t1:null,sev:null,tamper:null});audStat();hideApproval()}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('dBtn').onclick=()=>{if(!AUD.length){$('aStat').textContent='no chain entries to download yet';return}
+  download(`prahari-chain-${RUN.id||(MODE==='demo'?'scripted-demo':'run')}.jsonl`,AUD.map(e=>canonical(Object.assign(bodyOf(e),{hash:e.hash}))).join('\n')+'\n','application/x-ndjson');
+  if(PUBKEY&&MODE!=='demo')setTimeout(()=>download('pubkey.pem',PUBKEY,'application/x-pem-file'),300)};
+$('kBtn').onclick=()=>$('kFile').click();
+$('kFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;PUBKEY=await f.text();PUBKEY_NAME=f.name;LASTV=null;audStat()};
+function resetPanels(){$('tl').innerHTML='';$('cTl').textContent=0;FIND.length=0;ACTS.length=0;REPS.length=0;KCF=null;closeDrawer();renderFindings();renderActions();renderReports();
+  AUD.length=0;audQ=Promise.resolve();audState='';audShown=0;LASTV=null;SIGS={};renderAudit();clearTamper();Object.assign(INC,{id:CANON.case_id,phase:'idle',t0:null,t1:null,sev:null,sevLabel:null,tamper:null});office.ended=false;audStat();hideApproval();renderCin()}
 
-// human-approval card (demo auto-resolves after ~4 s unless the user clicks)
+// ── human-approval card ───────────────────────────────────────────────────────
 let appr=null;
 function hideApproval(){if(appr){clearInterval(appr.iv);appr.timers.forEach(clearTimeout)}appr=null;$('appr').hidden=true}
 function showApproval(m){
   hideApproval();
   const acts=(m.actions||[]).map((x,i)=>Object.assign({id:'A'+(i+1)},typeof x==='string'?{label:x}:x));
-  appr={acts,dec:{},auto:!!m.auto,timers:[],t0:performance.now(),done:false};
-  ACTS.length=0;acts.forEach(x=>ACTS.push({label:x.label,note:x.note,reason:x.reason,state:'proposed'}));renderActions();INC.phase='appr';
-  const A=AGM.Analyst;if(A){A.status='working';A.act='Reviewing proposed actions'}
-  $('apprRows').innerHTML=acts.map((x,i)=>`<div class="arowc" data-i="${i}"><div class="t"><b>${esc(x.label)}</b><span>${esc(x.note||'')}</span></div><span class="ctl"><button class="ok" data-v="1">Approve</button> <button class="no" data-v="0">Reject</button></span></div>`).join('');
-  $('apprRows').onclick=e=>{const b=e.target.closest('button');if(!b||!appr)return;decide(+b.closest('.arowc').dataset.i,b.dataset.v==='1')};
-  $('appr').hidden=false;
-  if(appr.auto){const foot=()=>{if(!appr)return;const left=Math.max(0,4-(performance.now()-appr.t0)/1000);$('apprFoot').textContent=`Auto-demo: unanswered actions resolve in ${Math.ceil(left)}s (click to decide yourself)`};foot();appr.iv=setInterval(foot,250);
-    acts.forEach((x,i)=>appr.timers.push(setTimeout(()=>{if(appr&&!(x.id in appr.dec))decide(i,x.auto!=='reject')},4000+i*450)))}
-  else $('apprFoot').textContent='Waiting for the analyst decision.';
-}
-function decide(i,ok){
-  if(!appr||appr.done)return;const x=appr.acts[i];if(x.id in appr.dec)return;appr.dec[x.id]=ok;{const q=ACTS[i];if(q){q.state=ok?'approved':'rejected';if(!ok&&!q.reason)q.reason='disproportionate';renderActions()}}
-  const row=$('apprRows').children[i];row.querySelector('.ctl').innerHTML=`<span class="res ${ok?'ok':'no'}">${ok?'✓ Approved':'✕ Rejected'}</span>`;
-  tl('Analyst',`${ok?'APPROVED':'REJECTED'}: ${x.label}`,ok?'done':'err');auditAppend('Analyst',ok?'approve':'reject',{msg:x.label});
+  acts.forEach(x=>upsertAct(x,true));   // a new approval request for a failed action loops it back to Proposed
+  renderActions();INC.phase='appr';
+  appr={acts,dec:{},auto:!!m.auto,timers:[],t0:performance.now(),done:false,replay:MODE==='replay',t120:Date.now()};
+  const A=AGM.Analyst;if(A&&!FF){A.status='working';A.act='Reviewing proposed actions'}
+  const rec=appr.replay;
+  $('apprRows').innerHTML=acts.map((x,i)=>`<div class="arowc${isHi(x.blast_radius)||isHi(x.criticality)?' hi':''}" data-i="${i}"><div class="t"><b>${esc(x.id)} · ${esc(x.label)}</b>${x.note?`<span class="n">${esc(x.note)}</span>`:''}</div><span class="ctl">${rec?'<span class="res wt">recorded decision pending…</span>':'<button class="ok" data-v="1">Approve</button> <button class="no" data-v="0">Reject</button>'}</span><div class="extra">${tagsHtml(x)}${warnHtml(x)}</div></div>`).join('');
+  $('apprRows').onclick=e=>{const b=e.target.closest('button');if(!b||!appr||appr.replay)return;decide(+b.closest('.arowc').dataset.i,b.dataset.v==='1')};
+  $('appr').hidden=FF;
+  const foot=()=>{if(!appr)return;
+    if(appr.auto){const left=Math.max(0,4-(performance.now()-appr.t0)/1000);$('apprFoot').textContent=`Scripted demo: unanswered actions resolve in ${Math.ceil(left)}s (click to decide yourself)`}
+    else if(appr.replay)$('apprFoot').textContent='Replay: the analyst decision is applied from the recording.';
+    else{const left=Math.max(0,120-(Date.now()-appr.t120)/1000);$('apprFoot').textContent=`Waiting for the analyst decision. No decision within 120 s means no action and escalation (${Math.ceil(left)}s left).`}};
+  foot();appr.iv=setInterval(foot,500);
+  if(appr.auto&&!FF)acts.forEach((x,i)=>appr.timers.push(setTimeout(()=>{if(appr&&!(x.id in appr.dec))decide(i,x.demo_decision!=='reject')},4000+i*450)))}
+function decide(i,ok,reason){
+  if(!appr||appr.done)return;const x=appr.acts[i];if(!x||x.id in appr.dec)return;appr.dec[x.id]=ok;
+  {const q=actById(x.id);if(q){q.state=ok?'approved':'rejected';if(!ok)q.reason=reason||x.reason||(x.suggestion?'monitor instead':'disproportionate');if(!FF)renderActions()}}
+  const row=$('apprRows').children[i];if(row)row.querySelector('.ctl').innerHTML=`<span class="res ${ok?'ok':'no'}">${ok?'✓ Approved':'✕ Rejected'}</span>`;
+  tl('Analyst',`${ok?'APPROVED':'REJECTED'}: ${x.id} ${x.label}`,ok?'done':'err');
+  if(MODE==='demo'||MODE==='live')auditAppend('Analyst',ok?'approve':'reject',{id:String(x.id),msg:x.label});
   if(appr.acts.every(a=>a.id in appr.dec)){appr.done=true;const d=appr.acts.map(a=>({id:a.id,label:a.label,approved:appr.dec[a.id]})),n=d.filter(q=>q.approved).length;
-    const A=AGM.Analyst;if(A){A.status='done';A.doneAt=performance.now();A.act=`Approved ${n}, rejected ${d.length-n}`;bubble(A,`${stamp()} Approved ${n}, rejected ${d.length-n}`,4000,'ok');sparkle(A,'#4ade80')}
-    if(wsOpen&&!office.demo)ws.send(JSON.stringify({action:'approval',decisions:d}));
-    INC.phase='exec';setTimeout(()=>{hideApproval();const f=office.afterApproval;office.afterApproval=null;if(f)f(d)},900)}
-}
+    const A=AGM.Analyst;if(A){A.status='done';A.doneAt=performance.now();A.act=`Approved ${n}, rejected ${d.length-n}`;if(!FF){bubble(A,`${stamp()} Approved ${n}, rejected ${d.length-n}`,4000,'ok');sparkle(A,'#4ade80')}}
+    if(wsOpen&&MODE==='live')ws.send(JSON.stringify({action:'approval',decisions:d}));
+    INC.phase='exec';const fin=()=>{hideApproval();const f=office.afterApproval;office.afterApproval=null;if(f)f(d)};if(FF)fin();else setTimeout(fin,900)}}
+function resolveDefaults(){if(!appr||appr.done)return;appr.acts.forEach((x,i)=>{if(!(x.id in appr.dec))decide(i,!/monitor/i.test(x.suggestion||''))})}
+function onApprovalResult(m){if(!appr||appr.done)return;const dm={};(m.decisions||[]).forEach(d=>{dm[d.id]=d});appr.acts.forEach((x,i)=>{const d=dm[x.id];if(d&&!(x.id in appr.dec))decide(i,!!d.approved,d.reason)});resolveDefaults()}
 
 // ── event handling (same protocol as server.py, plus the SOC message types) ──
-const THREAT={LOW:{c:'#60a5fa',v:22},ELEVATED:{c:'#fbbf24',v:55},HIGH:{c:'#f87171',v:92},CONTAINED:{c:'#4ade80',v:16}};
-function setThreat(level){office.threat=level&&THREAT[level]?Object.assign({level},THREAT[level]):null;$('pQ').textContent=level||'—';
-  const R={LOW:1,ELEVATED:2,HIGH:3};if(R[level]&&(!INC.sev||R[level]>=R[INC.sev]))INC.sev=level;if(level==='CONTAINED'&&INC.t1==null){INC.t1=stampMs();INC.phase='cont'}}
+const THREAT={LOW:{c:'#60a5fa',v:22},MEDIUM:{c:'#fbbf24',v:50},ELEVATED:{c:'#fbbf24',v:55},HIGH:{c:'#f87171',v:92},CRITICAL:{c:'#ef4444',v:100},CONTAINED:{c:'#4ade80',v:16}};
+function setThreat(level,sev){office.threat=level&&THREAT[level]?Object.assign({level},THREAT[level]):null;$('pQ').textContent=level||'—';
+  const R={LOW:1,MEDIUM:2,ELEVATED:2,HIGH:3,CRITICAL:4};if(R[level]&&(!INC.sev||R[level]>=R[INC.sev])){INC.sev=level;INC.sevLabel=sev||null}if(level==='CONTAINED'&&INC.t1==null){INC.t1=stampMs();INC.phase='cont'}}
+function resetAgents(anim){
+  for(const a of AG){clearIdle(a);a.status='idle';a.act='Waiting for work';a.log=[];a.stats=null;a.busyIdle=false;a.bubble=null;a.emote=null;a.carry=false;a.carryLabel=null;a.lastSt='';
+    if(anim)enqueue(a,[{t:'goto',to:a.seat}]);else{a.x=a.seat[0];a.y=a.seat[1];a.path=[];a.queue=[];a.cur=null;a.sitting=true}}}
+function resetAll(){
+  hideApproval();clearTamper();RBAC=null;
+  Object.assign(office,{contained:false,stageCount:[0,0,0,0,0],running:false,stage:0,notes:3,threat:null,events:0,files:0,evSeen:new Set(),lastFeed:[],afterApproval:null,fx:[]});
+  rack.mode='idle';rack.until=0;setThreat(null);$('pEvents').textContent='0';$('pFiles').textContent='0';$('pStage').textContent=STAGES[0];$('feed').textContent='Feed: the SOC is waiting for an alert';
+  resetPanels();resetAgents(false);$('runBtn').disabled=false;setStatus('IDLE')}
 function startRun(){
   if(office.running)return;
-  Object.assign(office,{contained:false,stageCount:[0,0,0,0,0],running:true,stage:0,notes:0,threat:null,files:0,events:0,lastFeed:[],evSeen:new Set()});
+  if(office.ended)resetPanels();
+  Object.assign(office,{contained:false,stageCount:[0,0,0,0,0],running:true,stage:0,notes:0,threat:null,files:0,events:0,lastFeed:[],evSeen:new Set(),ended:false});
   rack.mode='idle';rack.until=0;setThreat(null);$('pFiles').textContent='0';$('pStage').textContent=STAGES[0];
-  resetPanels();INC.phase='inv';INC.t0=stampMs();
-  for(const a of AG){clearIdle(a);a.status='idle';a.act='Waiting for work';a.log=[];a.stats=null;a.busyIdle=false;a.bubble=null;a.carry=false;a.carryLabel=null;
-    enqueue(a,[{t:'goto',to:a.seat}])}
-  setStatus(office.demo?'OFFLINE DEMO':'RUNNING');$('runBtn').disabled=true;
-}
+  INC.phase='inv';INC.t0=stampMs();if(MODE==='live')LIVE.t0=Date.now();
+  resetAgents(!FF);
+  setStatus(MODE==='replay'?'REPLAYING':MODE==='demo'?'SCRIPTED':'RUNNING');$('runBtn').disabled=true}
 function endRun(m){
-  office.running=false;office.contained=true;if(INC.t1==null)INC.t1=stampMs();INC.phase='cont';office.stage=5;office.stageCount=office.stageCount.map(n=>Math.max(n,1));$('pStage').textContent='verified';
-  setStatus(office.demo?'DEMO DONE':'DONE');$('runBtn').disabled=false;
-  for(const a of AG){a.jump=2.2;if(a.status==='working'){a.status='done';a.doneAt=performance.now()}}
-  bubble(AGM.Verifier,'incident contained',3000,'ok');
-  for(let i=0;i<90;i++){const p=iso(4+Math.random()*20,4+Math.random()*12,30);
-    office.confetti.push({floor:p[1]+45,x:p[0],y:p[1]-30,vx:(Math.random()-.5)*90,vy:-Math.random()*75,c:pick(['#fbbf24','#f9a8d4','#86efac','#93c5fd','#8b7fe8']),life:2+Math.random()*1.5})}
-  AG.forEach(a=>a.nextIdle=performance.now()+5000+Math.random()*8000);
-}
+  office.running=false;office.contained=true;office.ended=true;if(INC.t1==null)INC.t1=stampMs();INC.phase='cont';office.stage=5;office.stageCount=office.stageCount.map(n=>Math.max(n,1));$('pStage').textContent='verified';
+  setStatus(MODE==='replay'?'REPLAY DONE':MODE==='demo'?'DEMO DONE':'DONE');$('runBtn').disabled=false;
+  for(const a of AG){if(!FF)a.jump=2.2;if(a.status==='working'){a.status='done';a.doneAt=performance.now()}}
+  if(!FF){bubble(AGM.Verifier,'incident contained',3000,'ok');
+    for(let i=0;i<90;i++){const p=iso(4+Math.random()*20,4+Math.random()*12,30);
+      office.confetti.push({floor:p[1]+45,x:p[0],y:p[1]-30,vx:(Math.random()-.5)*90,vy:-Math.random()*75,c:pick(['#fbbf24','#f9a8d4','#86efac','#93c5fd','#8b7fe8']),life:2+Math.random()*1.5})}
+    AG.forEach(a=>a.nextIdle=performance.now()+5000+Math.random()*8000)}}
 function onDialogue(d){
   const A=AGM[d.from],B=AGM[d.to],eid=d.evidence_id,ts=stamp();
   feed(d.from,`→ ${d.to}: ${eid?'['+eid+'] ':''}${d.content}`);
-  if(eid&&office.evSeen&&!office.evSeen.has(eid)){office.evSeen.add(eid);office.files=office.evSeen.size;$('pFiles').textContent=office.files}
+  if(eid&&/^E-/.test(eid)&&office.evSeen&&!office.evSeen.has(eid)){office.evSeen.add(eid);office.files=office.evSeen.size;$('pFiles').textContent=office.files}
   if(!A)return;
   A.log.push({t:Date.now(),st:'→ '+d.to,msg:d.content});
+  if(FF)return;
   clearIdle(A);
   if(STAGE_OF[d.from]===0)office.notes++;
   const txt=ts+' '+(eid?eid+' · ':'')+d.content;
@@ -1200,8 +1500,13 @@ function onDialogue(d){
     enqueue(A,[{t:'fn',f:()=>{A.carry=true;A.carryLabel=eid||null}},{t:'goto',to:near(B)},
       {t:'fn',f:()=>{A.carry=false;A.carryLabel=null;faceTo(A,B);faceTo(B,A);office.fx.push({type:'doc',from:[A.x,A.y],to:[B.x,B.y],start:performance.now(),dur:650,label:eid||null});bubble(A,txt,4200,'talk');setTimeout(()=>bubble(B,REPLY[d.type]||'ok',2400,'talk'),1300)}},
       {t:'wait',d:2800},{t:'goto',to:A.seat}]);
-  }else bubble(A,(B?'@'+B.id+' ':'')+txt,4200,'talk');
-}
+  }else bubble(A,(B?'@'+B.id+' ':'')+txt,4200,'talk')}
+function inferActions(name,st,msg,flag){   // fallback when the backend sends no explicit {type:'action'|'verify'} events
+  const ids=(msg.match(/\bA\d+\b/g)||[]);const pick=f=>ACTS.filter(q=>f(q)&&(!ids.length||ids.includes(q.id)));
+  if(name==='Responder'&&st==='done'&&/isolated|executed|revoked|rotated/i.test(msg)){ACTS.forEach(q=>{if(q.state==='approved')q.state='executed'});renderActions()}
+  if(name==='Verifier'){
+    if(st==='done'&&flag!=='verify_failed'&&!/FAILED/.test(msg)){const list=ACTS.filter(q=>q.state==='executed'&&(!ids.length||ids.includes(q.id)));list.forEach(q=>{if(!q.verify)q.verify={ok:true,detail:'',evidence_id:''};q.state='verified'});if(list.length)renderActions()}
+    else if(st==='error'||st==='rejected'||flag==='verify_failed'||/FAILED/.test(msg)){const list=pick(q=>q.state==='executed'&&!q.auto);list.forEach(q=>{q.state='failed';q.loops=(q.loops||0)+1;q.verify={ok:false,detail:msg,evidence_id:''}});if(list.length)renderActions()}}}
 function onAgentEvent(m){
   const name=m.agent,st=m.status,msg=m.msg||'';
   if(st==='dialogue'){if(m.dialogue)onDialogue(m.dialogue);return}
@@ -1210,154 +1515,176 @@ function onAgentEvent(m){
     if(st==='running')startRun();
     else if(st==='done'){startRun();endRun(m)}
     else if(st==='error'){office.running=false;setStatus('ERROR');$('runBtn').disabled=false}
-    return;
-  }
-  const a=AGM[name];if(!a)return;
+    return}
+  const a=AGM[name];
+  if(!a){if(!office.running)startRun();feed(name,msg,st==='error'||st==='rejected'?'err':m.flag||st);return}   // agents without a character (e.g. Reporter) still show in the feed and timeline
   if(!office.running)startRun();
   feed(name,msg,st==='error'||st==='rejected'?'err':m.flag||st);
-  a.log.push({t:Date.now(),st,msg});if(a.log.length>40)a.log.shift();
+  a.log.push({t:Date.now(),st,msg});if(a.log.length>40)a.log.shift();a.lastSt=st;
   if(STAGE_OF[name]!=null&&st==='running'){office.stageCount[STAGE_OF[name]]++;office.stage=Math.max(office.stage,STAGE_OF[name]);$('pStage').textContent=STAGES[office.stage]}
   clearIdle(a);a.act=msg||st;
-  if(st==='done'){if(name==='Responder'&&/isolated|executed|revoked/i.test(msg)){ACTS.forEach(q=>{if(q.state==='approved')q.state='executed'});renderActions()}
-    if(name==='Verifier'){ACTS.forEach(q=>{if(q.state==='executed'&&/isolat/i.test(q.label))q.state='verified'});renderActions()}}
+  inferActions(name,st,msg,m.flag);
   const ts=stamp()+' ';
-  if(st==='running'){a.status='working';if(dist(a,a.seat)>.05&&!a.queue.length)enqueue(a,[{t:'goto',to:a.seat}]);bubble(a,ts+msg,4000,'work');
+  if(st==='idle'){a.status='idle';return}
+  if(st==='running'){a.status='working';if(!FF){if(dist(a,a.seat)>.05&&!a.queue.length)enqueue(a,[{t:'goto',to:a.seat}]);bubble(a,ts+msg,4000,'work')}
     if(name==='Planner'||name==='Triage')office.notes++}
-  else if(st==='done'){a.status='done';a.doneAt=performance.now();bubble(a,ts+'✓ '+msg,3200,'ok');setTimeout(()=>emote(a,'✓','#4ade80',2200),3250);sparkle(a,'#4ade80')}
-  else if(st==='error'||st==='rejected'){a.status='error';a.shake=.6;bubble(a,ts+msg,4200,'err');setTimeout(()=>emote(a,'!','#f87171',2400),4250);sparkle(a,'#f87171')}
-  if(a===selected)renderInfo();
-}
+  else if(st==='done'){a.status='done';a.doneAt=performance.now();if(!FF){bubble(a,ts+'✓ '+msg,3200,'ok');setTimeout(()=>emote(a,'✓','#4ade80',2200),3250);sparkle(a,'#4ade80')}}
+  else if(st==='error'||st==='rejected'){a.status='error';if(!FF){a.shake=.6;bubble(a,ts+msg,4200,'err');setTimeout(()=>emote(a,'!','#f87171',2400),4250);sparkle(a,'#f87171')}}
+  if(a===selected&&!FF)renderInfo()}
 // compact SOC schema {agent,state,msg,to?,evidence_id?,dtype?,flag?} -> internal agent_event shape
 function socNorm(m){
   if(m.to)return{type:'agent_event',agent:m.agent,status:'dialogue',msg:'',dialogue:{from:m.agent,to:m.to,type:m.dtype||(m.evidence_id?'evidence':'handoff'),content:m.msg||'',evidence_id:m.evidence_id}};
-  return{type:'agent_event',agent:m.agent,status:m.state||m.status,msg:m.msg,flag:m.flag,evidence_id:m.evidence_id};
-}
-function handleMsg(m){
-  if(!m.type&&m.agent)m=socNorm(m);
-  if(m.type==='error'){feed('System',m.msg||'error');setStatus('ERROR');office.running=false;$('runBtn').disabled=false;return}
-  if(m.type==='session_created'){office.session=m.session_id;office.demo=false;startRun();return}
-  if(m.type==='agent_event')onAgentEvent(m);
-  else if(m.type==='threat')setThreat(m.level);
-  else if(m.type==='finding'||m.type==='finding_update')onFinding(m);
-  else if(m.type==='approval')showApproval(m);
-  else if(m.type==='audit')auditAppend(m.agent||'System',m.event||'event',m.payload||{msg:m.msg||''});
-}
+  return{type:'agent_event',agent:m.agent,status:m.state||m.status,msg:m.msg,flag:m.flag,evidence_id:m.evidence_id}}
+function onMeta(m){
+  if(m.run_id)RUN.id=String(m.run_id);if(m.model)RUN.model=String(m.model);if(m.date)RUN.date=String(m.date);if(m.sample!==undefined)RUN.sample=!!m.sample;
+  if(m.detected_at){const t=Date.parse(m.detected_at);if(!isNaN(t))DETECT=t}
+  if(m.case_id){INC.id=String(m.case_id);$('incId').textContent=INC.id}
+  if(m.pubkey_pem&&!PUBKEY){PUBKEY=String(m.pubkey_pem);PUBKEY_NAME='the run\'s public key'}
+  renderMode()}
+function handleMsg(m0){
+  if(!m0||typeof m0!=='object')return;let m=m0;
+  if(MODE==='demo'&&!(m0.type==='audit')){const ao=auditOf(m0);if(ao)auditAppend(ao.actor,ao.kind,ao.payload)}
+  if(!m.type&&m.agent){
+    if(MODE==='replay'&&appr&&!appr.done&&!FF&&['Responder','Verifier','System'].includes(m.agent))resolveDefaults();   // recording has no explicit decision event: apply defaults first
+    m=socNorm(m)}
+  const t=m.type;
+  if(t==='error'){feed('System',m.msg||'error');setStatus('ERROR');office.running=false;$('runBtn').disabled=false;return}
+  if(t==='session_created'){office.session=m.session_id;startRun();return}
+  if(t==='agent_event')onAgentEvent(m);
+  else if(t==='threat')setThreat(m.level,m.severity);
+  else if(t==='finding'||t==='finding_update')onFinding(m);
+  else if(t==='approval')showApproval(m);
+  else if(t==='approval_result')onApprovalResult(m);
+  else if(t==='action')onActionEvent(m);
+  else if(t==='verify')onVerify(m);
+  else if(t==='report')onReport(m);
+  else if(t==='meta')onMeta(m);
+  else if(t==='rbac'){if(m.agents&&typeof m.agents==='object')RBAC=m.agents}
+  else if(t==='audit'){const e=normAudit(m);if(e)pushAudit(e);else auditAppend(m.agent||m.actor||'System',m.event||m.kind||'event',m.payload||{msg:m.msg||''})}}
 
-// ── connection ────────────────────────────────────────────────────────────────
-let ws=null,wsOpen=false;
+// ── event sources: live WebSocket, recorded replay, scripted demo ─────────────
+const QS=new URLSearchParams(location.search),Q_REPLAY=QS.get('replay'),Q_WS=QS.get('ws'),Q_PUB=QS.get('pubkey');
+const IS_HTTP=/^https?:/.test(location.protocol);
+let ws=null,wsOpen=false,wsTries=0;
+function wsURL(){let u=Q_WS;
+  if(u){if(!/^wss?:\/\//.test(u))u=(location.protocol==='https:'?'wss://':'ws://')+u.replace(/^\/\//,'');if(/^wss?:\/\/[^\/]+$/.test(u))u+='/ws';return u}
+  return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'+tokenQS()}
 function connect(){
-  if(!/^https?:/.test(location.protocol))return;
-  try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'+tokenQS())}catch(e){return}
-  ws.onopen=()=>{wsOpen=true;$('connDot').className='dot on'};
-  ws.onclose=()=>{wsOpen=false;$('connDot').className='dot err';setTimeout(connect,3000)};
+  if(!Q_WS&&!IS_HTTP)return;if(wsTries++>=6)return;
+  try{ws=new WebSocket(wsURL())}catch(e){return}
+  ws.onopen=()=>{wsOpen=true;wsTries=0;$('connDot').className='dot on';if(MODE==='idle'){setMode('live');setStatus('LIVE · READY')}else renderMode()};
+  ws.onclose=()=>{wsOpen=false;$('connDot').className='dot err';if(MODE==='live'&&!office.running)setStatus('DISCONNECTED');setTimeout(connect,4000)};
   ws.onerror=()=>{};
-  ws.onmessage=e=>{try{handleMsg(JSON.parse(e.data))}catch(err){console.error('handleMsg failed:',err)}};
-}
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){console.warn('bad ws message',err);return}
+    if(MODE!=='live'){if(m.type==='session_created'||MODE==='idle'){stopAll();resetAll();setMode('live')}else return}
+    try{handleMsg(m)}catch(err){console.error('handleMsg failed:',err)}}}
+function stopAll(){demoGen++;demoTimers.forEach(clearTimeout);demoTimers=[];RP.playing=false;hideApproval()}
 $('runBtn').onclick=()=>{
   const task=($('task').value||'').trim();
-  if(wsOpen){office.demo=false;ws.send(JSON.stringify({action:'run',task}))}
-  else offlineDemo();
-};
+  if(wsOpen){stopAll();resetAll();setMode('live');LIVE.t0=Date.now();ws.send(JSON.stringify({action:'run',task}))}
+  else offlineDemo()};
 $('replayBtn').onclick=()=>offlineDemo();
 $('task').addEventListener('keydown',e=>{if(e.key==='Enter')$('runBtn').click()});
 
-// ── offline demo: scripted incident, fed through the same handleMsg() as the WebSocket ──
+// scripted demo: the shared story above, fed through the same handleMsg() as the WebSocket
 let demoGen=0,demoTimers=[];
 function offlineDemo(){
-  const gen=++demoGen;demoTimers.forEach(clearTimeout);demoTimers=[];hideApproval();clearTamper();
-  office.running=false;office.demo=true;office.session=null;office.demoT0=Date.now();office.afterApproval=null;
+  stopAll();const gen=demoGen;resetAll();
+  setMode('demo');RUN.id='';RUN.sample=false;DETECT=Date.parse(CANON.detected_at);INC.id=CANON.case_id;$('incId').textContent=INC.id;
+  office.session=null;office.demoT0=Date.now();
   for(const a of AG){a.queue=[];a.cur=null;a.carry=false;a.carryLabel=null;a.bubble=null;a.emote=null}
-  const E=(agent,state,msg,x)=>Object.assign({agent,state,msg},x||{});
-  const D=(from,to,dtype,msg,evidence_id)=>({agent:from,to,dtype,msg,evidence_id});
-  const T=level=>({type:'threat',level});
-  const A=(agent,event,msg)=>({type:'audit',agent,event,payload:{msg}});
-  const F=(id,claim,kind,conf,cite)=>({type:'finding',id,claim,kind,conf,cite});
-  const pre=[
-    [0,E('System','running','Alert INC-2041: successful login from abuse-listed IP 185.220.101.47 → user r.mehta')],[100,T('LOW')],[150,A('System','alert_received','INC-2041 login from 185.220.101.47 user r.mehta')],
-    [1800,E('Triage','running','Classifying alert INC-2041…')],
-    [4200,E('Triage','done','Classified: suspicious login · severity HIGH · P1')],[4250,T('HIGH')],[4300,A('Triage','classified','severity HIGH P1 for INC-2041')],
-    [4600,F('F1','Login succeeded from 185.220.101.47 as r.mehta','FACT',1,'okta.log:L4412')],
-    [5600,D('Triage','Planner','handoff','case INC-2041 opened','INC-2041')],
-    [7600,E('Planner','running','Drafting investigation plan…')],
-    [10200,E('Planner','done','Plan: sign-in trail → identity → IP reputation → host')],[10250,A('Planner','plan_created','plan v1 4 steps for INC-2041')],
-    [11500,D('Planner','LogAnalyst','evidence','pull okta.log + edr.log for r.mehta','E-01')],
-    [12800,D('Triage','Identity','evidence','r.mehta role, MFA state, devices','E-02')],
-    [14500,E('LogAnalyst','running','Querying okta.log, edr.log…')],[14600,A('LogAnalyst','tool_call','okta.log query user=r.mehta window 02:30-03:10')],
-    [15500,E('Identity','running','Checking r.mehta role and MFA policy…')],
-    [21500,D('Planner','ThreatIntel','evidence','enrich 185.220.101.47','E-03')],
-    [23500,E('ThreatIntel','running','Enriching IP: AbuseIPDB, GreyNoise, TOR list…')],
-    [26500,E('LogAnalyst','running','⚠ Gap: VPN logs missing — requesting',{flag:'gap'})],[26600,A('LogAnalyst','evidence_gap','VPN gateway logs missing for 02:41 window')],
-    [28500,D('LogAnalyst','Identity','request','need VPN logs 02:30–03:10')],
-    [32000,D('Identity','LogAnalyst','evidence','vpn-gw.log retrieved (4,812 lines)','E-04')],
-    [34500,E('LogAnalyst','done','Sign-in trail confirmed; no VPN session at 02:41')],[34600,F('F2','No VPN session for r.mehta at login time','FACT',1,'vpn-gw.log:L88')],[34700,A('LogAnalyst','evidence','E-04 vpn-gw.log 4812 lines received')],
-    [36000,E('Identity','done','r.mehta: Finance Director · MFA not challenged (legacy auth)')],[36100,F('F3','MFA not challenged — legacy protocol used','FACT',1,'okta.log:L4413')],
-    [38000,D('LogAnalyst','Planner','evidence','sign-in trail + VPN gap closed','E-05')],
-    [40500,E('ThreatIntel','done','IP on AbuseIPDB (97%), TOR exit node')],[40600,F('F4','185.220.101.47 is a known TOR exit node','FACT',1,'abuseipdb:185.220.101.47')],[40700,A('ThreatIntel','enrichment','185.220.101.47 AbuseIPDB 97 TOR exit')],
-    [41500,D('ThreatIntel','Planner','evidence','AbuseIPDB + TOR exit list','E-06')],
-    [44500,E('Planner','running','Compiling draft: account compromised + data exfiltrated')],
-    [47000,E('Planner','done','Draft v1 ready for challenge')],[47100,F('F5','Data exfiltrated from FIN-WS-07','FACT',.8,'draft v1 (uncited)')],[47200,A('Planner','draft','draft v1 verdict compromised exfil FIN-WS-07')],
-    [48000,D('Planner','Challenger','review','draft v1: please challenge')],
-    [54000,E('Challenger','running','Challenging draft v1: does every claim have a citation?')],
-    [57500,E('Challenger','rejected',"'Data exfiltrated' not proven — no egress evidence. Downgrade to HYPOTHESIS 0.55")],
-    [57600,{type:'finding_update',id:'F5',kind:'HYPOTHESIS',conf:.55,cite:'no egress evidence'}],[57700,A('Challenger','overturn','F5 FACT to HYPOTHESIS 0.55 no egress evidence')],
-    [60500,E('Planner','done','Draft v2: exfiltration downgraded to HYPOTHESIS (0.55)')],
-    [62500,D('Planner','Responder','handoff','contain: draft v2 ready')],
-    [66000,E('Responder','running','Proposing containment actions…')],
-    [68500,E('Responder','done','3 actions proposed — approval required')],[68600,A('Responder','proposed','3 actions isolate FIN-WS-07, revoke r.mehta sessions, disable CFO account')],
-    [69000,D('Responder','Analyst','approval','3 actions need your approval')],
-    [71500,E('Analyst','running','Reviewing 3 proposed actions…')],
-    [72500,{type:'approval',auto:true,actions:[
-      {label:'Isolate host FIN-WS-07',note:'disruptive · reversible · proportionate',auto:'approve'},
-      {label:'Revoke r.mehta sessions',note:'low impact',auto:'approve'},
-      {label:'Disable CFO account',note:'high impact · not proportionate to evidence',auto:'reject',reason:'disproportionate'}]}],
-  ];
-  const post=[
-    [500,E('Responder','running','Executing approved actions via EDR + IdP…')],
-    [2600,E('Responder','done','FIN-WS-07 isolated · r.mehta sessions revoked')],[2700,A('Responder','executed','isolate FIN-WS-07 and revoke r.mehta sessions')],
-    [3000,D('Responder','Verifier','handoff','verify FIN-WS-07 isolation','ACT-1')],
-    [6800,E('Verifier','running','Verifying: EDR agent state + egress probe…')],
-    [8800,E('Verifier','done','FIN-WS-07 isolated')],[8850,T('CONTAINED')],[8900,F('F6','FIN-WS-07 isolated, no egress since 02:58','FACT',1,'edr.log:L1190')],[8950,A('Verifier','verified','FIN-WS-07 isolated egress none')],
-    [10200,E('System','done','Incident INC-2041 contained · 2 actions executed · 1 rejected')],
-  ];
   const run=list=>list.forEach(([t,m])=>demoTimers.push(setTimeout(()=>{if(gen===demoGen)handleMsg(m)},t)));
-  office.afterApproval=()=>{if(gen===demoGen)run(post)};
-  run(pre);
-}
+  office.afterApproval=()=>{if(gen===demoGen)run(DEMO_POST)};
+  const pre=DEMO_PRE.map(([t,m])=>[t,m.type==='approval'?Object.assign({},m,{auto:true}):m]);
+  run(pre)}
+
+// recorded replay: JSONL lines {t_ms, event}, re-emitted at the recorded timing
+async function loadReplay(url){
+  const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status+' for '+url);
+  const txt=await r.text(),lines=[];let last=0;
+  txt.split(/\r?\n/).forEach((ln,i)=>{ln=ln.trim();if(!ln)return;let o;try{o=JSON.parse(ln)}catch(e){console.warn('replay: skipped bad JSON on line',i+1);return}
+    let ev=o.event,t=o.t_ms;if(ev===undefined&&(o.type||o.agent)){ev=o;t=o.t_ms}
+    if(!ev||typeof ev!=='object')return;if(typeof t!=='number'||!isFinite(t))t=last+300;last=Math.max(last,t);lines.push({t_ms:t,event:ev})});
+  if(!lines.length)throw new Error('no events in '+url);
+  lines.sort((a,b)=>a.t_ms-b.t_ms);
+  RP.lines=lines;RP.dur=lines[lines.length-1].t_ms+1500;RP.url=url;RP.ready=true;
+  const base=url.split(/[?#]/)[0].split('/').pop().replace(/\.jsonl$/,'');RUN.id=base;
+  lines.forEach(l=>{if(l.event.type==='meta')onMeta(l.event)});   // badge and public key are known before playback starts
+  return lines.length}
+function startReplay(){
+  stopAll();resetAll();setMode('replay');DETECT=Date.parse(CANON.detected_at);lines0();
+  RP.t=0;RP.idx=0;RP.done=false;RP.playing=true;RP.last=performance.now();setStatus('REPLAYING');$('connDot').className='dot on';rpUi();rpTick()}
+function lines0(){RP.lines.forEach(l=>{if(l.event.type==='meta')onMeta(l.event)})}
+function rpFire(l){RP.cur=l.t_ms;try{handleMsg(l.event)}catch(err){console.error('replay event failed:',err,l)}finally{RP.cur=null}}
+function rpDue(){while(RP.idx<RP.lines.length&&RP.lines[RP.idx].t_ms<=RP.t)rpFire(RP.lines[RP.idx++])}
+function rpTick(){
+  if(MODE!=='replay'||!RP.ready)return;const now=performance.now();
+  if(RP.playing){RP.t=Math.min(RP.dur,RP.t+(now-RP.last)*RP.speed);rpDue();
+    if(RP.t>=RP.dur&&RP.idx>=RP.lines.length){RP.playing=false;RP.done=true;resolveDefaults();setStatus('REPLAY DONE')}}
+  RP.last=now;rpUi()}
+let scrubbing=false;
+function rpUi(){const mm=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  $('rpPlay').textContent=RP.playing?'❚❚':RP.done?'↻':'▶';$('rpPlay').setAttribute('aria-label',RP.playing?'Pause':RP.done?'Restart':'Play');
+  if(!scrubbing)$('rpScrub').value=RP.dur?Math.round(RP.t/RP.dur*1000):0;
+  $('rpTime').textContent=mm(RP.t)+' / '+mm(RP.dur);
+  document.querySelectorAll('#rpSpd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===RP.speed))}
+function rpSeek(t){   // rebuild state at t by fast-forwarding the recording without animations
+  t=Math.max(0,Math.min(RP.dur,t));const was=RP.playing;
+  resetAll();lines0();FF=true;RP.t=t;RP.idx=0;
+  try{rpDue()}finally{FF=false}
+  settle();RP.last=performance.now();RP.done=t>=RP.dur&&RP.idx>=RP.lines.length;RP.playing=was&&!RP.done;
+  if(appr&&!appr.done)$('appr').hidden=false;rpUi()}
+function settle(){   // after a fast-forward: draw everything once and put agents in their recorded state
+  renderFindings();renderActions();renderReports();renderAudit(audState==='bad'?INC.tamper:null);audStat();renderCin();setStatus(office.running?'REPLAYING':office.ended?'REPLAY DONE':'IDLE');
+  for(const a of AG){if(a.lastSt==='running')a.status='working';else if(a.lastSt==='done')a.status='done';else if(a.lastSt==='error'||a.lastSt==='rejected')a.status='error';a.sitting=true}
+  document.querySelectorAll('#tl .rel').forEach(el=>el.textContent=relT(+el.dataset.t));const p=$('pane-tl');p.scrollTop=p.scrollHeight}
+function rpPlay(){if(RP.done)rpSeek(0);RP.playing=true;RP.last=performance.now();rpUi()}
+function rpPause(){RP.playing=false;rpUi()}
+$('rpPlay').onclick=()=>RP.playing?rpPause():rpPlay();
+$('rpSpd').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;RP.speed=+b.dataset.s;rpUi()};
+$('rpScrub').addEventListener('input',e=>{scrubbing=true;rpSeek(RP.dur*(+e.target.value/1000))});
+$('rpScrub').addEventListener('change',()=>{scrubbing=false;rpUi()});
+$('rpRestart').onclick=()=>{rpSeek(0);RP.playing=true;RP.last=performance.now();rpUi()};
+setInterval(rpTick,50);
+window.PRAHARI={RP,seek:rpSeek,play:rpPlay,pause:rpPause,setSpeed:s=>{RP.speed=s;rpUi()},state:()=>({mode:MODE,run:RUN,aud:AUD.length,finds:FIND.length,acts:ACTS.map(a=>a.id+':'+a.state),reports:REPS.length,t:RP.t,dur:RP.dur}),verify:()=>verifyChain(),openDrawer,jumpToFinding,showTab};
 
 // ── boot ──────────────────────────────────────────────────────────────────────
 drawStatic();resetPanels();setThreat(null);
-const THR_COL={LOW:'#60a5fa',ELEVATED:'#fbbf24',HIGH:'#f87171',CONTAINED:'#4ade80'};
+const THR_COL={LOW:'#60a5fa',MEDIUM:'#fbbf24',ELEVATED:'#fbbf24',HIGH:'#f87171',CRITICAL:'#ef4444',CONTAINED:'#4ade80'};
 const PIPE=['Triage','Investigate','Challenge','Approve','Verify'];
 var hudSig='';
 function fmtD(ms){const t=Math.max(0,Math.floor(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
-function hudTime(){const w=$('mttiW');if(INC.t0==null){$('mtti').textContent='--:--';w.className='mtti';return}
-  $('mtti').textContent=fmtD((INC.t1!=null?INC.t1:stampMs())-INC.t0);w.className='mtti '+(INC.t1!=null?'fin':'run');
-  document.querySelectorAll('#tl .rel').forEach(el=>el.textContent=relT(+el.dataset.t))}
+function hudTime(){const w=$('mttiW');if(INC.t0==null){$('mtti').textContent='--:--';w.className='mtti';renderCin();return}
+  $('mtti').textContent=fmtD((INC.t1!=null?INC.t1:vnow())-INC.t0);w.className='mtti '+(INC.t1!=null?'fin':'run');
+  document.querySelectorAll('#tl .rel').forEach(el=>el.textContent=relT(+el.dataset.t));renderCin()}
 function syncHud(){
-  const nA=ACTS.filter(q=>q.state!=='proposed'&&q.state!=='rejected').length,nR=ACTS.filter(q=>q.state==='rejected').length,nF=FIND.filter(f=>f.kind==='FACT').length;
-  const sig=[office.stage,office.running,office.threat&&office.threat.level,INC.phase,INC.sev,INC.tamper,FIND.length,nF,nA,nR,AUD.length].join('|');
+  const nA=ACTS.filter(q=>!q.auto&&['approved','executed','verified','failed'].includes(q.state)).length,nR=ACTS.filter(q=>q.state==='rejected').length,nF=FIND.filter(f=>f.kind==='FACT').length;
+  const sig=[office.stage,office.running,office.threat&&office.threat.level,INC.phase,INC.sev,INC.sevLabel,INC.tamper,FIND.length,nF,nA,nR,AUD.length,MODE].join('|');
   if(sig===hudSig)return;hudSig=sig;
   $('pipe').innerHTML=PIPE.map((n,k)=>{const done=k<office.stage,cur=k===office.stage&&office.running;
     return `<li class="${done?'done':cur?'cur':''}"${cur?' aria-current="step"':''}><span class="n">${done?'✓':k+1}</span><span class="l">${n}</span></li>`}).join('');
   const th=office.threat,tb=$('thrB');tb.textContent=th?th.level:'AWAITING';tb.style.setProperty('--c',th?THR_COL[th.level]:'#7d84ab');
-  const sv=$('sev');sv.textContent=INC.sev?(INC.sev==='HIGH'?'P1 · HIGH':INC.sev):'SEV —';sv.style.setProperty('--c',INC.sev?THR_COL[INC.sev]:'#7d84ab');
+  const sv=$('sev');sv.textContent=INC.sev?(INC.sevLabel?INC.sevLabel+' · '+INC.sev:(INC.sev==='HIGH'?'P1 · HIGH':INC.sev)):'SEV —';sv.style.setProperty('--c',INC.sev?THR_COL[INC.sev]:'#7d84ab');
   const ph=INC.phase,idx={inv:0,appr:1,exec:2,cont:3}[ph];
   [...$('flow').children].forEach((el,k)=>{el.className=(el.classList.contains('cont')?'cont ':'')+(idx==null?'':k<idx||(ph==='cont')?'done':k===idx?'cur':'')});
   $('tFind').textContent=FIND.length;$('tFact').textContent=nF;$('tHyp').textContent=FIND.length-nF;$('tApp').textContent=nA;$('tRej').textContent=nR;
-  $('tpill').hidden=!INC.tamper;$('tabs').querySelector('[data-tab=au]').classList.toggle('warn',!!INC.tamper);
+  $('tpill').hidden=INC.tamper==null;$('tabs').querySelector('[data-tab=au]').classList.toggle('warn',INC.tamper!=null);
   hudTime()}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;
-  $('tabs').querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
-  for(const k of ['tl','fi','ac','au'])$('pane-'+k).hidden=k!==b.dataset.tab;
-  if(b.dataset.tab==='tl'){const p=$('pane-tl');p.scrollTop=p.scrollHeight}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 function tick(){syncHud();hudTime();const d=new Date();$('clk').textContent=d.toLocaleTimeString('en-GB',{hour12:false});
   $('date').textContent=d.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});renderRoster();if(selected)renderInfo()}
 tick();setInterval(tick,1000);
-const DEMO_Q=/[?&]demo=1\b/.test(location.search),IS_HTTP=/^https?:/.test(location.protocol);
-if(!DEMO_Q)connect();
-if(!IS_HTTP)setStatus('OFFLINE');
-if(DEMO_Q||!IS_HTTP)setTimeout(offlineDemo,500);
-else setTimeout(()=>{if(!wsOpen&&!office.running)offlineDemo()},3000);   // no backend reachable: play the scripted incident
+async function boot(){
+  if(Q_PUB){try{const r=await fetch(Q_PUB);if(r.ok){PUBKEY=await r.text();PUBKEY_NAME=Q_PUB.split('/').pop()}else console.warn('pubkey: HTTP',r.status)}catch(e){console.warn('pubkey fetch failed',e)}}
+  const sp=+QS.get('speed');if(sp===1||sp===2||sp===4)RP.speed=sp;
+  const fallbackDemo=why=>{if(why)console.warn(why);offlineDemo();if(why)feed('System',why+' · showing the scripted demo instead','err')};
+  const tryReplay=async url=>{try{await loadReplay(url);startReplay()}catch(e){fallbackDemo('Replay unavailable ('+e.message+')')}};
+  if(Q_REPLAY){tryReplay(Q_REPLAY);return}
+  if(QS.get('demo')==='1'||(!IS_HTTP&&!Q_WS)){setStatus(IS_HTTP?'SCRIPTED':'OFFLINE');setTimeout(offlineDemo,500);return}
+  connect();
+  setTimeout(()=>{if(wsOpen||office.running||MODE!=='idle')return;
+    fetch('replays/kesar-latest.jsonl',{method:'HEAD'}).then(r=>r.ok?tryReplay('replays/kesar-latest.jsonl'):fallbackDemo()).catch(()=>fallbackDemo())},2500)}
+boot();
 requestAnimationFrame(frame);
 </script>
 </body>

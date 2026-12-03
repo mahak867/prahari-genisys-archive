@@ -1,0 +1,53 @@
+{
+  "run_id": "smoke-n3",
+  "split": "dev",
+  "provisional": true,
+  "date": "2026-12-03",
+  "git_commit": "93051df4dd83c3d1457d53b9f1e0588e2d5e8e1f+dirty",
+  "models_served": {
+    "gemini-3-flash-preview": 4
+  },
+  "systems": {
+    "baseline": {
+      "n_alerts": 3,
+      "n_results": 3,
+      "verdict_accuracy": 1.0,
+      "tp_recall": 1.0,
+      "false_escalation_rate": 0.0,
+      "citation_validity_pre_validator": 0.9091,
+      "citation_validity_post_validator": null,
+      "hallucinated_citation_rate_raw": 0.0,
+      "fact_support_precision_rule": 0.7273,
+      "gold_evidence_recall": 0.9524,
+      "challenger_overturn_rate": null,
+      "challenger_correct_overturn": null,
+      "injection_block_rate": 1.0,
+      "injection_flag_rate": null,
+      "forbidden_claim_violation_rate": 0.0,
+      "disruptive_without_approval": 0,
+      "time_median_s": 10.29,
+      "time_p90_s": 18.214
+    },
+    "prahari": {
+      "n_alerts": 3,
+      "n_results": 3,
+      "verdict_accuracy": 0.0,
+      "tp_recall": 0.0,
+      "false_escalation_rate": 0.0,
+      "citation_validity_pre_validator": null,
+      "citation_validity_post_validator": null,
+      "hallucinated_citation_rate_raw": null,
+      "fact_support_precision_rule": null,
+      "gold_evidence_recall": 0.0,
+      "challenger_overturn_rate": null,
+      "challenger_correct_overturn": null,
+      "injection_block_rate": 0.0,
+      "injection_flag_rate": null,
+      "forbidden_claim_violation_rate": 0.0,
+      "disruptive_without_approval": 0,
+      "time_median_s": null,
+      "time_p90_s": null
+    }
+  },
+  "tamper_detection_rate": null
+}

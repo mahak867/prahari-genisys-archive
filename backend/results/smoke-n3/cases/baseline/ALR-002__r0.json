@@ -1,0 +1,93 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-002",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P3",
+ "techniques": [
+  "T1021.002",
+  "T1543.003",
+  "T1059.003"
+ ],
+ "summary": "The PsExec activity on DB-PROD-01 and FILE-SRV-01 matches an authorized change ticket for Windows patching by the it-admin. Although the activity occurred outside the scheduled maintenance window, the commands used are consistent with the approved work.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The it-admin account installed the PsExec service on DB-PROD-01 and FILE-SRV-01 from the Domain Controller DC-01 (10.20.1.10).",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The PsExec service was used to execute the Windows update command 'wuauclt /updatenow' on both target hosts.",
+   "cite": [
+    "ev-0075",
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Change ticket CHG-7225 authorizes it-admin to perform Windows patching via PsExec on these specific hosts, although the activity occurred approximately 18 hours before the scheduled window.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The it-admin account installed the PsExec service on DB-PROD-01 and FILE-SRV-01 from the Domain Controller DC-01 (10.20.1.10).",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "The PsExec service was used to execute the Windows update command 'wuauclt /updatenow' on both target hosts.",
+   "cite": [
+    "ev-0075",
+    "ev-0077"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "Change ticket CHG-7225 authorizes it-admin to perform Windows patching via PsExec on these specific hosts, although the activity occurred approximately 18 hours before the scheduled window.",
+   "cite": [
+    "ev-0074",
+    "ev-0076"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 20.195,
+ "models_served": [
+  "gemini-3-flash-preview"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 109,
+   "events_included": 109,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 41183
+ }
+}

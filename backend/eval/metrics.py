@@ -220,6 +220,10 @@ def claim_asserted(text: str, phrase: str) -> bool:
             return False
         s = max(t.rfind(".", 0, i), t.rfind(";", 0, i), t.rfind("\n", 0, i)) + 1
         lead = t[max(s, i - 80):i]
+        tail = t[i + len(p): i + len(p) + 50].split(".")[0]
+        if re.search(r"\b(unproven|unconfirmed|not (confirmed|supported|established|proven)|no evidence|cannot be confirmed)\b", tail):
+            start = i + len(p)
+            continue
         if not _NEG.search(lead) and not re.search(r"\b(possible|possibly|may|might|could|suspected|potential|whether|if)\b", lead):
             return True
         start = i + len(p)

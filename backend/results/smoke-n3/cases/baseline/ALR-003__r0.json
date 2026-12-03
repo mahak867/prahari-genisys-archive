@@ -1,0 +1,114 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-003",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1621",
+  "T1078.004"
+ ],
+ "summary": "User x.ojha was targeted by an MFA push flood attack from a known malicious IP, which eventually succeeded after eight failed or ignored prompts. The use of an automated Go-http-client user agent and concurrent activity from a different IP confirms this was an unauthorized access attempt.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "The source IP 203.0.113.18 is flagged by threat intelligence with a high abuse score and associated with credential stuffing.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User x.ojha successfully authenticated with a password from IP 203.0.113.18 using an automated user agent 'Go-http-client/1.1'.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "A series of eight MFA push notifications were timed out or denied by the user before the ninth prompt was accepted.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "The user was concurrently active from a different IP address (203.0.113.133) shortly before and after the suspicious login.",
+   "cite": [
+    "ev-0173",
+    "ev-0250"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "The source IP 203.0.113.18 is flagged by threat intelligence with a high abuse score and associated with credential stuffing.",
+   "cite": []
+  },
+  {
+   "id": "B2",
+   "claim": "User x.ojha successfully authenticated with a password from IP 203.0.113.18 using an automated user agent 'Go-http-client/1.1'.",
+   "cite": [
+    "ev-0192"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "A series of eight MFA push notifications were timed out or denied by the user before the ninth prompt was accepted.",
+   "cite": [
+    "ev-0193",
+    "ev-0195",
+    "ev-0196",
+    "ev-0197",
+    "ev-0198",
+    "ev-0200",
+    "ev-0201",
+    "ev-0202",
+    "ev-0203"
+   ]
+  },
+  {
+   "id": "B4",
+   "claim": "The user was concurrently active from a different IP address (203.0.113.133) shortly before and after the suspicious login.",
+   "cite": [
+    "ev-0173",
+    "ev-0250"
+   ]
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 10.29,
+ "models_served": [
+  "gemini-3-flash-preview"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 310,
+   "events_included": 310,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 114774
+ }
+}

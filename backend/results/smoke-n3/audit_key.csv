@@ -1,0 +1,11 @@
+sample_id,system,alert_id,run,fact_id,rule,rule_supported
+1,baseline,ALR-041,0,B4,type_successful_auth,1
+2,baseline,ALR-041,0,B2,type_mfa,1
+3,baseline,ALR-002,0,B2,type_psexec,1
+4,baseline,ALR-041,0,B3,type_failed_auth_unsupported,0
+5,baseline,ALR-003,0,B4,entity_only,1
+6,baseline,ALR-003,0,B2,type_successful_auth,1
+7,baseline,ALR-003,0,B3,type_mfa,1
+8,baseline,ALR-002,0,B1,entity_host_not_in_cited,0
+9,baseline,ALR-002,0,B3,type_psexec,1
+10,baseline,ALR-041,0,B1,type_successful_auth,1

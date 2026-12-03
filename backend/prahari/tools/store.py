@@ -149,6 +149,7 @@ class Cmdb:
         v = canon.get("victim", {})
         if v.get("user") in self.users:
             self.users[v["user"]].update(usual_city=v.get("usual_city", ""), travel=v.get("travel", ""))
+        self.corp_nat = canon.get("network", {}).get("corp_nat_ip", "192.0.2.10")
         self.accounts: dict[str, dict] = {k: dict(v) for k, v in canon.get("service_accounts", {}).items()}
         self.buckets: dict[str, dict] = {canon["bucket"]["name"]: dict(canon["bucket"])} if canon.get("bucket") else {}
         self.reference: dict[str, list] = {}        # trusted reference records: change_tickets, hr_travel, notes, backup_jobs ...
