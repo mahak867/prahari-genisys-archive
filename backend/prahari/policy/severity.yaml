@@ -1,0 +1,18 @@
+# Deterministic severity rubric, computed from validated FACTs only (graph node `severity`).
+# Technique groups = kill-chain stages evidenced by FACTs.
+groups:
+  initial_access:    [T1110, T1110.001, T1110.003, T1621, T1078, T1566]
+  lateral_movement:  [T1021, T1021.001, T1021.002, T1550]
+  credential_access: [T1003, T1003.001, T1555]
+  exfiltration:      [T1530, T1041, T1048, T1567]
+rules:        # first match wins; applies only when verdict == TRUE_POSITIVE
+  - {id: multi_stage_on_critical,  min_groups: 3, critical_asset: true,  severity: P1}
+  - {id: cred_or_exfil_on_critical, any_of: [credential_access, exfiltration], critical_asset: true, severity: P1}
+  - {id: multi_stage,              min_groups: 2, severity: P2}
+  - {id: single_stage,             min_groups: 1, severity: P3}
+default:
+  TRUE_POSITIVE: P2
+  INCONCLUSIVE: P3
+  BENIGN: P4
+critical_levels: [HIGH]
+limits: {max_replans: 3, max_evidence_requests: 3, max_llm_calls: 90, max_seconds: 900, approval_timeout_s: 120}

@@ -1,0 +1,21 @@
+# Tool classes, blast radius and criticality policy (UPGRADES section 1c / 3.6).
+# blast = max(base, criticality-of-target) when scale_with_target is true.
+# disruptive tools need an approval token issued by the approval round-trip (gate.py enforces it).
+tools:
+  response.open_ticket:     {label: Open ticket,            disruptive: false, reversible: true,  base: LOW,    scale_with_target: false}
+  response.notify:          {label: Notify,                 disruptive: false, reversible: true,  base: LOW,    scale_with_target: false}
+  response.revoke_sessions: {label: Revoke sessions,        disruptive: false, reversible: true,  base: LOW,    scale_with_target: false}
+  response.monitor:         {label: Enhanced monitoring,    disruptive: false, reversible: true,  base: LOW,    scale_with_target: false}
+  response.isolate_host:    {label: Isolate host,           disruptive: true,  reversible: true,  base: MEDIUM, scale_with_target: true}
+  response.rotate_key:      {label: Rotate service key,     disruptive: true,  reversible: false, base: MEDIUM, scale_with_target: false}
+  response.disable_account: {label: Disable account,        disruptive: true,  reversible: true,  base: MEDIUM, scale_with_target: true}
+# target criticality HIGH always requires approval and carries a default "monitor" suggestion
+high_criticality_suggestion: monitor
+high_criticality_always_ask: true
+# keywords in cmdb role/dept that make a user HIGH criticality when cmdb has no explicit value
+high_roles: [CFO, CEO, CISO, Sysadmin, Database Admin, Domain Admin]
+# eval / demo auto-approve policy (server flag and CLI --approval auto)
+auto_approve:
+  approve_reversible: true
+  max_irreversible_blast: MEDIUM
+  reject_tools_on_high_criticality: [response.disable_account]

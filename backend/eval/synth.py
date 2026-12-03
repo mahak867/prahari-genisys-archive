@@ -276,9 +276,10 @@ def lsass_dump(rng: random.Random, t: datetime, user: str, host: str, host_ip: s
 
 def get_object(t: datetime, actor: str, ip: str, key: str, nbytes: int, host: str = "", gold: bool = True,
                tag: str | None = "getobject", bucket: str = BUCKET, access_key: str = "", **extra: Any) -> dict[str, Any]:
+    extra.setdefault("user_agent", "aws-sdk-go/1.44")
     return E(t, "cloud", "GetObject", "success", actor, ip, host, bucket=bucket, key=key, bytes=nbytes,
              access_key_id=access_key or CANON["service_accounts"]["svc-backup"]["access_key_id"],
-             user_agent="aws-sdk-go/1.44", region="ap-south-1", gold=gold, tag=tag, **extra)
+             region="ap-south-1", gold=gold, tag=tag, **extra)
 
 
 # ───────────────────────── IO helpers ─────────────────────────

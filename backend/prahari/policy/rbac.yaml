@@ -1,0 +1,13 @@
+# Per-agent tool allowlists. Anything not listed is DENIED by policy/gate.py (and the DENY is audited + emitted).
+# "ns.*" matches every tool in the namespace.
+agents:
+  triage:        [cmdb.lookup, ti.lookup]
+  planner:       [siem.aggregate, siem.request_source, cmdb.lookup]
+  log_analyst:   [siem.query, siem.aggregate, edr.query, edr.host_state, cloud.query, cmdb.lookup]
+  identity:      [siem.query, idp.query, idp.user_state, cmdb.lookup]
+  threat_intel:  [ti.lookup, siem.query, cmdb.lookup]
+  challenger:    [siem.query, edr.query, idp.query, cloud.query, cmdb.lookup]
+  responder:     ["response.*", cmdb.lookup, edr.host_state, idp.user_state]
+  reporter:      [cmdb.lookup]
+  verifier:      [edr.host_state, idp.user_state, cloud.key_state]
+  system:        []

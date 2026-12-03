@@ -50,6 +50,7 @@ class LLM:
         self.calls_live = 0
         self.calls_cached = 0
         self.last_model: str | None = None
+        self.last_usage: dict | None = None     # OpenAI-style usage of the last live call (None when cached)
 
     # ── cache ──
     def _path(self, key: str) -> Path:
@@ -78,13 +79,15 @@ class LLM:
         if hit is not None:
             self.calls_cached += 1
             self.last_model = hit.get("served_model", model)
+            self.last_usage = hit.get("usage")
             return hit["json"]
         if self.cfg.provider == "replay":
             raise ReplayMiss(f"PROVIDER=replay and no cached response for key {key[:12]} (model {model})")
         parsed, served = self._call_live(messages, model)
         self.calls_live += 1
         self.last_model = served
-        self._write(key, {"model": model, "served_model": served, "messages": messages, "json": parsed})
+        self._write(key, {"model": model, "served_model": served, "messages": messages, "json": parsed,
+                          "usage": self.last_usage})
         return parsed
 
     # ── live ──
@@ -116,6 +119,7 @@ class LLM:
                     continue
                 if r.status_code == 200:
                     try:
+                        self.last_usage = r.json().get("usage")
                         content = r.json()["choices"][0]["message"]["content"]
                         return json.loads(_strip_fence(content)), m
                     except (KeyError, IndexError, ValueError, TypeError) as e:

@@ -241,6 +241,8 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
   <div class="brand"><i></i>PRAHARI · SOC WAR ROOM</div>
   <span class="clock" id="clk">00:00:00</span><span class="date" id="date"></span>
   <span class="spacer"></span>
+  <span class="pill mode" id="modeB" data-m="idle" title="Where the events on screen come from"><i class="md"></i><b id="modeT">STARTING</b><span class="msub" id="modeS"></span></span>
+  <span class="pill cin" id="cinP" data-s="idle" title="CERT-In: report within 6 hours of detection. Counts from detected_at."><b id="cinT">CERT-In 6h: --:--:--</b></span>
   <span class="pill"><span class="dot busy"></span><b id="pWork">0</b> working of 9</span>
   <span class="pill"><b id="pEvents">0</b> events</span>
   <span class="pill"><b id="pFiles">0</b> evidence</span>
@@ -251,9 +253,16 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
 <div class="feed" id="feed">Feed: the SOC is waiting for an alert</div>
 
 <div class="controls">
-  <input id="task" type="text" maxlength="500" value="Successful login from abuse-listed IP 185.220.101.47 → user r.mehta" placeholder="Alert to investigate">
+  <input id="task" type="text" maxlength="500" value="Successful login for r.mehta from abuse-listed IP 203.0.113.45 (INC-2041)" placeholder="Alert to investigate">
   <button class="primary" id="runBtn">Investigate</button>
-  <button id="replayBtn" title="Replay the scripted incident">↻ Replay demo</button>
+  <button id="replayBtn" title="Play the built-in scripted incident (not a recorded run)">↻ Scripted demo</button>
+  <div class="rbar" id="rbar" hidden role="group" aria-label="Replay controls">
+    <button id="rpPlay" aria-label="Pause">❚❚</button>
+    <span class="spd" id="rpSpd" role="group" aria-label="Playback speed"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></span>
+    <input id="rpScrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Replay position">
+    <span class="rtime" id="rpTime">00:00 / 00:00</span>
+    <button id="rpRestart" title="Restart the replay">↻ Restart</button>
+  </div>
 </div>
 
 <div class="split">
@@ -262,6 +271,7 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
     <ol class="pipe" id="pipe"></ol>
     <div class="thr"><span>THREAT</span><b id="thrB" style="--c:#7d84ab">AWAITING</b></div>
   </div>
+  <div class="kc" id="kc" aria-label="MITRE ATT&amp;CK kill chain"><span class="kl">ATT&amp;CK</span><div class="kcs" id="kcs"></div><button class="kclr" id="kClr" hidden>clear filter</button></div>
   <div class="wrap"><canvas id="world" aria-label="Isometric SOC war room with nine agents" title="Click a worker to inspect and follow · double-click to zoom · drag to pan · keys 1–9 select, Esc resets"></canvas>
     <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset view">⟲</button></div></div>
   <section class="card roster-card"><div class="rh"><h3>Agent roster</h3><span class="rhint">click to follow · double-click the office to zoom · keys 1–9</span></div>
@@ -269,7 +279,7 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
 </div>
 <aside class="side"><div class="sidein">
   <section class="inc" id="inc">
-    <div class="inc-top"><span class="lbl">INCIDENT</span><span class="id">INC-2041</span><span class="sev" id="sev" style="--c:#7d84ab">SEV —</span><span class="tpill" id="tpill" hidden>AUDIT TAMPERED</span></div>
+    <div class="inc-top"><span class="lbl">INCIDENT</span><span class="id" id="incId">INC-2041</span><span class="sev" id="sev" style="--c:#7d84ab">SEV —</span><span class="tpill" id="tpill" hidden>AUDIT TAMPERED</span></div>
     <div class="inc-mid"><div class="mtti" id="mttiW"><span class="l">MTTI · time to verdict</span><b id="mtti">--:--</b></div>
       <div class="flow" id="flow"><span>Investigating</span><span>Awaiting approval</span><span class="cont">Contained</span></div></div>
     <div class="tiles">
@@ -284,6 +294,7 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
     <button role="tab" class="on" data-tab="tl" aria-selected="true">Timeline <span class="ct" id="cTl">0</span></button>
     <button role="tab" data-tab="fi" aria-selected="false">Findings <span class="ct" id="cFi">0</span></button>
     <button role="tab" data-tab="ac" aria-selected="false">Actions <span class="ct" id="cAc">0</span></button>
+    <button role="tab" data-tab="rp" aria-selected="false">Reports <span class="ct" id="cRp">0</span></button>
     <button role="tab" data-tab="au" aria-selected="false">Audit <span class="ct" id="cAu">0</span></button>
   </div>
   <div class="tabbody">
@@ -292,10 +303,14 @@ button.ok{border-color:#2f6b45;color:var(--green)}button.no{border-color:#7a3333
       <div class="legend"><span><i class="badge fact">FACT</i> cited evidence</span><span><i class="badge hyp">HYPOTHESIS</i> with confidence 0–1</span></div>
       <div class="fcs" id="fcs"></div></div>
     <div class="pane" id="pane-ac" role="tabpanel" hidden><div class="acs" id="acs"></div></div>
+    <div class="pane" id="pane-rp" role="tabpanel" hidden>
+      <div class="cin" id="cinCard"><div><span class="l">CERT-In 6-hour clock</span><b id="cinBig">--:--:--</b></div><div class="cm" id="cinMeta">Starts at detected_at. Reports appear when the Reporter agent finishes.</div></div>
+      <div id="rps"></div></div>
     <div class="pane" id="pane-au" role="tabpanel" hidden>
-      <div class="actl"><button class="primary" id="vBtn">Verify chain</button><button class="danger" id="tBtn">Tamper (demo)</button><span id="aStat">SHA-256 hash chain · each entry commits to the previous one</span></div>
+      <div class="actl"><button class="primary" id="vBtn">Verify chain</button><button class="danger" id="tBtn">Tamper (demo)</button><button id="dBtn">Download chain (JSONL)</button><button id="kBtn">Public key…</button><input type="file" id="kFile" accept=".pem,.pub,text/plain" hidden><span id="aStat">SHA-256 hash chain · each entry commits to the previous one</span><span id="aSig" class="asig"></span></div>
       <ol class="au" id="au"></ol></div>
   </div>
+  <div class="drawer" id="drawer" hidden role="dialog" aria-modal="false" aria-labelledby="drT"><div class="dh"><b id="drT">Evidence</b><button id="drX" aria-label="Close evidence drawer">✕</button></div><div class="db" id="drB"></div></div>
 </div></aside>
 </div>
 
