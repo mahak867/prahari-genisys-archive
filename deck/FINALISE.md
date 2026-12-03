@@ -1,36 +1,53 @@
-# Deck finalisation (final numbers drop in on 6 Dec)
+# Deck finalisation (interim dev-r1 deck submitted 3 Dec; test numbers swap in on 7 Dec)
 
 The deck is built by `deck/src/build.js`. It contains no metric: every number is read from a `deck_numbers.json`.
-Slides never go out with `split: "dev"`: dev numbers stamp a red "DRAFT — dev numbers" watermark and tag on every slide.
+Dev-split numbers either stamp a red "DRAFT — dev numbers" watermark (default) or, with `DECK_INTERIM=1`, a small honest footer on the metric slides (1, 5, 7, 9): "Development set, n=20 alerts (also used for tuning) · held-out 40-alert test results published in repo · run dev-r1".
 
-## Re-render commands
+## Today's render command (interim, dev-r1, 3 Dec)
 
-One-time setup (already done in this checkout): `cd deck/src && npm install`
+Paths are resolved against the repo root, so this runs from anywhere:
 
 ```bash
-# 1. Test-split numbers + real demo URL (replace RUN with the final run directory name)
-cd /home/user/genisys/deck/src
-DECK_NUMBERS=/home/user/genisys/backend/results/RUN/deck_numbers.json \
-DEMO_URL=https://mahak867.github.io/prahari/demo/ \
-VERIFY_OUT=/home/user/genisys/deck/verify_out.txt \
-./r.sh
+cd /home/user/genisys
+DECK_NUMBERS=backend/results/dev-r1/deck_numbers.json \
+DECK_INTERIM=1 \
+DEMO_URL=https://prahari-soc.vercel.app \
+VERIFY_OUT=deck/verify_out.txt \
+bash deck/src/r.sh
 ```
 
-- `DECK_NUMBERS`: path to the final `deck_numbers.json`. Default: `backend/results/dev-r0/deck_numbers.json` (dev draft).
-- `DEMO_URL`: the QR target. Unset (or containing `example.com`/`PLACEHOLDER`) = QR points at a placeholder and the slides say "PLACEHOLDER URL" in red. The Pages URL above is the planned one (UPGRADES h); confirm it is live before submitting.
-- `VERIFY_OUT` (optional): text file with the real output of `verify_chain.py`, shown on slide 8. `deck/verify_out.txt` is generated from the current Kesar replay (`OK: 195 entries, 18 signed checkpoints verified`). Regenerate it after any re-recording: `cd backend && .venv/bin/python tools/verify_chain.py replays/kesar-latest.chain.jsonl signer/pubkey.pem > ../deck/verify_out.txt`. Without it slide 8 says "(real output pasted at finalise)".
-- `r.sh` writes `deck/ZeroTrustIssues_PRAHARI_PS06_GENISYS27.{pptx,pdf}` and PNG previews in `/tmp/prahari-deck-png/` (override with `PNG_DIR`). Look at every PNG.
-- Slide 9 draws the two confusion matrices natively from `metrics.json` in the same directory as `deck_numbers.json` (`systems.*.confusion_matrix`); `confusion.png` there is only a fallback if `metrics.json` has no matrices.
-- Screenshots come from `prahari-ui/screens/*.png` (hero.png slide 1, 03-approval slide 8, five thumbnails slide 10). Re-shoot from the final replay, overwrite the same filenames, re-render.
+## 7 Dec swap command (held-out test numbers, no DECK_INTERIM)
+
+Needs `backend/results/test-r1/deck_numbers.json` and `metrics.json` (confusion matrices) beside it, with `split: "test"`.
+
+```bash
+cd /home/user/genisys
+DECK_NUMBERS=backend/results/test-r1/deck_numbers.json \
+DEMO_URL=https://prahari-soc.vercel.app \
+VERIFY_OUT=deck/verify_out.txt \
+bash deck/src/r.sh
+```
+
+Then: `pdftotext deck/*.pdf - | grep -ci "development set"` must print 0, and re-read slides 1, 5, 7, 9 (title "labelled dev alerts" on slide 9, "dev-set median" on slide 5, "dev runs used ..." caveat and slide 8 wording come from the build script: edit `build.js` to say "test" where needed, and re-check the baseline-wins box, which is generated from the numbers).
+
+## Options
+
+- `DECK_NUMBERS`: path to `deck_numbers.json` (repo-relative or absolute). Default: `backend/results/dev-r0/deck_numbers.json`.
+- `DEMO_URL`: the QR target. Unset (or containing `example.com`/`PLACEHOLDER`) = placeholder QR and red "PLACEHOLDER URL" labels. Today: https://prahari-soc.vercel.app (QR decoded from the PDF equals exactly that string).
+- `VERIFY_OUT`: real output of `verify_chain.py`, shown on slide 8. Regenerate after any re-recording: `cd backend && .venv/bin/python tools/verify_chain.py replays/kesar-latest.chain.jsonl signer/pubkey.pem > ../deck/verify_out.txt`.
+- `r.sh` writes `deck/ZeroTrustIssues_PRAHARI_PS06_GENISYS27.{pptx,pdf}` and PNG previews in `/tmp/prahari-deck-png/`. Look at every PNG.
+- Slide 9 draws the confusion matrices natively from `metrics.json` beside the numbers file.
+- Screenshots: `prahari-ui/screens/r2-*.png` (2880 px wide, Playwright, deviceScaleFactor 2, from the Kesar replay run kesar-20261203-112423 served from `site/` on port 8765): `r2-warroom-investigating` (slides 1, 10), `r2-challenger-proof` (slide 10; F6 demoted by the Challenger, proof drawer open), `r2-approval-gate` (slides 8, 10), `r2-verify-chain-intact` (slide 10), `r2-tamper-detected` (slide 10). The approval modal in the replay is on screen for under two seconds: poll for `#appr` visible at 60 ms.
+- The Kesar recording used gemini-3.5-flash; the dev-r1 numbers used gemini-3.1-flash-lite. Both are stated on the slides. In the recording, A4 and A5 were approved by auto-policy and nothing was rejected (slides 5, 7, 10 say so).
 
 ## Final-submission gate (all must be true)
 
-1. `split` in the numbers file is not `dev` (no watermark in the PDF: `pdftotext deck/*.pdf - | grep -c "dev numbers"` must print 0).
+1. `split` in the numbers file is not `dev` (no watermark and no interim footer in the PDF).
 2. `provisional` is false (otherwise the run footer says PROVISIONAL).
 3. QR scans to the live replay URL and no slide says PLACEHOLDER.
 4. Re-read slide 9 text: the "Where the baseline wins" box is generated from the numbers (it appears only for metrics where the baseline is ahead). If the final numbers change who wins, check the title, notes and slide 3 comparison wording still hold.
-5. Slide 5 rows were written from the canon scenario (UPGRADES section 3). Compare with the final recorded replay (times, F/H ids, A4/A5 approved, A6 rejected, E-08) and edit the rows if the recording differs.
-6. Slide 10 thumbnail 3 is the proof drawer; swap in a Challenger screenshot from the final replay if one exists and rename its caption.
+5. Slide 5 rows are now written from the real Kesar recording (kesar-20261203-112423). If the replay is re-recorded, re-derive the rows (times, F/H ids, Challenger demotion, approvals, verifier ids).
+6. Slide 10 thumbnails are real-replay screenshots; re-shoot them after any re-recording.
 
 ## Checklist: every number / fact on the slides and its source
 
@@ -62,8 +79,7 @@ VERIFY_OUT=/home/user/genisys/deck/verify_out.txt \
 | 2, 9 | (removed) "~70 min per alert" | REMOVED from the deck: the primary page (thehackernews.com, Sept 2025) could not be fetched from this environment (host blocked), so the quote could not be verified. Search snippets attribute it to a vendor-sponsored survey. Re-add only with the URL and verbatim quote in `research/compliance-facts.md` |
 | 3 | "18/22 requirements running, 4 simulated" chip | `docs/ps06_traceability.md` (counts: 18 Running, 4 Simulated, 0 Planned). Update the chip if the table changes. The 22 requirement labels are our breakdown from PLAN.md:135; compare with the organisers' PS 06 text |
 | 3 | Comparison table rows | UPGRADES section 2 comparison block; peers only on what they publish |
-| 5 | Story identifiers: INC-2041, r.mehta, 203.0.113.45, 198.51.100.23/.61, FIN-WS-07, svc-backup, kf-customer-kyc, a.iyer, priya.k, vpn-gw-01 | `backend/data/canon.yaml` |
-| 5 | Times, 312 failures / 47 accounts, 6 MFA pushes, 2.3 GB, 03:30 backup, F1-F8, H1-H3, A1-A6, P1, confidence 0.9, E-08 | UPGRADES section 3 and PLAN.md section 3 slide 5 (scenario script) |
+| 5 | Identifiers, times (m:ss offsets), F1-F13, H1-H3, A1-A5, 174-min cloud gap, 3 VPN events, 10.8 min to verdict, E-13 | `site/replays/kesar-latest.jsonl` (run kesar-20261203-112423) |
 | 5 | ATT&CK IDs T1110.003, T1621, T1078, T1021.001, T1003.001, T1530 | UPGRADES section 2 slide 5 |
 | 8 | Prior repos (evidencetrail, traceproof, setu-builders, truststream, APEX MIT) | PLAN.md section 3 slide 8, v1 deck |
 | 10 | Pricing ₹14,999/month, ₹2,499 per client (labelled indicative) | PLAN.md section 3 slide 10 |

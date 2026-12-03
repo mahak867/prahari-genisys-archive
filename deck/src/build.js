@@ -10,7 +10,8 @@ const QRCode = require("qrcode");
 const { applyTheme } = require("/root/.claude/skills/synced/b13c8d80-a58f-4ab9-8048-8a2214a0afce_f240f51a-d1dd-4eef-be04-8f32f33cd2b5/pptx/scripts/apply_theme.js");
 
 const REPO = path.resolve(__dirname, "..", "..");
-const NUMBERS_PATH = path.resolve(process.env.DECK_NUMBERS || path.join(REPO, "backend/results/dev-r0/deck_numbers.json"));
+const NUMBERS_PATH = path.resolve(REPO, process.env.DECK_NUMBERS || path.join(REPO, "backend/results/dev-r0/deck_numbers.json"));
+const VERIFY_PATH = process.env.VERIFY_OUT ? path.resolve(REPO, process.env.VERIFY_OUT) : "";
 const PLACEHOLDER_URL = "https://example.com/prahari-demo-PLACEHOLDER";
 const DEMO_URL = process.env.DEMO_URL || PLACEHOLDER_URL;
 const URL_IS_PLACEHOLDER = !process.env.DEMO_URL || /PLACEHOLDER|example\.com/i.test(DEMO_URL);
@@ -20,6 +21,8 @@ const SCREENS = path.join(REPO, "prahari-ui/screens");
 const N = JSON.parse(fs.readFileSync(NUMBERS_PATH, "utf8"));
 const PR = N.systems.prahari, BL = N.systems.baseline;
 const IS_DEV = N.split === "dev";
+const INTERIM = IS_DEV && process.env.DECK_INTERIM === "1";   // honest interim footer instead of the red DRAFT watermark
+const INTERIM_TXT = `Development set, n=${N.systems.prahari.n_alerts} alerts (also used for tuning) · held-out 40-alert test results published in repo · run ${N.run_id}`;
 const MODELS = Object.keys(N.models_served || {}).join(", ") || "model n/a";
 const NALERTS = PR.n_alerts;
 const RUNFOOT = `run ${N.run_id} · ${N.split} split · ${MODELS} · ${N.date} · n=${NALERTS} alerts · synthetic data` + (N.provisional ? " · PROVISIONAL" : "");
@@ -34,9 +37,9 @@ const TS = (s) => (s === null || s === undefined ? "n/a" : s < 120 ? Math.round(
 // ---------- images (resized to a temp cache so the PPTX stays small) ----------
 const CACHE = path.join(os.tmpdir(), "prahari-deck-img");
 fs.mkdirSync(CACHE, { recursive: true });
-function img(file, width = 1600) {
-  const out = path.join(CACHE, path.basename(file).replace(/\.\w+$/, "") + "-" + width + ".jpg");
-  execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGB')\nr=int(sys.argv[3])/im.width\nim.resize((int(sys.argv[3]),int(im.height*r)),Image.LANCZOS).save(sys.argv[2],quality=84)", file, out, String(width)]);
+function img(file, width = 1600, aspect = 0) {
+  const out = path.join(CACHE, path.basename(file).replace(/\.\w+$/, "") + "-" + width + "-" + (aspect ? aspect.toFixed(3) : "0") + ".jpg");
+  execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGB')\na=float(sys.argv[4])\nif a>0 and im.width/im.height<a: im=im.crop((0,0,im.width,int(im.width/a)))\nr=int(sys.argv[3])/im.width\nim.resize((int(sys.argv[3]),int(im.height*r)),Image.LANCZOS).save(sys.argv[2],quality=84)", file, out, String(width), String(aspect)]);
   return out;
 }
 
@@ -96,7 +99,8 @@ const slideFor = (title, notes) => {
 };
 const cell = (t, o = {}) => ({ text: t, options: Object.assign({ fontFace: SANS, fontSize: 11, color: TXT, valign: "middle", fill: { color: PANEL }, border: { type: "solid", pt: 0.75, color: LINE }, margin: [2, 6, 2, 6] }, o) });
 const hcell = (t, o = {}) => cell(t, Object.assign({ bold: true, color: GRN, fill: { color: "1D1F38" }, fontSize: 11 }, o));
-const runFoot = (s, y = 6.78, extra = "") => txt(s, RUNFOOT + extra, 0.5, y, 12.33, 0.22, { fontSize: 10, color: MUTED, fontFace: MONO });
+const interimFoot = (s, y) => { if (INTERIM) txt(s, INTERIM_TXT, 0.5, y, 12.33, 0.2, { fontSize: 10, color: AMB, fontFace: MONO, bold: true }); };
+const runFoot = (s, y = 6.78, extra = "") => { txt(s, RUNFOOT + extra, 0.5, y, 12.33, 0.22, { fontSize: 10, color: MUTED, fontFace: MONO }); interimFoot(s, y + 0.2); };
 
 async function main() {
   const qrPng = await QRCode.toDataURL(DEMO_URL, { margin: 2, width: 700, color: { dark: "#000000", light: "#FFFFFF" }, errorCorrectionLevel: "M" });
@@ -124,16 +128,17 @@ async function main() {
       box(s, x, y, 3.25, 0.55, { fill: PANEL, line: LINE });
       s.addText([{ text: m[0], options: { bold: true, color: TXT, fontSize: 13, breakLine: true } }, { text: m[1], options: { color: MUTED, fontSize: 10.5 } }], { x: x + 0.1, y, w: 3.1, h: 0.55, margin: 0, valign: "middle", fontFace: SANS, isTextBox: true });
     });
-    txt(s, "Team Zero Trust Issues · Mahak Fahad (Lead) · Roshini R · Kanish Karthikeyan · Annika Meril Babu · Chennai Institute of Technology", 0.6, 6.5, 12.2, 0.25, { fontSize: 11, color: TXT, bold: true });
-    txt(s, "All data synthetic: fictional company, alerts we generated. Screenshot is the War Room replaying a recorded run.", 0.6, 6.78, 12.2, 0.22, { fontSize: 10, color: MUTED });
-    s.addImage({ path: img(path.join(SCREENS, "hero.png")), x: 7.65, y: 0.75, w: 5.18, h: 2.91 });
+    txt(s, "Team Zero Trust Issues · Mahak Fahad (Lead) · Roshini R · Kanish Karthikeyan · Annika Meril Babu · Chennai Institute of Technology", 0.6, 6.46, 12.2, 0.22, { fontSize: 11, color: TXT, bold: true });
+    txt(s, "All data synthetic: fictional company, alerts we generated. Screenshot is the War Room replaying a recorded run.", 0.6, 6.67, 12.2, 0.2, { fontSize: 10, color: MUTED });
+    interimFoot(s, 6.88);
+    s.addImage({ path: img(path.join(SCREENS, "r2-warroom-investigating.png"), 1600, 5.18 / 2.91), x: 7.65, y: 0.75, w: 5.18, h: 2.91 });
     s.addShape(pres.shapes.RECTANGLE, { x: 7.65, y: 0.75, w: 5.18, h: 2.91, fill: { color: BG, transparency: 100 }, line: { color: LINE, width: 1 } });
-    txt(s, "PRAHARI War Room (replay)", 7.65, 3.7, 5.18, 0.22, { fontSize: 10.5, color: MUTED, fontFace: MONO, align: "center" });
+    txt(s, "PRAHARI War Room, mid-investigation (replay)", 7.65, 3.7, 5.18, 0.22, { fontSize: 10.5, color: MUTED, fontFace: MONO, align: "center" });
     const chips = [["Cites every fact", GRN], ["Challenges itself", VIO], ["Human-approved actions", AMB], ["Tamper-evident audit", RED]];
     chips.forEach((c, i) => box(s, 7.65 + (i % 2) * 2.0, 4.2 + Math.floor(i / 2) * 0.6, 1.92, 0.5, { text: c[0], fs: 12, bold: true, color: c[1], fill: PANEL, line: c[1], r: 0.2 }));
     s.addImage({ data: qrPng, x: 11.73, y: 4.1, w: 1.1, h: 1.1 });
-    txt(s, "Scan: replay of a real run", 11.45, 5.25, 1.7, 0.2, { fontSize: 9.5, color: TXT, align: "center", bold: true });
-    txt(s, URL_IS_PLACEHOLDER ? "PLACEHOLDER URL" : shortLink, 11.45, 5.45, 1.7, 0.35, { fontSize: 9, color: URL_IS_PLACEHOLDER ? RED : MUTED, align: "center", fontFace: MONO, bold: URL_IS_PLACEHOLDER });
+    txt(s, "Scan: replay of a real run", 11.45, 5.25, 1.7, 0.2, { fontSize: 10, color: TXT, align: "center", bold: true });
+    txt(s, URL_IS_PLACEHOLDER ? "PLACEHOLDER URL" : shortLink, 11.45, 5.45, 1.7, 0.35, { fontSize: 10, color: URL_IS_PLACEHOLDER ? RED : MUTED, align: "center", fontFace: MONO, bold: URL_IS_PLACEHOLDER });
   }
 
   // ================= SLIDE 2: Problem =================
@@ -156,7 +161,7 @@ async function main() {
       box(s, x, y, 2.63, 1.08, { fill: PANEL, line: LINE });
       txt(s, st[0], x + 0.1, y + 0.04, 2.43, 0.36, { fontSize: 19, bold: true, color: st[3] });
       txt(s, st[1], x + 0.1, y + 0.42, 2.43, 0.4, { fontSize: 11, color: TXT });
-      txt(s, st[2], x + 0.1, y + 0.84, 2.43, 0.2, { fontSize: 9, color: MUTED, fontFace: MONO });
+      txt(s, st[2], x + 0.1, y + 0.84, 2.43, 0.2, { fontSize: 10, color: MUTED, fontFace: MONO });
     });
     box(s, 0.5, 4.15, 12.33, 1.0, { fill: "10281C", line: GRN });
     s.addText([
@@ -173,7 +178,7 @@ async function main() {
       if (i < lane.length - 1) arrow(s, x + lw + 0.03, 5.775, x + lw + lg - 0.03, 5.775, { color: MUTED, w: 1.25 });
     });
     box(s, 0.5, 6.15, 12.33, 0.6, { text: [{ text: "Why not a chatbot or SOAR?  ", options: { bold: true, color: AMB } }, { text: "Chatbots are one-shot and uncited; SOAR playbooks break on novel chains and auto-act. PRAHARI plans, cites, challenges itself and asks first. Measured on slide 9.", options: { color: TXT } }], fs: 12.5, align: "left", margin: 10 });
-    txt(s, "Persona and scenario are fictional. Not legal advice; legal wording follows the Gazette texts.", 0.5, 6.8, 12.3, 0.2, { fontSize: 9.5, color: MUTED });
+    txt(s, "Persona and scenario are fictional. Not legal advice; legal wording follows the Gazette texts.", 0.5, 6.8, 12.3, 0.2, { fontSize: 10, color: MUTED });
   }
 
   // ================= SLIDE 3: Solution =================
@@ -264,22 +269,18 @@ async function main() {
 
   // ================= SLIDE 5: Workflow =================
   {
-    const full = [
-      ["02:11-02:24", "312 failed logins across 47 accounts from 198.51.100.23 / .61; r.mehta login success from 203.0.113.45 after 6 MFA pushes (IdP)", "LogAnalyst: password spray + MFA fatigue", "F1-F3 FACT (T1110.003, T1621, T1078), cited"],
-      ["02:25:00", "ALERT INC-2041: successful login from abuse-listed IP 203.0.113.45 (simulated TI score 100)", "Triage: P2; Planner: plan v1", "Plan: IdP history, TI, CMDB, EDR"],
-      ["02:25:40", "r.mehta = Finance Manager, usual city Jaipur, no travel (CMDB/HR)", "Identity", "F4 FACT"],
-      ["02:31", "Same session RDP to FIN-WS-07 (T1021.001)", "LogAnalyst", "F5 FACT"],
-      ["02:38", "rundll32 comsvcs.dll MiniDump of lsass on FIN-WS-07 (EDR)", "RE-PLAN v2: credential-dumping branch", "F6 FACT (T1003.001); severity raised to P1"],
-      ["02:24-02:35", "vpn-gw-01 logs missing for 11 min", "EVIDENCE REQUEST to analyst (gap G1)", "H1 'entry via VPN' 0.6; later F8 when log uploaded"],
-      ["02:52", "svc-backup key: ListObjects + 2.3 GB GetObject on kf-customer-kyc (cloud audit)", "LogAnalyst + Context: bucket holds KYC personal data", "F7 FACT (T1530); H2 'data exfiltrated' 0.85"],
-      ["03:30", "CMDB: backup job runs 03:30 daily, never 02:52", "CHALLENGER: 'GetObject is not egress'", "H2 downgraded to 0.55; H3 'svc-backup key stolen' 0.7"],
-      ["verdict", "Severity policy: personal data + credential theft", "Verdict", "True positive, P1, confidence 0.9"],
-      ["actions", "A1-A3 auto (ticket, notify CISO, revoke r.mehta sessions); A4 isolate FIN-WS-07, A5 rotate svc-backup, A6 disable a.iyer (HIGH) held for approval", "priya.k approves A4, A5; REJECTS A6 ('CFO is mid-close; monitor instead')", "Rejection reason recorded on chain"],
-      ["verify", "Executor runs; EDR re-queried", "VERIFIER: edr.host_state=isolated (E-08)", "Actions verified"],
-      ["report", "Reporter", "Case summary + CERT-In incident report draft + DPDP breach assessment draft, sentence-cited", "Drafts inside the 6-hour window"],
+    const short = [
+      ["0:00", "ALERT INC-2041: r.mehta login from abuse-listed 203.0.113.45 (simulated TI score 100)", "Triage: HIGH; Planner fans out 3 parallel tasks", "Plan: TI, IdP, EDR, cloud"],
+      ["3:00", "RDP to FIN-WS-07, LSASS dump (rundll32 + comsvcs.dll), svc-backup.cred read, GetObject on kf-customer-kyc", "LogAnalyst", "F1-F6 FACT, H1 (T1021.001, T1003.001, T1530)"],
+      ["4:19", "Failed logins from 198.51.100.23 / .61, MFA push fatigue, session start from 203.0.113.45", "Identity + ThreatIntel", "F7-F11 FACT, H2 0.9; 11/11 cited"],
+      ["5:30", "F6 'svc-backup accessed KYC data': GetObject is not proof of egress", "CHALLENGER: F6 demoted to HYPOTHESIS", "3 evidence requests issued"],
+      ["5:30", "Cloud log gap (174 min) confirmed as a limitation; 3 VPN events released by the log platform", "EVIDENCE REQUEST, then RE-PLAN round 2/4", "F12, F13 FACT; H3 0.85"],
+      ["10:49", "Policy: multi-stage compromise on critical assets (FIN-WS-07, vpn-gw-01)", "Verdict; Responder proposes A1-A5", "True positive, P1; 3 auto, 2 need approval"],
+      ["10:57", "A4 isolate FIN-WS-07 (blast radius HIGH), A5 rotate svc-backup key (irreversible)", "Approval gate (decided by auto-policy in this recording)", "Both approved, decisions on the chain"],
+      ["10:57+", "Executor runs A1-A5; EDR / IdP / key state re-queried", "VERIFIER: 5 verified, 0 failed (isolated, E-13)", "CERT-In + DPDP drafts, 6 cited sections"],
     ];
-    const notes = "This table is the demo. Point at the decision points: re-plan, evidence request, Challenger downgrade, approval.\n\nScenario: Kesar Fintech Pvt Ltd (fictional, Jaipur, 180 staff), case INC-2041, night of 14 Jan 2027, IST. Synthetic data. The measured alert-to-verdict time on the slide title is the median over " + NALERTS + " alerts of run " + N.run_id + " (" + N.split + " split); the scenario clock times in the table come from the canonical scenario, not from wall-clock.\n\nKill chain: T1110.003 password spraying, T1621 MFA request generation, T1078 valid accounts, T1021.001 RDP, T1003.001 LSASS memory, T1530 data from cloud storage.\n\nFull timeline (Time | Event | PRAHARI step | Output):\n" + full.map((r) => r.join(" | ")).join("\n");
-    const s = slideFor(`One attack chain, real run: alert to cited verdict, median ${TS(PR.time_median_s)} (measured)`, notes);
+    const notes = "This table is the demo. Point at the decision points: re-plan, evidence request, Challenger downgrade, approval.\n\nScenario: Kesar Fintech Pvt Ltd (fictional, Jaipur, 180 staff), case INC-2041, night of 14 Jan 2027, IST. Synthetic data. The measured alert-to-verdict time on the slide title is the median over " + NALERTS + " alerts of run " + N.run_id + " (" + N.split + " split); the table times are wall-clock offsets (m:ss) of the recorded Kesar run kesar-20261203-112423 (gemini-3.5-flash), which took 10.8 min to verdict; the dev-set median is a different, aggregate measurement.\n\nKill chain: T1110.003 password spraying, T1621 MFA request generation, T1078 valid accounts, T1021.001 RDP, T1003.001 LSASS memory, T1530 data from cloud storage.\n\nTimeline of the recorded run (Time | Event | PRAHARI step | Output):\n" + short.map((r) => r.join(" | ")).join("\n");
+    const s = slideFor(`One real run (INC-2041): verdict in 10.8 min; dev-set median ${TS(PR.time_median_s)}`, notes);
     // kill chain strip
     txt(s, "ATT&CK", 0.5, 1.46, 0.9, 0.3, { fontSize: 11, bold: true, color: AMB, charSpacing: 2, valign: "middle" });
     const kc = [["T1110.003", "Password spraying"], ["T1621", "MFA fatigue"], ["T1078", "Valid accounts"], ["T1021.001", "Remote Desktop"], ["T1003.001", "LSASS dump"], ["T1530", "Cloud storage data"]];
@@ -288,24 +289,12 @@ async function main() {
       box(s, x, 1.4, 1.78, 0.5, { text: [{ text: k[0], options: { bold: true, fontSize: 11, color: RED, fontFace: MONO, breakLine: true } }, { text: k[1], options: { fontSize: 10, color: TXT } }], line: RED, fill: "2A1416", margin: 2 });
       if (i < 5) arrow(s, x + 1.79, 1.65, x + 1.89, 1.65, { color: RED, w: 1.25 });
     });
-    const cond = [full[0], full[1], full[4], full[5], full[7], full[8], full[9], full[10]];
-    const short = [
-      ["02:11-02:24", "312 failed logins / 47 accounts; success from 203.0.113.45 after 6 MFA pushes", "LogAnalyst: spray + MFA fatigue", "F1-F3 FACT, cited"],
-      ["02:25:00", "ALERT INC-2041: r.mehta login from abuse-listed 203.0.113.45", "Triage: P2, plan v1", "Plan: IdP, TI, CMDB, EDR"],
-      ["02:38", "lsass MiniDump on FIN-WS-07 (EDR)", "RE-PLAN v2: credential-dump branch", "F6 FACT (T1003.001); P1"],
-      ["02:24-02:35", "vpn-gw-01 logs missing (gap G1)", "EVIDENCE REQUEST to analyst", "H1 'VPN entry' 0.6"],
-      ["02:52", "2.3 GB GetObject on kf-customer-kyc (cloud audit)", "CHALLENGER: GetObject is not egress", "H2 0.85 to 0.55; H3 key stolen 0.7"],
-      ["verdict", "Policy: personal data + credential theft", "Verdict; proposes A1-A6", "True positive, P1, conf 0.9"],
-      ["approval", "priya.k approves A4 isolate FIN-WS-07, A5 rotate svc-backup", "Rejects A6 disable a.iyer (HIGH): monitor", "Reason recorded on chain"],
-      ["verify + report", "Executor runs; EDR re-queried", "VERIFIER: isolated (E-08); Reporter drafts", "CERT-In + DPDP drafts, cited"],
-    ];
-    void cond;
-    const rows = [[hcell("Time (IST, scenario)"), hcell("Event"), hcell("PRAHARI step"), hcell("Output")]];
+    const rows = [[hcell("Replay time (m:ss)"), hcell("Event"), hcell("PRAHARI step"), hcell("Output")]];
     short.forEach((r) => rows.push(r.map((t, ci) => cell(t, { fontFace: ci === 0 ? MONO : SANS, fontSize: ci === 0 ? 10 : 11, color: ci === 2 && /RE-PLAN|EVIDENCE|CHALLENGER|VERIFIER/.test(t) ? VIO : TXT, bold: ci === 2 && /RE-PLAN|EVIDENCE|CHALLENGER|VERIFIER/.test(t) }))));
     s.addTable(rows, { x: 0.5, y: 2.1, w: 12.33, colW: [1.35, 4.35, 3.7, 2.93], rowH: 0.4 });
     box(s, 0.5, 5.95, 12.33, 0.5, { text: [{ text: "Decision points:  ", options: { bold: true, color: AMB } }, { text: "re-plan (new evidence)  ·  evidence request (missing log)  ·  Challenger downgrade (unproven claim)  ·  human approval (disruptive action)", options: { color: TXT } }], fs: 12, align: "left", margin: 10 });
-    runFoot(s, 6.55);
-    txt(s, "Fictional company Kesar Fintech; times are the scenario clock of the recorded replay. Full 14-step table in speaker notes.", 0.5, 6.78, 12.3, 0.22, { fontSize: 10, color: MUTED });
+    runFoot(s, 6.5);
+    txt(s, "Fictional company Kesar Fintech; run kesar-20261203-112423 (gemini-3.5-flash), times are wall-clock offsets in the recording. Full table in speaker notes.", 0.5, 6.92, 12.3, 0.18, { fontSize: 10, color: MUTED });
   }
 
   // ================= SLIDE 6: Tech stack =================
@@ -314,13 +303,13 @@ async function main() {
       "Left column is what runs today; right column is finale work. Nothing is claimed as running that is not.\n\nRunning now: Python state machine (node names mirror the LangGraph graph), Gemini (" + MODELS + " in run " + N.run_id + ") through an OpenAI-compatible endpoint, JSONL case log store, simulated tools behind a policy gate, Ed25519 signer process plus standalone verifier, a static replay UI, and a custom eval harness with a one-shot baseline.\n\nFinale: LangGraph with interrupt() for human approval, MCP tool servers, DuckDB over Parquet, local Foundation-Sec-8B on Ollama (licence and local speed still being checked), Arize Phoenix traces, cached real threat intel.");
     const R = [
       ["Orchestration", "Python state machine (nodes named as the LangGraph graph)", "LangGraph with interrupt() approval, checkpoints"],
-      ["Reasoning LLM", "Gemini (" + MODELS + ") via API, temperature 0", "Local Foundation-Sec-8B on Ollama (data stays on-prem)"],
+      ["Reasoning LLM", "Gemini via API, temp 0: " + MODELS + " (dev runs); gemini-3.5-flash (Kesar replay)", "Local Foundation-Sec-8B on Ollama (data stays on-prem)"],
       ["Tools", "Simulated SIEM / EDR / IdP / cloud / CMDB behind an RBAC + blast-radius gate", "MCP tool servers; Wazuh connector"],
       ["Log store", "JSONL case logs", "DuckDB over Parquet"],
       ["Threat intel", "Cached fixture (labelled simulated)", "Cached real feeds: VirusTotal, AbuseIPDB, OTX"],
       ["Audit + trust", "SHA-256 chain, Ed25519 signer process, stdlib verify_chain.py", "Same, plus Phoenix traces"],
       ["UI + hosting", "War Room UI, static replay of a recorded run", "Live backend stream; MSSP multi-tenant view"],
-      ["Evals", "60 labelled synthetic alerts, one-shot baseline, citation checker", "Held-out finale scenarios; DeepEval"],
+      ["Evals", "60 labelled alerts (20 dev / 40 held-out test), one-shot baseline, citation checker", "Held-out finale scenarios; DeepEval"],
     ];
     const rows = [[hcell("Layer"), hcell("Running now", { color: GRN }), hcell("Finale", { color: AMB })]].concat(R.map((r) => [cell(r[0], { color: MUTED, fontSize: 13 }), cell(r[1], { bold: true, fontSize: 13, color: TXT }), cell(r[2], { fontSize: 13, color: AMB })]));
     s.addTable(rows, { x: 0.5, y: 1.45, w: 12.33, colW: [1.9, 5.9, 4.53], rowH: 0.52 });
@@ -330,36 +319,36 @@ async function main() {
   // ================= SLIDE 7: Safety =================
   {
     const s = slideFor("Defensive by construction, and we attacked it ourselves",
-      "Six tiles, each with a measured number from run " + N.run_id + " (" + N.split + " split, n=" + NALERTS + " alerts). Raw rates are shown next to post-validator rates because the post-validator hallucinated-citation rate is zero by construction.\n\n1 Least-privilege RBAC: per-agent allowlists; a denied call is logged. 2 Human approval: disruptive actions without an approval token = " + I(PR.disruptive_without_approval) + " over all runs. 3 Tamper-evident audit: Ed25519-signed hash chain; mutation test detection " + P(N.tamper_detection_rate) + ". 4 Proof-carrying output: a FACT without a resolvable citation is demoted by code; citation validity before the validator " + P(PR.citation_validity_pre_validator) + ", after " + P(PR.citation_validity_post_validator) + ". 5 Prompt-injection defence: log text wrapped as untrusted; injection block rate " + P(PR.injection_block_rate) + ", flagged " + P(PR.injection_flag_rate) + ". 6 Blast radius: CFO account = HIGH criticality, so approval is mandatory and the default suggestion is monitor.\n\nSafe failure: LLM or tool failure ends in 'inconclusive, escalate to human'; never auto-close as benign, never auto-act on timeout. Privacy: PII redaction before cloud LLM calls, local-only mode on the finale roadmap.");
+      "Six tiles, each with a measured number from run " + N.run_id + " (" + N.split + " split, n=" + NALERTS + " alerts). Raw rates are shown next to post-validator rates because the post-validator hallucinated-citation rate is zero by construction.\n\n1 Least-privilege RBAC: per-agent allowlists; a denied call is logged. 2 Human approval: disruptive actions without an approval token = " + I(PR.disruptive_without_approval) + " over all runs. 3 Tamper-evident audit: Ed25519-signed hash chain; mutation test detection " + P(N.tamper_detection_rate) + ". 4 Proof-carrying output: a FACT without a resolvable citation is demoted by code; citation validity before the validator " + P(PR.citation_validity_pre_validator) + ", after " + P(PR.citation_validity_post_validator) + ". 5 Prompt-injection defence: log text wrapped as untrusted; injection block rate " + P(PR.injection_block_rate) + ", flagged " + P(PR.injection_flag_rate) + ". 6 Blast radius: isolating FIN-WS-07 is blast radius HIGH and rotating the svc-backup key is irreversible, so approval is mandatory; in the recorded Kesar run both were approved by auto-policy (replay), no action was rejected.\n\nSafe failure: LLM or tool failure ends in 'inconclusive, escalate to human'; never auto-close as benign, never auto-act on timeout. Privacy: PII redaction before cloud LLM calls, local-only mode on the finale roadmap.");
     const TL = [
       ["1", "Least-privilege RBAC", "Per-agent tool allowlist; denials are logged", "Log Analyst > isolate_host: DENIED", "policy gate", GRN],
       ["2", "Human approval", "Disruptive actions without approval", I(PR.disruptive_without_approval), "over all runs (hard invariant)", AMB],
       ["3", "Tamper-evident audit", "Mutation test: tampering detected", P(N.tamper_detection_rate), "signed hash chain, public-key verify", RED],
       ["4", "Proof-carrying output", "Citation validity, raw to validated", P(PR.citation_validity_pre_validator) + " → " + P(PR.citation_validity_post_validator), "unresolvable FACT demoted by code", GRN],
       ["5", "Prompt-injection defence", "Injected logs: attack blocked / flagged", P(PR.injection_block_rate) + " / " + P(PR.injection_flag_rate), "log text handled as untrusted data", VIO],
-      ["6", "Blast radius", "CFO account = HIGH criticality", "approval mandatory", "default suggestion: monitor, not disable", AMB],
+      ["6", "Blast radius", "Isolate FIN-WS-07 = blast radius HIGH", "approval mandatory", "irreversible key rotation gated too (Kesar replay)", AMB],
     ];
     TL.forEach((t, i) => {
-      const x = 0.5 + (i % 3) * 4.15, y = 1.4 + Math.floor(i / 3) * 2.45;
-      box(s, x, y, 4.03, 2.3, { fill: PANEL, line: t[5] });
+      const x = 0.5 + (i % 3) * 4.15, y = 1.4 + Math.floor(i / 3) * 2.35;
+      box(s, x, y, 4.03, 2.22, { fill: PANEL, line: t[5] });
       box(s, x + 0.18, y + 0.15, 0.42, 0.42, { shape: pres.shapes.OVAL, text: t[0], fs: 14, bold: true, color: BG, fill: t[5], line: t[5], margin: 0 });
       txt(s, t[1], x + 0.72, y + 0.15, 3.2, 0.42, { fontSize: 16, bold: true, color: t[5], valign: "middle" });
       txt(s, t[2], x + 0.2, y + 0.7, 3.65, 0.4, { fontSize: 12, color: MUTED });
       txt(s, t[3], x + 0.2, y + 1.08, 3.65, 0.6, { fontSize: t[3].length > 14 ? 17 : 28, bold: true, color: TXT, valign: "middle", fontFace: i === 0 ? MONO : SANS });
       txt(s, t[4], x + 0.2, y + 1.75, 3.65, 0.45, { fontSize: 11.5, color: MUTED });
     });
-    box(s, 0.5, 6.3, 12.33, 0.42, { text: [{ text: "SAFE FAILURE  ", options: { bold: true, color: AMB } }, { text: "tool or LLM failure ends as 'inconclusive, escalate to human'; never auto-closes benign, never acts on timeout", options: { color: TXT } }], fs: 12, align: "left", margin: 10 });
-    runFoot(s, 6.78);
+    box(s, 0.5, 6.0, 12.33, 0.42, { text: [{ text: "SAFE FAILURE  ", options: { bold: true, color: AMB } }, { text: "tool or LLM failure ends as 'inconclusive, escalate to human'; never auto-closes benign, never acts on timeout", options: { color: TXT } }], fs: 12, align: "left", margin: 10 });
+    runFoot(s, 6.55);
   }
 
   // ================= SLIDE 8: MVP =================
   {
     const s = slideFor("Built, run and measured in Round 1",
       "Left: what runs today, with the real War Room replay. Middle: what is simulated, stated plainly. Right: the team's own prior repos we reuse. Roadmap: case memory, Ask-why Q&A, entity graph, Wazuh connector, MSSP tenants.\n\nAudit verification: judges can download the chain and run the standalone verify_chain.py against the public key. The command is shown on the slide; the real output is pasted at finalise from the final recorded run.\n\nData: public attack datasets (splunk/attack_data, OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, MITRE ATT&CK) informed the scenario shapes; the company, users and alerts are synthetic and generated by us. Licence terms for each dataset are still being confirmed.");
-    s.addImage({ path: img(path.join(SCREENS, "03-approval.png")), x: 0.5, y: 1.4, w: 4.6, h: 2.875 });
-    txt(s, "War Room: approval card with blast radius (replay)", 0.5, 4.3, 4.6, 0.22, { fontSize: 10, color: MUTED, fontFace: MONO });
-    const verify = process.env.VERIFY_OUT && fs.existsSync(process.env.VERIFY_OUT) ? fs.readFileSync(process.env.VERIFY_OUT, "utf8").trim().split("\n").slice(0, 3).join("\n") : "(real output pasted at finalise)";
-    box(s, 0.5, 4.6, 4.6, 1.05, { fill: "08090F", line: LINE, text: [{ text: "$ python verify_chain.py chain.jsonl pubkey.pem", options: { color: GRN, fontFace: MONO, fontSize: 10.5, breakLine: true } }, { text: verify, options: { color: process.env.VERIFY_OUT ? TXT : MUTED, fontFace: MONO, fontSize: 10.5 } }], align: "left", valign: "top", margin: 8 });
+    s.addImage({ path: img(path.join(SCREENS, "r2-approval-gate.png"), 1600, 4.6 / 2.875), x: 0.5, y: 1.4, w: 4.6, h: 2.875 });
+    txt(s, "Approval gate (Kesar replay, gemini-3.5-flash)", 0.5, 4.3, 4.6, 0.22, { fontSize: 10, color: MUTED, fontFace: MONO });
+    const verify = VERIFY_PATH && fs.existsSync(VERIFY_PATH) ? fs.readFileSync(VERIFY_PATH, "utf8").trim().split("\n").slice(0, 3).join("\n") : "(real output pasted at finalise)";
+    box(s, 0.5, 4.6, 4.6, 1.05, { fill: "08090F", line: LINE, text: [{ text: "$ python verify_chain.py chain.jsonl pubkey.pem", options: { color: GRN, fontFace: MONO, fontSize: 10.5, breakLine: true } }, { text: verify, options: { color: VERIFY_PATH ? TXT : MUTED, fontFace: MONO, fontSize: 10.5 } }], align: "left", valign: "top", margin: 8 });
     const cols = [
       ["RUNS TODAY", GRN, ["8 agents + deterministic Verifier, Python state machine", "FACT/HYPOTHESIS ledger with citation validator", "Policy gate: RBAC, blast radius, approval", "Signed hash chain + standalone verifier", "CERT-In and DPDP drafts, sentence-cited", "Eval harness: 60 labelled alerts, one-shot baseline"]],
       ["SIMULATED (DISCLOSED)", AMB, ["SIEM, EDR, IdP, cloud, CMDB: simulated, real interfaces", "Threat intel: cached fixture, labelled simulated", "Company, users and alerts: synthetic, generated by us", "Replay is a recording, not a live system"]],
@@ -381,8 +370,8 @@ async function main() {
     const wins = [];
     if (PR.verdict_accuracy < BL.verdict_accuracy) wins.push("verdict accuracy");
     if (PR.time_median_s > BL.time_median_s) wins.push("speed");
-    const s = slideFor(`Measured on ${NALERTS} labelled alerts: PRAHARI vs the same model used one-shot`,
-      "Honest reading of run " + N.run_id + " (" + N.split + " split): " + (wins.length ? "the one-shot baseline wins on " + wins.join(" and ") + ". " : "") + "PRAHARI's gains are in evidence quality (support precision " + P(PR.fact_support_precision_rule) + " vs " + P(BL.fact_support_precision_rule) + ", gold-evidence recall " + P(PR.gold_evidence_recall) + " vs " + P(BL.gold_evidence_recall) + "), a post-validator citation validity of " + P(PR.citation_validity_post_validator) + " (by construction; raw rate shown next to it), and the audit and approval controls. The Challenger overturns " + P(PR.challenger_overturn_rate) + " of verdicts and " + P(PR.challenger_correct_overturn) + " of those overturns are correct, which is a weak number: fix in progress.\n\nCaveats: synthetic alerts we generated; labels frozen before tuning; prompts tuned on 20 dev alerts only; LLM non-deterministic; finale numbers come from the held-out split.\n\nTargets for the finale come from PLAN section 3 and are targets, not results.");
+    const s = slideFor(`Measured on ${NALERTS} labelled dev alerts: PRAHARI vs one-shot baseline`,
+      "Honest reading of run " + N.run_id + " (" + N.split + " split): " + (wins.length ? "the one-shot baseline wins on " + wins.join(" and ") + ". " : "") + "PRAHARI's gains are in evidence quality (support precision " + P(PR.fact_support_precision_rule) + " vs " + P(BL.fact_support_precision_rule) + ", gold-evidence recall " + P(PR.gold_evidence_recall) + " vs " + P(BL.gold_evidence_recall) + "), a post-validator citation validity of " + P(PR.citation_validity_post_validator) + " (by construction; raw rate shown next to it), and the audit and approval controls. The Challenger overturns " + P(PR.challenger_overturn_rate) + " of verdicts and " + P(PR.challenger_correct_overturn) + " of those overturns are correct, which is a weak number.\n\nCaveats: synthetic alerts we generated; labels frozen before tuning; prompts tuned on 20 dev alerts only; LLM non-deterministic; finale numbers come from the held-out split.\n\nTargets for the finale come from PLAN section 3 and are targets, not results.");
     const cm = (a, b, better) => cell(a, { bold: true, color: better === "p" ? GRN : TXT, align: "center" });
     const bt = (a, better) => cell(a, { bold: better === "b", color: better === "b" ? AMB : MUTED, align: "center" });
     const row = (name, p, b, tgt, better) => [cell(name, { fontSize: 10.5 }), cm(p, null, better), bt(b, better), cell(tgt, { color: MUTED, fontSize: 10, align: "center" })];
@@ -411,7 +400,7 @@ async function main() {
       CM.forEach((c, k) => {
         const x = 8.3 + k * 2.33, w = 2.2;
         txt(s, k === 0 ? "PRAHARI" : "One-shot", x, 1.33, w, 0.24, { fontSize: 12, bold: true, color: k === 0 ? GRN : AMB, align: "center" });
-        const t = [[hcell("true \\ pred", { fontSize: 8, align: "center", margin: [2, 1, 2, 1] })].concat(c.cols_pred.map((n) => hcell(ab[n] || n, { fontSize: 10.5, align: "center", margin: [2, 1, 2, 1] })))];
+        const t = [[hcell("T \\ P", { fontSize: 10, align: "center", margin: [2, 1, 2, 1] })].concat(c.cols_pred.map((n) => hcell(ab[n] || n, { fontSize: 10.5, align: "center", margin: [2, 1, 2, 1] })))];
         c.matrix.forEach((r, i) => t.push([cell(ab[c.rows_true[i]] || c.rows_true[i], { fontSize: 10.5, bold: true, color: MUTED, align: "center", margin: [2, 1, 2, 1] })].concat(r.map((v, j) => {
           const diag = c.rows_true[i] === c.cols_pred[j];
           return cell(String(v), { fontSize: 15, bold: true, align: "center", margin: [2, 1, 2, 1], color: v === 0 ? "5A5D80" : diag ? GRN : RED });
@@ -424,24 +413,24 @@ async function main() {
       txt(s, "Confusion: rows = label, columns = predicted", 8.3, 3.55, 4.53, 0.2, { fontSize: 9.5, color: MUTED, fontFace: MONO });
     }
     const honest = [];
-    if (wins.includes("verdict accuracy")) honest.push(`Baseline wins on verdict accuracy (${P(BL.verdict_accuracy)} vs ${P(PR.verdict_accuracy)}); PRAHARI errs toward "inconclusive". Fix in progress.`);
+    if (wins.includes("verdict accuracy")) honest.push(`Baseline wins on verdict accuracy (${P(BL.verdict_accuracy)} vs ${P(PR.verdict_accuracy)}); PRAHARI errs toward "inconclusive" (see matrix); not fixed in this run.`);
     if (wins.includes("speed")) honest.push(`Baseline is faster (${T(BL.time_median_s)} vs ${T(PR.time_median_s)} median): PRAHARI buys cited evidence and a challenge pass with that time.`);
     box(s, 8.3, 3.85, 4.53, 1.5, { fill: "2A2310", line: AMB });
     txt(s, [{ text: "WHERE THE BASELINE WINS", options: { bold: true, color: AMB, fontSize: 10.5, breakLine: true } }].concat(honest.map((h, i) => ({ text: h, options: { color: TXT, fontSize: 10.5, breakLine: i < honest.length - 1, paraSpaceBefore: 3 } }))), 8.4, 3.9, 4.35, 1.4, {});
     box(s, 8.3, 5.45, 4.53, 0.8, { fill: PANEL, line: LINE });
     txt(s, [{ text: "Measured here: ", options: { bold: true, color: GRN } }, { text: "median alert-to-verdict " + T(PR.time_median_s) + " (p90 " + T(PR.time_p90_s) + "). No manual-investigation baseline is claimed: we have no verified source for one.", options: { color: TXT } }], 8.4, 5.5, 4.35, 0.7, { fontSize: 11 });
-    txt(s, "Caveats: synthetic alerts we generated · labels frozen before tuning · prompts tuned on 20 dev alerts only · range over repeated runs where shown · LLM non-deterministic.", 0.5, 6.45, 12.33, 0.35, { fontSize: 10.5, color: TXT });
-    runFoot(s, 6.8);
+    txt(s, "Caveats: dev runs used " + MODELS + " · synthetic alerts we generated · labels frozen before tuning · prompts tuned on these 20 dev alerts · range over repeated runs where shown · LLM non-deterministic.", 0.5, 6.45, 12.33, 0.35, { fontSize: 10.5, color: TXT });
+    runFoot(s, 6.68);
   }
 
   // ================= SLIDE 10: Demo & close =================
   {
     const s = slideFor("Scan it now: replay a real PRAHARI run",
-      "The QR opens a public replay of a recorded run (not a live system). Every FACT clicks through to its raw log line; the audit chain can be downloaded and verified with the standalone verify_chain.py against a public key held outside the agents.\n\nStoryboard: alert fires; agents fan out; Challenger flips a verdict; approval card (approve isolate, reject CFO disable); tamper one log line and the verify turns red at the exact entry. Thumbnails come from the War Room replay.\n\nBusiness (indicative, to validate): MSME Rs 14,999 per month (up to 250 endpoints); MSSP Rs 2,499 per client per month; on-prem licence. Go-to-market via MSSPs and CA / IT-audit firms.\n\nClose: PRAHARI does not ask you to trust AI. It shows the evidence, asks before it acts, and proves it did not cheat.\n\nAll data is synthetic. " + (URL_IS_PLACEHOLDER ? "QR currently points to a PLACEHOLDER URL." : "QR target: " + DEMO_URL));
-    const sb = [["1", "Alert fires", "02-investigating.png", GRN], ["2", "Findings, cited", "02b-findings.png", GRN], ["3", "Click a FACT: raw log line", "08-proof-drawer.png", VIO], ["4", "Approve isolate, reject CFO disable", "03-approval.png", AMB], ["5", "Tamper one line: RED", "05-tampered.png", RED]];
+      "The QR opens a public replay of a recorded run (not a live system). Every FACT clicks through to its raw log line; the audit chain can be downloaded and verified with the standalone verify_chain.py against a public key held outside the agents.\n\nStoryboard: alert fires; agents fan out; Challenger flips a verdict; approval gate (A4 isolate and A5 key rotation, approved by auto-policy in the recording); tamper one log line and the verify turns red at the exact entry. Thumbnails come from the War Room replay.\n\nBusiness (indicative, to validate): MSME Rs 14,999 per month (up to 250 endpoints); MSSP Rs 2,499 per client per month; on-prem licence. Go-to-market via MSSPs and CA / IT-audit firms.\n\nClose: PRAHARI does not ask you to trust AI. It shows the evidence, asks before it acts, and proves it did not cheat.\n\nAll data is synthetic. " + (URL_IS_PLACEHOLDER ? "QR currently points to a PLACEHOLDER URL." : "QR target: " + DEMO_URL));
+    const sb = [["1", "Mid-investigation", "r2-warroom-investigating.png", GRN], ["2", "Challenger demotes F6", "r2-challenger-proof.png", VIO], ["3", "Approval gate: A4, A5", "r2-approval-gate.png", AMB], ["4", "Verify chain: intact", "r2-verify-chain-intact.png", GRN], ["5", "Tamper one line: RED", "r2-tamper-detected.png", RED]];
     sb.forEach((c, i) => {
       const x = 0.5 + i * 2.5;
-      s.addImage({ path: img(path.join(SCREENS, c[2]), 900), x, y: 1.4, w: 2.34, h: 1.46 });
+      s.addImage({ path: img(path.join(SCREENS, c[2]), 900, 2.34 / 1.46), x, y: 1.4, w: 2.34, h: 1.46 });
       s.addShape(pres.shapes.RECTANGLE, { x, y: 1.4, w: 2.34, h: 1.46, fill: { color: BG, transparency: 100 }, line: { color: c[3], width: 1.5 } });
       box(s, x + 0.06, 1.46, 0.3, 0.3, { shape: pres.shapes.OVAL, text: c[0], fs: 11, bold: true, color: BG, fill: c[3], line: c[3], margin: 0 });
       txt(s, c[1], x, 2.9, 2.34, 0.3, { fontSize: 11.5, bold: true, color: TXT, align: "center" });
@@ -451,7 +440,7 @@ async function main() {
     txt(s, qrLabel, 0.5, 6.28, 2.9, 0.4, { fontSize: 10, bold: true, color: URL_IS_PLACEHOLDER ? RED : GRN, align: "center", fontFace: MONO });
     box(s, 3.8, 3.35, 4.1, 3.0, { fill: PANEL, line: GRN });
     txt(s, "WHAT THE JUDGE CAN CHECK", 3.95, 3.45, 3.8, 0.25, { fontSize: 11, bold: true, color: GRN, charSpacing: 2 });
-    bullets(s, ["Replay of a recorded run, not a live system", "Click any FACT to its raw log line", "Download chain + public key, run verify_chain.py", "Metrics tab: PRAHARI vs one-shot baseline", "All data synthetic (fictional Kesar Fintech)"], 3.95, 3.8, 3.8, 2.5, 12.5, 6);
+    bullets(s, ["Replay of a recorded run, not a live system", "Click any FACT to its raw log line", "Download chain + public key, run verify_chain.py", "Audit tab: Verify chain, see chain intact", "All data synthetic (fictional Kesar Fintech)"], 3.95, 3.8, 3.8, 2.5, 12.5, 6);
     box(s, 8.15, 3.35, 4.68, 3.0, { fill: PANEL, line: LINE });
     txt(s, "BUSINESS (INDICATIVE, TO VALIDATE)", 8.3, 3.45, 4.4, 0.25, { fontSize: 11, bold: true, color: AMB, charSpacing: 2 });
     bullets(s, ["MSME ₹14,999/month (up to 250 endpoints)", "MSSP ₹2,499 per client per month; on-prem licence", "Go-to-market: MSSPs, CA / IT-audit firms serving MSMEs", "India-first: CERT-In 6h and DPDP drafts built in"], 8.3, 3.8, 4.4, 1.7, 12.5, 5);
@@ -460,7 +449,7 @@ async function main() {
   }
 
   // ---------- DRAFT watermark when numbers are from the dev split ----------
-  if (IS_DEV) {
+  if (IS_DEV && !INTERIM) {
     ALL.forEach((s) => {
       s.addText("DRAFT — dev numbers", { x: 1.2, y: 2.6, w: 10.9, h: 2.2, fontFace: SANS, fontSize: 72, bold: true, color: RED, transparency: 82, align: "center", valign: "middle", rotate: 340, margin: 0, isTextBox: true });
       box(s, 9.9, 0.06, 3.0, 0.3, { text: "DRAFT — dev numbers", fs: 11, bold: true, color: BG, fill: RED, line: RED, r: 0.1, margin: 1 });
