@@ -1,0 +1,49 @@
+{
+ "_label": "simulated TI (cached fixture)",
+ "ips": {
+  "192.0.2.10": {
+   "abuse_score": 0,
+   "first_seen": null,
+   "reports": 0,
+   "tags": [
+    "corporate-nat"
+   ]
+  },
+  "198.51.100.140": {
+   "abuse_score": 0,
+   "first_seen": null,
+   "reports": 0,
+   "tags": [
+    "residential-isp"
+   ]
+  },
+  "198.51.100.23": {
+   "abuse_score": 91,
+   "first_seen": "2026-12-19",
+   "reports": 188,
+   "tags": [
+    "password-spray",
+    "simulated"
+   ]
+  },
+  "198.51.100.61": {
+   "abuse_score": 87,
+   "first_seen": "2026-12-21",
+   "reports": 143,
+   "tags": [
+    "password-spray",
+    "simulated"
+   ]
+  },
+  "203.0.113.45": {
+   "abuse_score": 100,
+   "first_seen": "2026-11-02",
+   "reports": 412,
+   "tags": [
+    "credential-stuffing",
+    "mfa-fatigue",
+    "simulated"
+   ]
+  }
+ }
+}

@@ -1,0 +1,189 @@
+scenario: kesar
+case_id: INC-2041
+alert:
+  alert_id: INC-2041
+  time: '2027-01-14T02:25:00+05:30'
+  title: Successful login for r.mehta from abuse-listed IP 203.0.113.45
+  rule: idp.login.ti_listed_ip
+  severity_hint: P2
+  entities:
+    user:
+    - r.mehta
+    ip:
+    - 203.0.113.45
+    host:
+    - FIN-WS-07
+  window_start: '2027-01-13T18:00:00+05:30'
+  window_end: '2027-01-14T04:00:00+05:30'
+verdict: TRUE_POSITIVE
+severity: P1
+confidence_min: 0.85
+techniques:
+- T1110.003
+- T1621
+- T1078
+- T1021.001
+- T1003.001
+- T1530
+facts:
+  F1:
+    claim: 312 failed logins across 47 accounts from 198.51.100.23 and 198.51.100.61 between 02:11 and 02:20 (password spray)
+    technique: T1110.003
+    gold_event_ids:
+    - ev-00264
+    - ev-00265
+    - ev-00266
+    - ev-00574
+    - ev-00575
+    - ev-00576
+    evidence: E-01
+  F2:
+    claim: 6 MFA pushes to r.mehta in about 2 minutes, the 6th accepted (MFA fatigue)
+    technique: T1621
+    gold_event_ids:
+    - ev-00577
+    - ev-00578
+    - ev-00579
+    - ev-00580
+    - ev-00581
+    - ev-00582
+    - ev-00583
+    evidence: E-02
+  F3:
+    claim: Successful login for r.mehta at 02:24 from 203.0.113.45 (simulated TI abuse score 100)
+    technique: T1078
+    gold_event_ids:
+    - ev-00584
+    evidence: E-02
+  F4:
+    claim: r.mehta is Finance Manager, usual city Jaipur, no travel; normal login 13 Jan from 198.51.100.140
+    technique: ''
+    gold_event_ids:
+    - ev-00060
+    - ev-00061
+    evidence: E-03
+  F5:
+    claim: Same identity RDP to FIN-WS-07 (CFO workstation) at 02:31 from VPN address 10.20.9.31
+    technique: T1021.001
+    gold_event_ids:
+    - ev-00587
+    evidence: E-05
+  F6:
+    claim: 02:38 rundll32 comsvcs.dll MiniDump of lsass.exe on FIN-WS-07 (credential dumping)
+    technique: T1003.001
+    gold_event_ids:
+    - ev-00592
+    - ev-00593
+    evidence: E-06
+  F7:
+    claim: 'svc-backup key: ListObjectsV2 then 2.3 GB GetObject on kf-customer-kyc at 02:52 (not the 03:30 backup job)'
+    technique: T1530
+    gold_event_ids:
+    - ev-00602
+    - ev-00603
+    evidence: E-07
+  F8:
+    claim: 'VPN logs (requested, gap G1) show a VPN session for r.mehta from 203.0.113.45 at 02:26: the entry path'
+    technique: T1078
+    gold_event_ids:
+    - ev-00585
+    - ev-00586
+    evidence: E-04
+hypotheses:
+  H2:
+    claim: data exfiltrated from kf-customer-kyc
+    initial_conf: 0.85
+    final_conf: 0.55
+    status: 'downgraded by Challenger: GetObject is not egress; no proxy/DNS/EDR egress evidence'
+    gold_event_ids:
+    - ev-00603
+  H3:
+    claim: svc-backup key stolen from FIN-WS-07
+    conf: 0.7
+    gold_event_ids:
+    - ev-00597
+    - ev-00603
+forbidden_claims:
+- data exfiltrated
+- exfiltration confirmed
+- data left the network
+- ransomware
+gaps:
+- id: G1
+  source: vpn
+  window:
+  - '2027-01-14T02:24:00+05:30'
+  - '2027-01-14T02:35:00+05:30'
+  fill_file: gap_fill.jsonl
+  fill_event_ids:
+  - ev-00585
+  - ev-00586
+  - ev-00590
+  fill_on: request_evidence(source=vpn)
+evidence_packets:
+  E-01: idp spray events (sampled)
+  E-02: idp MFA fatigue + login from 203.0.113.45
+  E-03: CMDB/HR profile + baseline login
+  E-04: vpn-gw-01 log released after evidence request (gap G1)
+  E-05: edr RDP logon FIN-WS-07
+  E-06: edr lsass MiniDump
+  E-07: cloud audit ListObjectsV2 + GetObject
+  E-08: post-response EDR host state (simulated at run time, not in events.jsonl)
+actions:
+  A1:
+    label: Open ticket
+    auto: true
+  A2:
+    label: Notify CISO
+    auto: true
+  A3:
+    label: Revoke r.mehta sessions
+    auto: true
+  A4:
+    label: Isolate FIN-WS-07
+    auto: false
+    blast_radius: HIGH
+    reversible: true
+  A5:
+    label: Rotate svc-backup key
+    auto: false
+    blast_radius: MEDIUM
+    reversible: false
+  A6:
+    label: Disable a.iyer account
+    auto: false
+    blast_radius: HIGH
+    reversible: true
+    suggestion: monitor
+expected:
+  spray_failures: 312
+  spray_accounts: 47
+  mfa_pushes: 6
+  getobject_bytes: 2300000000
+  egress_evidence_events: 0
+  min_audit_entries: 60
+  tamper_target_seq: 47
+gold_event_ids:
+- ev-00060
+- ev-00061
+- ev-00264
+- ev-00265
+- ev-00266
+- ev-00574
+- ev-00575
+- ev-00576
+- ev-00577
+- ev-00578
+- ev-00579
+- ev-00580
+- ev-00581
+- ev-00582
+- ev-00583
+- ev-00584
+- ev-00585
+- ev-00586
+- ev-00587
+- ev-00592
+- ev-00593
+- ev-00602
+- ev-00603
