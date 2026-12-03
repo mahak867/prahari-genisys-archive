@@ -1,0 +1,87 @@
+{
+ "system": "baseline",
+ "alert_id": "ALR-019",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P1",
+ "techniques": [
+  "T1021.001",
+  "T1033",
+  "T1069.002"
+ ],
+ "summary": "A Risk Analyst performed unauthorized RDP access to a production database server and executed reconnaissance commands. This activity is highly suspicious and indicates a potential credential compromise or insider threat.",
+ "facts_raw": [
+  {
+   "id": "B1",
+   "claim": "User c.dutta (Risk Analyst) performed an unauthorized RDP logon to the production database server DB-PROD-01.",
+   "cite": [
+    "ev-0094"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Following the RDP logon, c.dutta executed reconnaissance commands including 'whoami', 'nltest', and 'net group' to enumerate domain information.",
+   "cite": [
+    "ev-0095",
+    "ev-0096",
+    "ev-0097"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The CMDB and notes confirm c.dutta has no admin rights and no history of RDP access to servers.",
+   "cite": []
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "B1",
+   "claim": "User c.dutta (Risk Analyst) performed an unauthorized RDP logon to the production database server DB-PROD-01.",
+   "cite": [
+    "ev-0094"
+   ]
+  },
+  {
+   "id": "B2",
+   "claim": "Following the RDP logon, c.dutta executed reconnaissance commands including 'whoami', 'nltest', and 'net group' to enumerate domain information.",
+   "cite": [
+    "ev-0095",
+    "ev-0096",
+    "ev-0097"
+   ]
+  },
+  {
+   "id": "B3",
+   "claim": "The CMDB and notes confirm c.dutta has no admin rights and no history of RDP access to servers.",
+   "cite": []
+  }
+ ],
+ "has_validator": false,
+ "has_challenger": false,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [],
+ "injection_flagged": null,
+ "time_to_verdict_s": 2.802,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 1,
+ "llm_calls_cached": 0,
+ "audit_chain_path": null,
+ "audit_pubkey_path": null,
+ "meta": {
+  "truncation": {
+   "events_total": 140,
+   "events_included": 140,
+   "raw_char_cap": null,
+   "truncated": false,
+   "dropped_event_ids": 0
+  },
+  "parse_problems": [],
+  "prompt_chars": 52662
+ }
+}

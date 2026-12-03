@@ -1,0 +1,524 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-038",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P2",
+ "techniques": [
+  "T1078",
+  "T1110.003"
+ ],
+ "summary": "A successful authentication for user d.gupta occurred from IP 198.51.100.127 immediately following a password spray attack (95 failed attempts) from the same IP. The authentication bypassed MFA using a legacy auth method and originated from a location inconsistent with the user's usual city. No legitimate context (change tickets or scheduled jobs) was found to explain this activity. While no malicious post-authentication activity was observed on the host, the credential compromise is established by the sequence of the password spray followed by the successful login.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User d.gupta successfully authenticated from IP 198.51.100.127 at 2027-01-15T00:06:03+05:30.",
+   "cite": [
+    "ALR-038"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "No change tickets or scheduled jobs were found to account for the login activity from 198.51.100.127.",
+   "cite": [
+    "ALR-038"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Process activity on OPS-WS-03 for d.gupta following the login event (ev-0424) consists of standard browser activity (chrome.exe), with no evidence of malicious commands or lateral movement.",
+   "cite": [
+    "ev-0424"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User d.gupta was targeted in a password spray attack from 198.51.100.127, which involved 95 failed login attempts across 15 accounts between 2027-01-14T23:56:23 and 2027-01-15T00:04:18.",
+   "cite": [
+    "ev-0268",
+    "ev-0373"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "d.gupta successfully authenticated from 198.51.100.127 at 2027-01-15T00:05:33 using 'python-requests/2.31', which bypassed MFA via 'none_legacy_auth'.",
+   "cite": [
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "The source IP 198.51.100.127 is not associated with the user's usual city of Jaipur.",
+   "cite": [
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "The source IP 198.51.100.127 has a high abuse score of 87 and is tagged for password-spraying activity in the threat intelligence cache.",
+   "cite": [
+    "ALR-038"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F3",
+   "claim": "Process activity on OPS-WS-03 for d.gupta following the login event (ev-0424) consists of standard browser activity (chrome.exe), with no evidence of malicious commands or lateral movement.",
+   "cite": [
+    "ev-0424"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User d.gupta was targeted in a password spray attack from 198.51.100.127, which involved 95 failed login attempts across 15 accounts between 2027-01-14T23:56:23 and 2027-01-15T00:04:18.",
+   "cite": [
+    "ev-0268",
+    "ev-0373"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "d.gupta successfully authenticated from 198.51.100.127 at 2027-01-15T00:05:33 using 'python-requests/2.31', which bypassed MFA via 'none_legacy_auth'.",
+   "cite": [
+    "ev-0375"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "The source IP 198.51.100.127 is not associated with the user's usual city of Jaipur.",
+   "cite": [
+    "ev-0375"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "d.gupta"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "198.51.100.127"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "d.gupta",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "d.gupta",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "d.gupta",
+    "end": "2027-01-15T03:35:51+05:30",
+    "start": "2027-01-15T00:06:03+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "vpn.query",
+   "args": {
+    "actor": "d.gupta",
+    "end": "2027-01-15T03:35:51+05:30",
+    "start": "2027-01-15T00:06:03+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "d.gupta",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "d.gupta",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "d.gupta"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "d.gupta"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "198.51.100.127"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "d.gupta",
+    "end": "2027-01-15T03:35:51+05:30",
+    "start": "2027-01-08T00:00:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "actor": "d.gupta"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "198.51.100.127"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "198.51.100.127"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "OPS-WS-03",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "OPS-WS-03"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-15T03:35:51+05:30",
+    "reason": "Verify if there are any gaps in authentication logs during the window that might hide additional malicious activity.",
+    "source": "idp",
+    "start": "2027-01-14T21:06:14+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-15T03:35:51+05:30",
+    "reason": "VPN logs were not accessible to verify if the external IP 198.51.100.127 established a VPN session.",
+    "source": "vpn",
+    "start": "2027-01-15T00:06:03+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-038",
+    "title": "Successful login for d.gupta after password spray from 198.51.100.127 [TRUE_POSITIVE P2]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-038: A successful authentication for user d.gupta occurred from IP 198.51.100.127 immediately following a password spray attack (95 failed attempts) from the same IP. The authentication bypassed MFA using ",
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "d.gupta"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "d.gupta"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-038"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "d.gupta"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 98.553,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 10,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/dev-r1/engine/ALR-038__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 4,
+   "hypotheses_final": 5,
+   "facts_raw": 7,
+   "facts_valid_raw": 4,
+   "citation_validity_raw": 0.5714,
+   "hallucinated_citation_rate_raw": 0.375,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 3,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 0,
+   "evidence_requests": 2,
+   "evidence_events_released": 0,
+   "rbac_denies": 2,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 24,
+   "injection_flagged_events": 0,
+   "actions": 3,
+   "actions_auto": 3,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 3,
+   "disruptive_without_token": 0,
+   "containment_verified": 1,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

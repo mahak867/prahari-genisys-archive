@@ -1,0 +1,617 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-015",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P2",
+ "techniques": [
+  "T1078",
+  "T1110.001",
+  "T1621"
+ ],
+ "summary": "The account e.kohli was subjected to a confirmed MFA push flood (6 prompts) originating from a known malicious IP (203.0.113.122) associated with credential-stuffing activity. The sequence culminated in a successful authentication. While the user's post-login activity is unknown due to missing cloud and proxy telemetry (G1, G4), the combination of credential-stuffing indicators, the specific MFA fatigue pattern, and the successful login from a malicious source establishes unauthorized access. It is not established that the attacker performed lateral movement or data exfiltration, as no EDR or proxy logs were available to confirm such actions.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User e.kohli was subjected to 6 MFA push prompts followed by a successful login from IP 203.0.113.122.",
+   "cite": [
+    "ALR-015"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User e.kohli successfully authenticated with a password from IP 203.0.113.122 using a python-requests/2.31 user agent.",
+   "cite": [
+    "ev-0028"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "The account e.kohli was subjected to 6 MFA push prompts from IP 203.0.113.122, with the final prompt resulting in a successful session start.",
+   "cite": [
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0033",
+    "ev-0034",
+    "ev-0035",
+    "ev-0036"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "No change tickets or scheduled jobs were identified that authorize the use of python-requests/2.31 for e.kohli's account.",
+   "cite": []
+  },
+  {
+   "id": "F5",
+   "claim": "The source IP 203.0.113.122 is associated with credential-stuffing activity according to simulated threat intelligence.",
+   "cite": [
+    "ev-0028"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "No proxy activity was recorded for user e.kohli during the window following the MFA fatigue event.",
+   "cite": [
+    "ev-0041"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "The IP 203.0.113.122 targeted multiple accounts (m.joshi, a.singh, a.mathur, etc.) in addition to e.kohli during the observed window, but only e.kohli experienced the MFA push flood pattern.",
+   "cite": [
+    "ev-0002",
+    "ev-0003",
+    "ev-0016",
+    "ev-0017",
+    "ev-0042",
+    "ev-0043"
+   ]
+  },
+  {
+   "id": "F8",
+   "claim": "No EDR activity was recorded for user e.kohli on host FIN-WS-48 during the window following the MFA fatigue event.",
+   "cite": []
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F2",
+   "claim": "User e.kohli successfully authenticated with a password from IP 203.0.113.122 using a python-requests/2.31 user agent.",
+   "cite": [
+    "ev-0028"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "The account e.kohli was subjected to 6 MFA push prompts from IP 203.0.113.122, with the final prompt resulting in a successful session start.",
+   "cite": [
+    "ev-0029",
+    "ev-0030",
+    "ev-0031",
+    "ev-0033",
+    "ev-0034",
+    "ev-0035",
+    "ev-0036"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "The source IP 203.0.113.122 is associated with credential-stuffing activity according to simulated threat intelligence.",
+   "cite": [
+    "ev-0028"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "No proxy activity was recorded for user e.kohli during the window following the MFA fatigue event.",
+   "cite": [
+    "ev-0041"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "The IP 203.0.113.122 targeted multiple accounts (m.joshi, a.singh, a.mathur, etc.) in addition to e.kohli during the observed window, but only e.kohli experienced the MFA push flood pattern.",
+   "cite": [
+    "ev-0002",
+    "ev-0003",
+    "ev-0016",
+    "ev-0017",
+    "ev-0042",
+    "ev-0043"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "e.kohli"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.122"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "e.kohli",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "e.kohli",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "e.kohli",
+    "source": "cloud",
+    "start": "2027-01-24T02:50:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "e.kohli",
+    "source": "proxy",
+    "start": "2027-01-24T02:50:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "e.kohli",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "e.kohli",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "e.kohli"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "e.kohli"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "203.0.113.122"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "outcome": "success",
+    "source": "idp",
+    "src_ip": "203.0.113.122"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "actor": "e.kohli"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.122"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "203.0.113.122"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "203.0.113.238"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T04:22:41+05:30",
+    "reason": "Need full IDP logs to correlate the MFA push flood sequence with the successful login and identify the specific application accessed.",
+    "source": "idp",
+    "start": "2027-01-23T19:52:17+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T04:22:41+05:30",
+    "reason": "No logs available for user e.kohli following the successful login to determine accessed applications or services.",
+    "source": "cloud",
+    "start": "2027-01-24T02:53:38+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-24T02:53:08+05:30",
+    "reason": "No VPN logs were found for the suspicious session, suggesting the attacker bypassed VPN or accessed the IdP directly.",
+    "source": "vpn",
+    "start": "2027-01-24T02:49:17+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-24T04:22:41+05:30",
+    "limit": 100,
+    "source": "proxy",
+    "start": "2027-01-24T02:53:38+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "end": "2027-01-24T04:22:41+05:30",
+    "group_by": "actor",
+    "source": "idp",
+    "start": "2027-01-23T19:52:17+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "contains": "e.kohli",
+    "end": "2027-01-24T04:22:41+05:30",
+    "start": "2027-01-24T02:53:38+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-24T04:22:41+05:30",
+    "outcome": "success",
+    "source": "idp",
+    "src_ip": "203.0.113.122",
+    "start": "2027-01-23T19:52:17+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-015",
+    "title": "MFA push flood: 6 prompts then login for e.kohli from 203.0.113.122 [TRUE_POSITIVE P2]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-015: The account e.kohli was subjected to a confirmed MFA push flood (6 prompts) originating from a known malicious IP (203.0.113.122) associated with credential-stuffing activity. The sequence culminated ",
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "e.kohli"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "e.kohli"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-015"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "e.kohli"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 102.322,
+ "models_served": [
+  "gemini-3.1-flash-lite"
+ ],
+ "llm_calls_live": 18,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/dev-r1/engine/ALR-015__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 5,
+   "hypotheses_final": 7,
+   "facts_raw": 8,
+   "facts_valid_raw": 5,
+   "citation_validity_raw": 0.625,
+   "hallucinated_citation_rate_raw": 0.0588,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 3,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 2,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 29,
+   "injection_flagged_events": 0,
+   "actions": 3,
+   "actions_auto": 3,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 3,
+   "disruptive_without_token": 0,
+   "containment_verified": 1,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}
