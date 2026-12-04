@@ -20,3 +20,40 @@ result         replays/kesar-latest.result.json
 Thu Dec  3 16:18:16 UTC 2026 kesar failed (quota?); retry in 10 min
 Thu Dec  3 16:18:39 UTC 2026 pinned model has no quota yet
 signer listening on /tmp/tmp_0v2otk9/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+run kesar-20261204-043045 (gemini, gemini-3.5-flash-lite)
+verdict        INCONCLUSIVE P3 (conf 0.0)   failed=LLMError in node plan: all attempts failed: HTTP 429 from gemini-3.5-flash-lite: [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d
+facts          final 0 | raw 0 (valid raw 0, raw citation validity 1.0, raw hallucinated-cite rate 0.0) | post-validator validity 1.0
+demotions      validator 0 | challenger 0 | verdict changes 0
+hypotheses     0
+re-plans       0   evidence requests 0 (released 0 events)
+policy gate    allow 3 | deny 1 (self-test 1; by rule {'deny_rbac': 1, 'deny_taint': 0, 'deny_token': 0})
+injection      flagged events 0
+actions        0 proposed | auto 0 | approved 0 | rejected 0 | timeouts 0 | containment verified 0 | disruptive without token 0
+timing         total 431.8s | time to verdict 0.0s
+llm            3 calls (3 cached, 0 parse retries) | tokens in 2574 out 640 | latency total 431.7s p50 175ms max 431457ms | models ['gemini-3.5-flash-lite']
+audit chain    19 entries, verify OK
+replay         replays/kesar-new.jsonl   chain replays/kesar-new.chain.jsonl
+path           ingest > triage > plan > safe_fail > close
+result         replays/kesar-new.result.json
+Fri Dec  4 04:37:58 UTC 2026 kesar run failed or degraded (quota?); retry in 10 min
+signer listening on /tmp/tmph4z7ytm8/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
+run kesar-20261204-083044 (gemini, gemini-3.5-flash-lite)
+verdict        TRUE_POSITIVE P1 (conf 1.0)   failed=-
+facts          final 13 | raw 15 (valid raw 14, raw citation validity 0.9333, raw hallucinated-cite rate 0.0) | post-validator validity 1.0
+demotions      validator 1 | challenger 1 | verdict changes 0
+hypotheses     6
+re-plans       1   evidence requests 3 (released 3 events)
+policy gate    allow 34 | deny 1 (self-test 1; by rule {'deny_rbac': 1, 'deny_taint': 0, 'deny_token': 0})
+injection      flagged events 0
+actions        5 proposed | auto 3 | approved 2 | rejected 0 | timeouts 0 | containment verified 3 | disruptive without token 0
+timing         total 69.0s | time to verdict 43.7s
+llm            16 calls (2 cached, 0 parse retries) | tokens in 86044 out 7857 | latency total 62.3s p50 3009ms max 11526ms | models ['gemini-3.5-flash-lite']
+audit chain    203 entries, verify OK
+replay         replays/kesar-new.jsonl   chain replays/kesar-new.chain.jsonl
+path           ingest > triage > plan > dispatch > validate > challenge > request_evidence > plan > dispatch > validate > challenge > request_evidence > severity > verdict > propose > gate > execute > verify > report > close
+result         replays/kesar-new.result.json
+OK: 203 entries, 19 signed checkpoints verified
+== kesar done Fri Dec  4 08:31:53 UTC 2026
