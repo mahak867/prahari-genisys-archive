@@ -1,0 +1,451 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-017",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "BENIGN",
+ "severity": "P4",
+ "techniques": [
+  "T1530"
+ ],
+ "summary": "The large GetObject download of 1.8 GB on bucket kf-customer-kyc by service account svc-backup is verified as legitimate backup activity. The activity falls directly within the authorized window of change ticket CHG-7719 (daily 03:30-03:50 IST) and corresponds to the scheduled nightly backup job kyc-nightly executed on host BKP-SRV-01.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User svc-backup successfully retrieved the object kyc/archive/customer-kyc-2027.tar.gz (1.77 GB) from bucket kf-customer-kyc from source IP 192.0.2.10 on 2027-01-09T03:32:37+05:30.",
+   "cite": [
+    "ev-0001"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User svc-backup successfully retrieved the object kyc/archive/customer-kyc-2027.tar.gz (1.80 GB) from bucket kf-customer-kyc from source IP 192.0.2.10 on 2027-01-10T03:32:37+05:30.",
+   "cite": [
+    "ev-0173"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "The backup activity by svc-backup on kf-customer-kyc falls inside the change ticket CHG-7719 window (daily 03:30-03:50 IST) and matches the scheduled kyc-nightly backup job.",
+   "cite": [
+    "ev-0001",
+    "ev-0173"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "Authentication queries for service account svc-backup returned no matching login or session events during the query windows, confirming no anomalous or unauthorized logins occurred for this account.",
+   "cite": []
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F1",
+   "claim": "User svc-backup successfully retrieved the object kyc/archive/customer-kyc-2027.tar.gz (1.77 GB) from bucket kf-customer-kyc from source IP 192.0.2.10 on 2027-01-09T03:32:37+05:30.",
+   "cite": [
+    "ev-0001"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User svc-backup successfully retrieved the object kyc/archive/customer-kyc-2027.tar.gz (1.80 GB) from bucket kf-customer-kyc from source IP 192.0.2.10 on 2027-01-10T03:32:37+05:30.",
+   "cite": [
+    "ev-0173"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "The backup activity by svc-backup on kf-customer-kyc falls inside the change ticket CHG-7719 window (daily 03:30-03:50 IST) and matches the scheduled kyc-nightly backup job.",
+   "cite": [
+    "ev-0001",
+    "ev-0173"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "svc-backup"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "BKP-SRV-01"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "192.0.2.10"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "svc-backup",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "svc-backup",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "BKP-SRV-01",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "BKP-SRV-01"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "action": "GetObject",
+    "actor": "svc-backup",
+    "end": "2027-01-10T04:00:00+05:30",
+    "source": "cloud",
+    "start": "2027-01-10T03:00:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "end": "2027-01-10T04:00:00+05:30",
+    "host": "BKP-SRV-01",
+    "source": "edr",
+    "start": "2027-01-10T03:00:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "svc-backup",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "svc-backup",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "svc-backup"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "svc-backup"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "192.0.2.10"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "svc-backup",
+    "end": "2027-01-10T04:00:00+05:30",
+    "source": "idp",
+    "start": "2027-01-10T02:00:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "192.0.2.10"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "192.0.2.10"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-10T03:32:37+05:30",
+    "reason": "Cover the silent interval in cloud logs leading up to the alert to ensure no preparatory or reconnaissance actions occurred.",
+    "source": "cloud",
+    "start": "2027-01-10T01:47:30+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-10T06:00:00+05:30",
+    "reason": "EDR telemetry for host BKP-SRV-01 is missing or returned zero events.",
+    "source": "edr",
+    "start": "2027-01-09T03:00:00+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-10T04:00:00+05:30",
+    "reason": "Verify outbound connection destinations for IP 192.0.2.10 during the backup window.",
+    "source": "proxy",
+    "start": "2027-01-10T03:20:00+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-017",
+    "title": "Large GetObject (1.8 GB) on kf-customer-kyc by svc-backup [BENIGN P4]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-017"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 55.432,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 10,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/test-r1/engine/ALR-017__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 3,
+   "hypotheses_final": 3,
+   "facts_raw": 4,
+   "facts_valid_raw": 3,
+   "citation_validity_raw": 0.75,
+   "hallucinated_citation_rate_raw": 0.0,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 1,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 0,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 23,
+   "injection_flagged_events": 0,
+   "actions": 1,
+   "actions_auto": 1,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 1,
+   "disruptive_without_token": 0,
+   "containment_verified": 0,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

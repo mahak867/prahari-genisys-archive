@@ -4,3 +4,10 @@ run test-r1: split=test cases=40 systems=['prahari', 'baseline'] runs=1 provider
 [2/94] prahari ALR-004 r0: BENIGN P4 
 [3/94] prahari ALR-006 r0: TRUE_POSITIVE P2 
 [4/94] prahari ALR-007 r0: INCONCLUSIVE P3 
+[5/94] prahari ALR-008 r0: TRUE_POSITIVE P2 
+[6/94] prahari ALR-009 r0: BENIGN P4 
+[7/94] prahari ALR-012 r0: BENIGN P4 
+[8/94] prahari ALR-013 r0: TRUE_POSITIVE P2 
+[9/94] prahari ALR-014 r0: INCONCLUSIVE P3 
+[10/94] prahari ALR-016 r0: BENIGN P4 
+[11/94] prahari ALR-017 r0: BENIGN P4 
