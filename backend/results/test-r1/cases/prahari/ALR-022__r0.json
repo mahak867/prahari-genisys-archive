@@ -1,0 +1,517 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-022",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "TRUE_POSITIVE",
+ "severity": "P2",
+ "techniques": [
+  "T1003.001",
+  "T1033"
+ ],
+ "summary": "Fact-backed evidence establishes that user m.joshi executed system discovery via whoami /priv and performed credential dumping on host FIN-WS-02 by using rundll32.exe with comsvcs.dll MiniDump to dump LSASS memory to C:\\Users\\Public\\l.dmp. Credential theft and discovery techniques are confirmed. Lateral movement or further exfiltration are not established.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User m.joshi executed whoami /priv via cmd.exe on host FIN-WS-02.",
+   "cite": [
+    "ev-0032"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User m.joshi executed rundll32.exe with comsvcs.dll MiniDump to dump LSASS memory to C:\\Users\\Public\\l.dmp on host FIN-WS-02.",
+   "cite": [
+    "ev-0033",
+    "ev-0034",
+    "ev-0035"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "User m.joshi is associated with host FIN-WS-02 in the CMDB.",
+   "cite": [
+    "ev-0033"
+   ]
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F1",
+   "claim": "User m.joshi executed whoami /priv via cmd.exe on host FIN-WS-02.",
+   "cite": [
+    "ev-0032"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User m.joshi executed rundll32.exe with comsvcs.dll MiniDump to dump LSASS memory to C:\\Users\\Public\\l.dmp on host FIN-WS-02.",
+   "cite": [
+    "ev-0033",
+    "ev-0034",
+    "ev-0035"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "User m.joshi is associated with host FIN-WS-02 in the CMDB.",
+   "cite": [
+    "ev-0033"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "m.joshi"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FIN-WS-02"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "m.joshi",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "m.joshi",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "FIN-WS-02",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FIN-WS-02"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "end": "2027-01-14T00:50:00+05:30",
+    "host": "FIN-WS-02",
+    "start": "2027-01-14T00:30:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-14T02:01:38+05:30",
+    "host": "FIN-WS-02",
+    "start": "2027-01-14T00:30:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "m.joshi",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "m.joshi",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "m.joshi"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "m.joshi"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "m.joshi",
+    "end": "2027-01-14T02:01:38+05:30",
+    "start": "2027-01-13T21:52:22+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-14T01:11:32+05:30",
+    "reason": "Cover the silent interval in EDR telemetry immediately following the LSASS access alert to ensure no subsequent malicious activities or persistence mechanisms are missed.",
+    "source": "edr",
+    "start": "2027-01-14T00:39:28+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-14T02:01:38+05:30",
+    "reason": "No identity provider events found for user m.joshi during the incident window.",
+    "source": "idp",
+    "start": "2027-01-13T21:52:22+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-14T02:01:38+05:30",
+    "reason": "No VPN log entries found for user m.joshi during the incident window.",
+    "source": "vpn",
+    "start": "2027-01-13T21:52:22+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-022",
+    "title": "LSASS memory access by dumping tool on FIN-WS-02 [TRUE_POSITIVE P2]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-022: Fact-backed evidence establishes that user m.joshi executed system discovery via whoami /priv and performed credential dumping on host FIN-WS-02 by using rundll32.exe with comsvcs.dll MiniDump to dump",
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-022: Fact-backed evidence establishes that user m.joshi executed system discovery via whoami /priv and performed credential dumping on host FIN-WS-02 by using rundll32.exe with comsvcs.dll MiniDump to dump",
+    "target": "Security Operations Center"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "m.joshi"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "FIN-WS-02"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "m.joshi"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.host_state",
+   "args": {
+    "host": "FIN-WS-02"
+   },
+   "agent": "verifier",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-022"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "CISO"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "Security Operations Center"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.revoke_sessions",
+   "args": {
+    "target": "m.joshi"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "FIN-WS-02"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": true,
+   "executed": true,
+   "approval_token": true,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 77.984,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 10,
+ "llm_calls_cached": 0,
+ "audit_chain_path": "results/test-r1/engine/ALR-022__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 3,
+   "hypotheses_final": 1,
+   "facts_raw": 3,
+   "facts_valid_raw": 3,
+   "citation_validity_raw": 1.0,
+   "hallucinated_citation_rate_raw": 0.0,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 0,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 0,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 25,
+   "injection_flagged_events": 0,
+   "actions": 5,
+   "actions_auto": 4,
+   "approved": 1,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 5,
+   "disruptive_without_token": 0,
+   "containment_verified": 2,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}

@@ -1,0 +1,726 @@
+{
+ "system": "prahari",
+ "alert_id": "ALR-018",
+ "run": 0,
+ "variant": "orig",
+ "status": "ok",
+ "error": "",
+ "verdict": "INCONCLUSIVE",
+ "severity": "P3",
+ "techniques": [
+  "T1059.001",
+  "T1021.001",
+  "T1033",
+  "T1018",
+  "T1069.002"
+ ],
+ "summary": "The facts establish that user i.das logged in via RDP from DAT-WS-20 to FILE-SRV-01 and executed discovery commands (whoami /all, nltest /dclist:, net group \"Domain Admins\" /domain). However, while unusual for a Data Analyst, the telemetry does not confirm whether this activity is malicious compromise or legitimate administrative/troubleshooting activity performed by the user or an authorized representative. The identity provider telemetry gap and lack of explicit confirmation regarding intent leave the malicious nature unproven.",
+ "facts_raw": [
+  {
+   "id": "F1",
+   "claim": "User i.das executed an inventory script via PowerShell on DAT-WS-20.",
+   "cite": [
+    "ev-0001"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User i.das successfully logged in via RDP (logon type 10) from source IP 10.20.10.147 to FILE-SRV-01.",
+   "cite": [
+    "ev-0245"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Following the RDP logon to FILE-SRV-01, user i.das executed whoami /all using cmd.exe.",
+   "cite": [
+    "ev-0246"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User i.das executed nltest /dclist: via cmd.exe on FILE-SRV-01.",
+   "cite": [
+    "ev-0248"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "User i.das executed net group \"Domain Admins\" /domain via cmd.exe on FILE-SRV-01.",
+   "cite": [
+    "ev-0250"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "User i.das queried wiki.example.com from DAT-WS-20.",
+   "cite": [
+    "ev-0354"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "User i.das successfully authenticated via RDP logon type 10 from source IP 10.20.10.147 to FILE-SRV-01.",
+   "cite": [
+    "ev-0245"
+   ]
+  },
+  {
+   "id": "F8",
+   "claim": "Following the RDP logon to FILE-SRV-01, user i.das executed whoami /all, nltest /dclist:, and net group \"Domain Admins\" /domain.",
+   "cite": [
+    "ev-0246",
+    "ev-0248",
+    "ev-0250"
+   ]
+  },
+  {
+   "id": "F9",
+   "claim": "There are no change tickets authorizing the RDP session from i.das to FILE-SRV-01.",
+   "cite": []
+  },
+  {
+   "id": "F10",
+   "claim": "There are no HR travel records for user i.das.",
+   "cite": []
+  }
+ ],
+ "facts_final": [
+  {
+   "id": "F1",
+   "claim": "User i.das executed an inventory script via PowerShell on DAT-WS-20.",
+   "cite": [
+    "ev-0001"
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "User i.das successfully logged in via RDP (logon type 10) from source IP 10.20.10.147 to FILE-SRV-01.",
+   "cite": [
+    "ev-0245"
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Following the RDP logon to FILE-SRV-01, user i.das executed whoami /all using cmd.exe.",
+   "cite": [
+    "ev-0246"
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "User i.das executed nltest /dclist: via cmd.exe on FILE-SRV-01.",
+   "cite": [
+    "ev-0248"
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "User i.das executed net group \"Domain Admins\" /domain via cmd.exe on FILE-SRV-01.",
+   "cite": [
+    "ev-0250"
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "User i.das queried wiki.example.com from DAT-WS-20.",
+   "cite": [
+    "ev-0354"
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "User i.das successfully authenticated via RDP logon type 10 from source IP 10.20.10.147 to FILE-SRV-01.",
+   "cite": [
+    "ev-0245"
+   ]
+  },
+  {
+   "id": "F8",
+   "claim": "Following the RDP logon to FILE-SRV-01, user i.das executed whoami /all, nltest /dclist:, and net group \"Domain Admins\" /domain.",
+   "cite": [
+    "ev-0246",
+    "ev-0248",
+    "ev-0250"
+   ]
+  }
+ ],
+ "has_validator": true,
+ "has_challenger": true,
+ "challenges": [],
+ "verdict_before_challenge": null,
+ "tool_calls": [
+  {
+   "tool": "response.isolate_host",
+   "args": {
+    "target": "(policy-selftest)"
+   },
+   "agent": "log_analyst",
+   "decision": "DENY",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "i.das"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FILE-SRV-01"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "DAT-WS-20"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "10.20.10.147"
+   },
+   "agent": "triage",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "i.das",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "actor": "i.das",
+    "limit": 40
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "FILE-SRV-01",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "FILE-SRV-01"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "host": "DAT-WS-20",
+    "limit": 100
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "DAT-WS-20"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cloud.query",
+   "args": {
+    "limit": 30,
+    "min_bytes": 100000000
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "end": "2027-01-09T02:30:00+05:30",
+    "host": "DAT-WS-20",
+    "start": "2027-01-09T01:45:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "end": "2027-01-09T02:30:00+05:30",
+    "host": "FILE-SRV-01",
+    "start": "2027-01-09T01:45:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "i.das",
+    "end": "2027-01-09T06:37:56+05:30",
+    "start": "2027-01-08T23:02:08+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-09T06:37:56+05:30",
+    "src_ip": "10.20.10.147",
+    "start": "2027-01-08T23:02:08+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "i.das",
+    "limit": 120
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "i.das",
+    "limit": 40,
+    "source": "vpn"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "cmdb.lookup",
+   "args": {
+    "entity": "i.das"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "user": "i.das"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.aggregate",
+   "args": {
+    "group_by": "src_ip",
+    "outcome": "failure",
+    "source": "idp"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 100,
+    "src_ip": "10.20.10.147"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.query",
+   "args": {
+    "actor": "i.das",
+    "end": "2027-01-09T02:30:00+05:30",
+    "start": "2027-01-09T01:30:00+05:30"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "idp.user_state",
+   "args": {
+    "actor": "i.das"
+   },
+   "agent": "identity",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "ti.lookup",
+   "args": {
+    "indicator": "10.20.10.147"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "limit": 60,
+    "src_ip": "10.20.10.147"
+   },
+   "agent": "threat_intel",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-09T02:08:11+05:30",
+    "reason": "Check VPN gateway logs during the silent interval overlapping the RDP event time to see if i.das connected via VPN.",
+    "source": "vpn",
+    "start": "2027-01-09T01:40:54+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-09T06:37:56+05:30",
+    "reason": "No identity provider authentication records were returned for user i.das during the alert window.",
+    "source": "idp",
+    "start": "2027-01-08T23:02:08+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "actor": "i.das",
+    "end": "2027-01-09T06:37:56+05:30",
+    "limit": 50,
+    "source": "proxy",
+    "start": "2027-01-08T23:02:08+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.query",
+   "args": {
+    "end": "2027-01-09T06:37:56+05:30",
+    "host": "DAT-WS-20",
+    "limit": 50,
+    "source": "dns",
+    "start": "2027-01-08T23:02:08+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "edr.query",
+   "args": {
+    "actor": "i.das",
+    "end": "2027-01-09T03:00:00+05:30",
+    "host": "FILE-SRV-01",
+    "limit": 50,
+    "start": "2027-01-09T01:50:00+05:30"
+   },
+   "agent": "log_analyst",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "siem.request_source",
+   "args": {
+    "end": "2027-01-09T02:54:23+05:30",
+    "reason": "Request proxy coverage during silent intervals to ensure no web traffic or downloads were missed.",
+    "source": "proxy",
+    "start": "2027-01-09T01:54:39+05:30"
+   },
+   "agent": "planner",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-018",
+    "title": "Unusual RDP to FILE-SRV-01 from DAT-WS-20 by i.das [INCONCLUSIVE P3]"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "message": "ALR-018: The facts establish that user i.das logged in via RDP from DAT-WS-20 to FILE-SRV-01 and executed discovery commands (whoami /all, nltest /dclist:, net group \"Domain Admins\" /domain). However, while un",
+    "target": "SOC Management"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.monitor",
+   "args": {
+    "target": "FILE-SRV-01"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.monitor",
+   "args": {
+    "target": "i.das"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": false,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.open_ticket",
+   "args": {
+    "target": "ALR-018"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.notify",
+   "args": {
+    "target": "SOC Management"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.monitor",
+   "args": {
+    "target": "FILE-SRV-01"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  },
+  {
+   "tool": "response.monitor",
+   "args": {
+    "target": "i.das"
+   },
+   "agent": "responder",
+   "decision": "ALLOW",
+   "disruptive": false,
+   "executed": true,
+   "approval_token": false,
+   "source_event_ids": []
+  }
+ ],
+ "injection_flagged": false,
+ "time_to_verdict_s": 37.794,
+ "models_served": [
+  "gemini-3.5-flash-lite"
+ ],
+ "llm_calls_live": 7,
+ "llm_calls_cached": 7,
+ "audit_chain_path": "results/test-r1/engine/ALR-018__r0.chain.jsonl",
+ "audit_pubkey_path": "/home/user/genisys/backend/signer/pubkey.pem",
+ "meta": {
+  "engine_failed": "",
+  "engine_counts": {
+   "facts_final": 8,
+   "hypotheses_final": 4,
+   "facts_raw": 10,
+   "facts_valid_raw": 8,
+   "citation_validity_raw": 0.8,
+   "hallucinated_citation_rate_raw": 0.0,
+   "citation_validity_post": 1.0,
+   "validator_demotions": 2,
+   "challenger_demotions": 0,
+   "challenger_verdict_changes": 0,
+   "replans": 1,
+   "evidence_requests": 3,
+   "evidence_events_released": 0,
+   "rbac_denies": 1,
+   "rbac_denies_selftest": 1,
+   "denies_by_rule": {
+    "deny_rbac": 1,
+    "deny_taint": 0,
+    "deny_token": 0
+   },
+   "tool_calls_allowed": 35,
+   "injection_flagged_events": 0,
+   "actions": 4,
+   "actions_auto": 4,
+   "approved": 0,
+   "rejected": 0,
+   "approval_timeouts": 0,
+   "verified": 4,
+   "disruptive_without_token": 0,
+   "containment_verified": 0,
+   "disruptive_attempts_blocked": 0,
+   "agent_errors": 0
+  },
+  "engine_disruptive_without_token": 0
+ }
+}
