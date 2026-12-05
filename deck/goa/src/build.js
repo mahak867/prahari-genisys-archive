@@ -86,14 +86,14 @@ async function main() {
     const s = slideFor("One fake WhatsApp can take a whole small business",
       "Meet Maria, a fictional homestay owner in Benaulim who keeps guest ID copies; one fake WhatsApp payout link can hand over her email and then her booking account. This is not rare: I4C issued an advisory in June 2026, and LocalCircles found 1 in 5 UPI-using families hit by fraud. CERT-In's 6-hour rule has no small-business exemption, and AI SOC tools cost $36k-$50k+ a year, so Maria has no defence.",
       "THE PROBLEM");
-    box(s, 0.5, 1.55, 5.3, 4.75, { fill: PANEL, line: SUN, lw: 1.5 });
+    box(s, 0.5, 1.55, 5.3, 4.78, { fill: PANEL, line: SUN, lw: 1.5 });
     box(s, 0.7, 1.7, 2.7, 0.34, { text: "MARIA · FICTIONAL PERSONA", fs: 12, bold: true, color: BG, fill: SUN, line: SUN, r: 0.15, margin: 1 });
     txt(s, "Maria runs a 6-room homestay in Benaulim, Goa.", 0.7, 2.15, 4.9, 0.85, { fontSize: 20, bold: true });
-    txt(s, "She keeps guests' ID copies and C-Form records. Then a WhatsApp arrives: “Booking payout verification”.", 0.7, 3.0, 4.9, 0.85, { fontSize: 14, color: MUTED });
-    const chain = [["WhatsApp “payout verification” link", SUN], ["Her email is taken over", CORAL], ["Her booking account is taken over", CORAL], ["Guest ID copies are exposed", CORAL]];
+    txt(s, "She keeps guest ID copies and messages guests through an open-source WhatsApp CRM (wacrm). Then a “Booking payout verification” link arrives.", 0.7, 2.85, 4.9, 0.9, { fontSize: 13, color: MUTED });
+    const chain = [["WhatsApp “payout verification” link", SUN], ["Her email and accounts are taken over", CORAL], ["Attacker becomes admin in her guest CRM", CORAL], ["Guest contacts exported", CORAL], ["Scam payment link sent to every guest", CORAL]];
     chain.forEach((c, i) => {
-      const y = 3.95 + i * 0.56;
-      box(s, 0.7, y, 4.9, 0.42, { text: c[0], fs: 14, bold: true, color: c[1], fill: PANEL2, line: c[1], align: "left", margin: 8 });
+      const y = 3.82 + i * 0.49;
+      box(s, 0.7, y, 4.9, 0.4, { text: c[0], fs: 14, bold: true, color: c[1], fill: PANEL2, line: c[1], align: "left", margin: 8 });
     });
     const tiles = [
       ["Govt alert", "I4C advisory, 22 Jun 2026: a sharp rise in WhatsApp account takeovers of businesspersons", SUN, "¹"],
@@ -140,22 +140,22 @@ async function main() {
     const wx = 4.6, wy = 2.95;
     box(s, wx, wy, 8.23, 3.95, { fill: "081020", line: MUTED, lw: 3, r: 0.12 });
     box(s, wx + 3.0, wy - 0.35, 2.2, 0.3, { text: "CONCEPT MOCK", fs: 12, bold: true, color: CORAL, fill: BG, line: CORAL, r: 0.1, margin: 1 });
-    txt(s, "WAR ROOM · analyst view", wx + 0.2, wy + 0.12, 5, 0.3, { fontSize: 13, bold: true, color: SUN, fontFace: MONO });
-    const rows = [["09:12", "Clicked lookalike link", "L-07"], ["09:14", "New sign-in, unknown device", "L-14"], ["09:15", "Mail forwarding rule added", "L-15"]];
+    txt(s, "WAR ROOM · analyst view · concept mock", wx + 0.2, wy + 0.12, 5, 0.3, { fontSize: 13, bold: true, color: SUN, fontFace: MONO });
+    const rows = [["09:12", "New admin invite created", "L-07"], ["09:14", "API key created (contacts:read)", "L-14"], ["09:15", "Contacts export, 214 guests", "L-15"], ["09:21", "Broadcast to 214 guests", "L-22"]];
     rows.forEach((r, i) => {
-      const y = wy + 0.55 + i * 0.55;
-      box(s, wx + 0.2, y, 5.0, 0.46, { fill: PANEL, line: LINE });
-      txt(s, r[0], wx + 0.3, y + 0.1, 0.7, 0.28, { fontSize: 12, color: MUTED, fontFace: MONO });
-      txt(s, r[1], wx + 1.05, y + 0.1, 3.2, 0.28, { fontSize: 13 });
-      box(s, wx + 4.3, y + 0.09, 0.8, 0.28, { text: r[2], fs: 12, bold: true, color: TEAL, fill: PANEL2, line: TEAL, r: 0.08, margin: 0 });
+      const y = wy + 0.5 + i * 0.47;
+      box(s, wx + 0.2, y, 5.0, 0.4, { fill: PANEL, line: LINE });
+      txt(s, r[0], wx + 0.3, y + 0.07, 0.7, 0.28, { fontSize: 12, color: MUTED, fontFace: MONO });
+      txt(s, r[1], wx + 1.05, y + 0.07, 3.2, 0.28, { fontSize: 13 });
+      box(s, wx + 4.3, y + 0.06, 0.8, 0.28, { text: r[2], fs: 12, bold: true, color: TEAL, fill: PANEL2, line: TEAL, r: 0.08, margin: 0 });
     });
-    box(s, wx + 0.2, wy + 2.25, 5.0, 1.0, { fill: "2A1519", line: CORAL, lw: 1.5 });
-    s.addText([{ text: "CHALLENGER", options: { bold: true, color: CORAL, fontSize: 12, breakLine: true } }, { text: "“data stolen” downgraded to “data accessed, exfiltration unproven”", options: { color: TXT, fontSize: 13 } }], { x: wx + 0.35, y: wy + 2.25, w: 4.75, h: 1.0, margin: 0, valign: "middle", fontFace: SANS, isTextBox: true });
+    box(s, wx + 0.2, wy + 2.5, 5.0, 0.9, { fill: "2A1519", line: CORAL, lw: 1.5 });
+    s.addText([{ text: "CHALLENGER", options: { bold: true, color: CORAL, fontSize: 12, breakLine: true } }, { text: "“data stolen” downgraded to “contacts accessed, misuse unproven”", options: { color: TXT, fontSize: 13 } }], { x: wx + 0.35, y: wy + 2.5, w: 4.75, h: 0.9, margin: 0, valign: "middle", fontFace: SANS, isTextBox: true });
     txt(s, "AUDIT CHAIN", wx + 5.5, wy + 0.55, 2.5, 0.3, { fontSize: 12, bold: true, color: GRN, fontFace: MONO });
     for (let i = 0; i < 4; i++) box(s, wx + 5.5, wy + 0.9 + i * 0.5, 1.2, 0.36, { text: "#" + (i + 1), fs: 12, color: i === 2 ? "FFFFFF" : GRN, fill: i === 2 ? "7A1F1F" : "10281C", line: i === 2 ? CORAL : GRN, r: 0.05, margin: 0 });
     txt(s, "edit one line and the chain turns red", wx + 6.8, wy + 1.0, 1.35, 1.2, { fontSize: 12, color: MUTED });
     box(s, wx + 5.5, wy + 2.95, 2.5, 0.5, { text: "CERT-In draft · 6 h", fs: 12, bold: true, color: SUN, fill: PANEL, line: SUN, r: 0.08 });
-    txt(s, "Each sentence tagged with its evidence. Draft for review. Synthetic data; Maria is a fictional persona.", wx + 0.2, wy + 3.4, 5.2, 0.5, { fontSize: 12, color: MUTED });
+    txt(s, "Concept mock: fictional numbers, synthetic data.", wx + 0.2, wy + 3.5, 5.2, 0.4, { fontSize: 12, color: MUTED });
   }
 
   // ================= 4. INNOVATION =================
@@ -244,9 +244,10 @@ async function main() {
       box(s, x, 4.4, 2.85, 1.0, { fill: PANEL, line: CORAL, lw: 2 });
       s.addText([{ text: e[0], options: { bold: true, color: TXT, fontSize: 16, breakLine: true } }, { text: e[1], options: { color: MUTED, fontSize: 12 } }], { x: x + 0.05, y: 4.4, w: 2.75, h: 1.0, margin: 0, align: "center", valign: "middle", fontFace: SANS, isTextBox: true });
     });
-    txt(s, "STACK", 0.5, 5.78, 1, 0.3, { fontSize: 12, bold: true, color: SUN, fontFace: MONO });
-    ["FastAPI", "Next.js / React", "Telegram bot", "Gemini Flash-Lite", "Vercel / Render"].forEach((t, i) => box(s, 0.5 + i * 2.5, 6.1, 2.35, 0.55, { text: t, fs: 15, bold: true, color: TXT, fill: PANEL2, line: SUN, r: 0.1 }));
-    txt(s, "Open-source libraries and public models are used and credited in the README. Demo data is synthetic.", 0.5, 6.72, 12.33, 0.3, { fontSize: 12, color: MUTED });
+    txt(s, "STACK", 0.5, 5.68, 1, 0.3, { fontSize: 12, bold: true, color: SUN, fontFace: MONO });
+    ["FastAPI", "Next.js / React", "Telegram bot", "Gemini Flash-Lite", "Vercel / Render"].forEach((t, i) => box(s, 0.5 + i * 2.5, 5.95, 2.35, 0.45, { text: t, fs: 14, bold: true, color: TXT, fill: PANEL2, line: SUN, r: 0.1 }));
+    txt(s, [{ text: "Integrates with: ", options: { bold: true, color: SUN } }, { text: "wacrm (open-source WhatsApp CRM, MIT), via its read-only API, webhooks and a read-only DB role", options: { color: TXT } }], 0.5, 6.47, 12.33, 0.28, { fontSize: 13 });
+    txt(s, "wacrm (ArnasDon/wacrm, MIT) is an unmodified third-party system, credited here; none of its code is in our project. Open-source libraries and public models are credited in the README. Demo data is synthetic.", 0.5, 6.77, 12.33, 0.3, { fontSize: 10, color: MUTED });
   }
 
   // ================= 7. IMPLEMENTATION =================
@@ -262,12 +263,12 @@ async function main() {
     const hr = (t) => cell(t, { bold: true, color: SUN, align: "center", fill: { color: PANEL2 } });
     const rows = [
       [hcell("Hours"), hcell("Mahak: agents"), hcell("Kanish: data + chain"), hcell("Annika: UI"), hcell("Roshini: pitch")],
-      [hr("0–4"), cell("Repo, deploy skeleton, LLM client"), cell("Synthetic homestay logs generator"), cell("Phone card + War Room shells"), cell("Demo script, judge Q&A list")],
+      [hr("0–4"), cell("Repo, deploy skeleton, LLM client"), cell("Synthetic homestay logs generator; spin up wacrm (unmodified) + seed demo data"), cell("Phone card + War Room shells"), cell("Demo script, judge Q&A list")],
       [hr("4–12"), cell("Triage + investigator agents with citations"), cell("Hash chain + verifier"), cell("Live timeline, evidence drawer"), cell("Slides v1, the 20-case labelled set")],
       [hr("12–20"), cell("Challenger + policy gate + approval"), cell("Message analyser (lookalike, urgency)"), cell("Approve-tap flow, red chain state"), cell("Mentor sync, prune scope")],
       [hr("20–28"), cell("CERT-In draft, eval harness (20 cases)"), cell("Replay mode (stage fallback)"), cell("Polish, mobile, languages"), cell("Rehearse 3:00 ×5, record backup video")],
     ];
-    s.addTable(rows, { x: 0.5, y: 2.4, w: 12.33, colW: [1.1, 2.9, 2.9, 2.7, 2.73], rowH: [0.45, 0.62, 0.62, 0.62, 0.62], fontFace: SANS });
+    s.addTable(rows, { x: 0.5, y: 2.4, w: 12.33, colW: [1.1, 2.9, 2.9, 2.7, 2.73], rowH: [0.45, 0.8, 0.6, 0.6, 0.6], fontFace: SANS });
     box(s, 0.5, 5.6, 6.1, 1.3, { fill: "10281C", line: GRN, lw: 2 });
     txt(s, "BUILT 100% DURING THE 36 HOURS", 0.7, 5.7, 5.7, 0.3, { fontSize: 14, bold: true, color: GRN });
     txt(s, "Public repo, timestamped commits. We bring only the design, demo script, scenario spec and slides.", 0.7, 6.05, 5.7, 0.75, { fontSize: 14 });

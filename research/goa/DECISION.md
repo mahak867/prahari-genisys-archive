@@ -36,20 +36,25 @@ Inputs: `A-organiser-winners.md` (organiser, 40 winning projects, winning patter
 ## 4. Final idea: **PRAHARI: "the security guard for small businesses that can't afford one"**
 **Named victim (Goa-local and memorable):** *Maria, who runs a 6-room homestay in Benaulim.*
 - Like most Goa homestays, she keeps guests' ID copies and C-Form records for foreign guests, so a breach exposes personal data.
-- She gets a WhatsApp "Booking partner payout verification" link, and her email and booking account are taken over.
-- All data is synthetic, the brands are fictional, and the scene is labelled as such.
+- She uses **wacrm**, an open-source WhatsApp CRM (MIT), to message her guests. wacrm is the unmodified third-party system PRAHARI integrates with; we credit it and never copy its code.
+- She gets a WhatsApp "Booking partner payout verification" link, and her email and booking account are taken over. The takeover now ends in her CRM: the attacker invites themself as admin or creates an API key, **exports the guest contacts, sends a scam payment-link broadcast to every guest, and deletes messages**.
+- All data is synthetic, the brands are fictional, and the scene is labelled as such. Integration design: `WACRM_INTEGRATION.md`.
 
 **The non-obvious insight:** existing AI security tools either *chat* about security or *act* on it. Nothing gives a small business owner (or the analyst helping them) an investigation **where every sentence is provable and the record can't be edited afterwards**. That proof is what a regulator (CERT-In, 6 hours) or an insurer asks for. Big SOC tools cost $36k–$50k+ a year (Prophet, Dropzone pricing). Maria pays nothing like that.
 
+**Second insight (CRM angle):** small businesses run open-source WhatsApp CRMs with no audit trail (wacrm has no audit log, no MFA, hard deletes and no login, role or API-key history). PRAHARI investigates and becomes that trail: its hash-chained log is the audit record the CRM never had. It reads wacrm through a read-only API key, webhooks and a read-only DB role, and containment (revoke key, remove member, halt broadcast) is proposed to Maria and needs her tap.
+
 **The product, as a closed loop:**
 1. **Catch (live input):** Maria forwards a suspicious message (Telegram bot or web share target; WhatsApp Business API is too risky in 36 h). An agent rates it with *cited reasons* (lookalike domain, urgency pattern, new-sender signals) in plain Hindi, English or Konkani.
-2. **Investigate:** if she already clicked, agents pull the account's sign-in and mailbox-rule logs (synthetic Google Workspace / booking-portal logs) and build a timeline. **Every claim links to the raw log line.**
+2. **Investigate:** if she already clicked, agents pull the account's sign-in and mailbox-rule logs (synthetic Google Workspace / booking-portal logs) and the wacrm events (new admin invite, API key created, contacts export, broadcast to all guests, deletions) and build a timeline. **Every claim links to the raw log line.**
 3. **Challenge:** a Challenger agent attacks the findings live and downgrades one overclaim, for example "data stolen" becomes "data accessed, exfiltration unproven".
 4. **Approve:** Maria gets a one-tap phone card: "Sign out all sessions + reset password?". Nothing disruptive runs without her tap, and the action is checked afterwards.
 5. **Prove:** a hash-chained audit log. On stage a judge edits one line and the chain turns **red**.
 6. **Report:** a CERT-In 6-hour incident draft and a plain-language note to guests, each sentence tagged with its evidence, labelled "draft for review".
 
 **The one number (measured during the event, honestly):** on 20 labelled cases built at the event, PRAHARI makes **0 unsupported claims** against **X%** for a plain single-LLM answer, plus time-to-report in minutes against the 6-hour deadline. Report whatever the measurement shows; no accuracy claims beyond it.
+
+**Fallback:** the synthetic-logs path stays. If wacrm plus a Meta test number is not working by hour 4, seed wacrm's DB with synthetic rows (no Meta API); if that also slips, replay mode over synthetic logs.
 
 **Target categories:** Overall, with **Best AI & Agent Architecture** as the main side prize. Show the agent graph, model names, a reasoning trace and one handled failure. UX is covered by a mobile-first owner view plus the analyst War Room.
 
