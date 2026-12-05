@@ -7,6 +7,13 @@ Inputs: `A-organiser-winners.md` (organiser, 40 winning projects, winning patter
 - **Organiser:** student-led and independent. Startup Goa lists it; the only named person (Harsh Dhankhar) is UNVERIFIED.
 - **Unconfirmed:** no earlier edition, no named judges, sponsors or venue. The ₹10L prize is only "targeted".
 - **Credibility:** medium-low. The PPT costs nothing, so submit it. **Gate travel spending** on written answers from the organiser: legal entity, venue, judges, sponsors and whether the prize money is secured.
+- **Site check (goabuilds.com, read 5 Dec):**
+  - The terms page names the organiser **"GOBITSNBYTES FOUNDATION"**, branded "bits&bytes™". A web search found no trace of this entity.
+  - The cap is **"300 BUILDERS ONLY"** against about 9.5k Unstop registrations, so Round 1 shortlists only a few percent.
+  - The FAQ says applications are judged on "prior projects, GitHub commits, design portfolios": a strong public GitHub profile helps selection.
+  - Prizes are "under final sponsor sign-off". Community partners are small student groups (HackShastra, DevSphere India, CodeHive…).
+  - Venue: "North Goa Shoreline", but the coordinates given (15.2993 N, 74.1240 E) point inland in South Goa, and Unstop says South Goa. The terms are dated "January 2027", which is in the future.
+  - These are sloppy signs for a first edition, not proof of a scam.
 - **Hard rule:** all code is written during the 36 hours. A public repo is expected, and a single bulk commit is a red flag.
 
 ## 2. What wins here (evidence-backed patterns)
