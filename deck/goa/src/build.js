@@ -66,8 +66,8 @@ async function main() {
     sunRows.forEach((r, ri) => { for (let c = r[0]; c <= r[1]; c++) s.addShape(pres.shapes.RECTANGLE, { x: cx + c * sq, y: 0.7 + ri * sq, w: sq - 0.03, h: sq - 0.03, fill: { color: ri < 3 ? SUN : CORAL }, line: { color: BG, width: 0 } }); });
     for (let row = 0; row < 3; row++) for (let c = 0; c < 9; c++) if ((c + row) % 2 === 0) s.addShape(pres.shapes.RECTANGLE, { x: 8.55 + c * 0.5, y: 3.0 + row * 0.3, w: 0.44, h: 0.22, fill: { color: row === 0 ? TEAL : "1B7F86" }, line: { color: BG, width: 0 } });
     txt(s, "GOA BUILDATHON '27  ·  ROUND 1", 0.6, 0.6, 7, 0.3, { fontSize: 14, bold: true, color: SUN, fontFace: MONO, charSpacing: 3 });
-    s.addText("PRAHARI", { x: 0.6, y: 1.0, w: 7.6, h: 1.3, fontFace: SANS, fontSize: 80, bold: true, color: TXT, margin: 0, valign: "middle", isTextBox: true, charSpacing: 6, objectName: "Title" });
-    txt(s, "The security guard for the shop that can't afford one", 0.6, 2.4, 7.4, 1.2, { fontSize: 32, bold: true, color: SUN });
+    s.addText("PRAHARI", { x: 0.6, y: 1.0, w: 7.6, h: 0.5, fontFace: SANS, fontSize: 28, bold: true, color: TEAL, margin: 0, valign: "middle", isTextBox: true, charSpacing: 8 });
+    s.addText("The security guard for the shop that can't afford one", { x: 0.6, y: 1.6, w: 7.6, h: 2.1, fontFace: SANS, fontSize: 44, bold: true, color: TXT, margin: 0, valign: "top", isTextBox: true, objectName: "Title" });
     box(s, 0.6, 3.85, 5.9, 0.42, { text: "Track: Open Innovation", fs: 14, bold: true, color: BG, fill: TEAL, line: TEAL, r: 0.2 });
     box(s, 6.6, 3.85, 6.2, 0.42, { text: "Targeting: Best AI & Agent Architecture", fs: 14, bold: true, color: BG, fill: SUN, line: SUN, r: 0.2 });
     txt(s, "TEAM ZERO TRUST ISSUES", 0.6, 4.55, 6, 0.3, { fontSize: 14, bold: true, color: CORAL, charSpacing: 3 });
@@ -161,31 +161,31 @@ async function main() {
   // ================= 4. INNOVATION =================
   {
     const s = slideFor("Every sentence provable. The record can't be edited afterwards.",
-      "AI security tools either chat about security or act on it; none gives a small owner an investigation where every sentence is provable and the record cannot be silently edited. The comparison is from our public-source review in December 2026, and 'none public' means we found nothing, not proof of absence. Judges can test the tamper-evidence live, and the one number we will measure at the event is a target, not a result.",
+      "AI security tools either chat about security or act on it; none gives a small owner an investigation where every sentence is provable and the record cannot be silently edited. The comparison is from our public-source review in December 2026, and 'none public' means we found nothing, not proof of absence. The hash chain covers incident evidence, and every sentence links to a raw log line. A judge can tamper with one line live on stage and watch verification turn red. The concept demo behind the QR code is scripted with synthetic data. Also, the one number we will measure at the event is a target, not a result.",
       "THE INNOVATION");
     const Y = (t) => cell(t, { color: GRN, bold: true, align: "center" });
     const N = (t) => cell(t, { color: CORAL, align: "center" });
     const M = (t) => cell(t, { color: SUN, align: "center" });
     const rows = [
       [hcell("Capability"), hcell("ChatGPT-style assistant", { align: "center" }), hcell("Enterprise AI SOC", { align: "center" }), hcell("PRAHARI", { align: "center", color: BG, fill: { color: SUN } })],
-      [cell("Cited evidence per claim"), N("Not by default"), M("Vendor-claimed audit trail"), Y("Every claim to a log line")],
+      [cell("Cited evidence per claim"), N("Not by default"), M("Vendor-claimed audit trail"), Y("Every sentence links to a raw log line")],
       [cell("Adversarial self-check"), N("No"), M("None public"), Y("Challenger agent")],
       [cell("Human-gated action"), N("Chat only"), M("Varies"), Y("One-tap approval")],
-      [cell("Tamper-evident record"), N("No"), M("None public"), Y("Hash chain, edits show red")],
+      [cell("Tamper-evident record"), N("No"), M("None public"), Y("Hash chain over incident evidence; edits show red")],
       [cell("Regulator-ready draft"), N("Generic text"), M("None public for CERT-In"), Y("CERT-In 6 h draft")],
       [cell("SME price"), Y("Low"), N("$36k–$50k+/yr"), Y("Free tier for owners")],
       [cell("Indian languages"), Y("Yes"), M("None found in Indian languages"), Y("Hindi, English, Konkani")],
     ];
-    s.addTable(rows, { x: 0.5, y: 1.55, w: 8.4, colW: [2.3, 1.85, 2.0, 2.25], rowH: [0.5, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55], fontFace: SANS });
-    box(s, 9.2, 1.55, 3.63, 3.0, { fill: PANEL, line: SUN, lw: 2 });
-    txt(s, "ONE NUMBER WE'LL MEASURE AT THE EVENT", 9.4, 1.67, 3.25, 0.5, { fontSize: 12, bold: true, color: SUN, fontFace: MONO });
-    txt(s, "Unsupported claims", 9.4, 2.2, 3.25, 0.4, { fontSize: 18, bold: true });
-    txt(s, "PRAHARI vs a single-LLM baseline, on 20 labelled cases. Target: 0 vs the baseline's rate.", 9.4, 2.65, 3.25, 1.0, { fontSize: 14 });
-    box(s, 9.4, 3.8, 3.23, 0.5, { text: "A target to measure, not a result", fs: 12, bold: true, color: CORAL, fill: BG, line: CORAL, r: 0.1, margin: 2 });
-    box(s, 9.2, 4.75, 3.63, 1.35, { fill: PANEL2, line: LINE });
-    txt(s, "Agents reason. Code enforces.", 9.4, 4.85, 3.25, 0.4, { fontSize: 16, bold: true, color: TEAL });
-    txt(s, "An uncited sentence is rejected by code, not by a polite prompt.", 9.4, 5.28, 3.25, 0.75, { fontSize: 13 });
-    txt(s, "Judges can test it live: edit any audit line on stage → the chain turns red.", 0.5, 6.0, 8.4, 0.3, { fontSize: 14, bold: true, color: GRN });
+    s.addTable(rows, { x: 0.5, y: 1.55, w: 8.4, colW: [2.3, 1.85, 2.0, 2.25], rowH: [0.5, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52], fontFace: SANS });
+    box(s, 9.2, 1.55, 3.63, 2.6, { fill: PANEL, line: SUN, lw: 2 });
+    txt(s, "ONE NUMBER WE'LL MEASURE AT THE EVENT", 9.4, 1.65, 3.25, 0.45, { fontSize: 12, bold: true, color: SUN, fontFace: MONO });
+    txt(s, "Unsupported claims", 9.4, 2.1, 3.25, 0.35, { fontSize: 18, bold: true });
+    txt(s, "PRAHARI vs a single-LLM baseline, on 20 labelled cases. Target: 0 vs the baseline's rate.", 9.4, 2.5, 3.25, 0.9, { fontSize: 14 });
+    box(s, 9.4, 3.5, 3.23, 0.45, { text: "A target to measure, not a result", fs: 12, bold: true, color: CORAL, fill: BG, line: CORAL, r: 0.1, margin: 2 });
+    box(s, 9.2, 4.3, 3.63, 1.8, { fill: PANEL2, line: TEAL, lw: 2 });
+    s.addImage({ path: path.resolve(__dirname, "qr-goa.png"), x: 9.35, y: 4.45, w: 1.5, h: 1.5, altText: "QR code linking to the PRAHARI concept demo" });
+    txt(s, "Scan: 80-second concept walkthrough (scripted, synthetic data)", 11.0, 4.45, 1.75, 1.5, { fontSize: 12, bold: true, valign: "middle" });
+    txt(s, [{ text: "The chain is over incident evidence. ", options: { color: SUN } }, { text: "Every sentence links to a raw log line. Tamper with one line live on stage and watch verification turn red.", options: { color: GRN } }], 0.5, 5.8, 8.4, 0.5, { fontSize: 14, bold: true });
     txt(s, "Comparison from our public-source review, Dec 2026. “None public” = nothing found publicly, not proof of absence. Prices: Prophet $50k/yr, Dropzone historic $36k/yr (AWS Marketplace; UnderDefense). PRAHARI column = design to be built at the event.", 0.5, 6.4, 12.33, 0.6, { fontSize: 10, color: MUTED });
   }
 
