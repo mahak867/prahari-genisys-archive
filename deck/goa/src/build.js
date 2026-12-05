@@ -59,7 +59,7 @@ async function main() {
   // ================= 1. TITLE =================
   {
     const s = pres.addSlide({ masterName: "BODY" });
-    s.addNotes("Open on the sentence: the security guard for the shop that can't afford one. PRAHARI means sentinel. Team Zero Trust Issues, Chennai Institute of Technology. Track: Open Innovation, aiming for Best AI & Agent Architecture. Everything shown as a product screen in this deck is a concept mock drawn as shapes; all event code is written fresh during the 36 hours.");
+    s.addNotes("Open on the line: PRAHARI is the security guard for the shop that can't afford one. We are Team Zero Trust Issues from Chennai Institute of Technology, in the Open Innovation track, aiming for Best AI & Agent Architecture. Every product screen is a concept mock, and all event code is written fresh during the 36 hours.");
     // pixel sun + sea, drawn from squares
     const sq = 0.3, cx = 10.75;
     const sunRows = [[-1, 1], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-2, 2], [-1, 1]];
@@ -84,7 +84,7 @@ async function main() {
   // ================= 2. PROBLEM =================
   {
     const s = slideFor("One fake WhatsApp can take a whole small business",
-      "Meet Maria, a fictional persona. She runs a 6-room homestay in Benaulim and keeps guest ID copies and C-Form records. A WhatsApp 'Booking partner payout verification' link leads to her email and then her booking account being taken over. This is not rare: I4C issued an advisory on WhatsApp account takeovers of businesspersons in June 2026; LocalCircles found 1 in 5 UPI-using families hit by fraud and 51% never complained; CERT-In's 6-hour rule has no small-business exemption; and AI SOC tools cost $36k-$50k+ a year. All data in our demo is synthetic.",
+      "Meet Maria, a fictional homestay owner in Benaulim who keeps guest ID copies; one fake WhatsApp payout link can hand over her email and then her booking account. This is not rare: I4C issued an advisory in June 2026, and LocalCircles found 1 in 5 UPI-using families hit by fraud. CERT-In's 6-hour rule has no small-business exemption, and AI SOC tools cost $36k-$50k+ a year, so Maria has no defence.",
       "THE PROBLEM");
     box(s, 0.5, 1.55, 5.3, 4.75, { fill: PANEL, line: SUN, lw: 1.5 });
     box(s, 0.7, 1.7, 2.7, 0.34, { text: "MARIA · FICTIONAL PERSONA", fs: 12, bold: true, color: BG, fill: SUN, line: SUN, r: 0.15, margin: 1 });
@@ -96,7 +96,7 @@ async function main() {
       box(s, 0.7, y, 4.9, 0.42, { text: c[0], fs: 14, bold: true, color: c[1], fill: PANEL2, line: c[1], align: "left", margin: 8 });
     });
     const tiles = [
-      ["Jun 2026", "I4C advisory: a sharp rise in WhatsApp account takeovers of professionals and businesspersons", SUN, "¹"],
+      ["Govt alert", "I4C advisory, 22 Jun 2026: a sharp rise in WhatsApp account takeovers of businesspersons", SUN, "¹"],
       ["1 in 5", "UPI-using families hit by fraud in 3 years, and 51% never filed a complaint", CORAL, "²"],
       ["6 hours", "CERT-In incident reporting deadline. No small-business exemption", TEAL, "³"],
       ["$36k–$50k+", "per year for AI SOC tools. Maria will never buy one", GRN, "⁴"],
@@ -104,16 +104,19 @@ async function main() {
     tiles.forEach((t, i) => {
       const x = 6.05 + (i % 2) * 3.45, y = 1.55 + Math.floor(i / 2) * 2.45;
       box(s, x, y, 3.3, 2.3, { fill: PANEL, line: LINE });
-      txt(s, t[0] + t[3], x + 0.15, y + 0.12, 3.0, 0.85, { fontSize: i === 3 ? 34 : 44, bold: true, color: t[2], valign: "middle" });
+      txt(s, t[0] + t[3], x + 0.15, y + 0.12, 3.0, 0.85, { fontSize: i === 3 ? 34 : i === 0 ? 38 : 44, bold: true, color: t[2], valign: "middle" });
       txt(s, t[1], x + 0.15, y + 1.0, 3.0, 1.25, { fontSize: 14 });
     });
-    txt(s, "¹ PIB press release PRID 2295889 (I4C, 22 Jun 2026).  ² LocalCircles survey via Business Standard (26 Jun 2025) and NewsMeter.  ³ CERT-In Directions, 28 Apr 2022 (PIB PRID 1826388); no-exemption reading per Sansa Legal.  ⁴ Prophet: $50,000/yr for 5,000 investigations (AWS Marketplace). Dropzone: historic $36,000/yr for 4,000 (UnderDefense).", 0.5, 6.4, 12.33, 0.6, { fontSize: 10, color: MUTED });
+    txt(s, [
+      { text: "Sources: ¹ PIB PRID 2295889 (I4C, 22 Jun 2026).  ² LocalCircles via Business Standard (26 Jun 2025) and NewsMeter.", options: { breakLine: true } },
+      { text: "³ CERT-In Directions (28 Apr 2022; PIB PRID 1826388), Sansa Legal.  ⁴ Prophet $50k/yr (AWS Marketplace); Dropzone $36k/yr (UnderDefense)." } ],
+      0.5, 6.4, 12.33, 0.5, { fontSize: 10, color: MUTED });
   }
 
   // ================= 3. SOLUTION =================
   {
     const s = slideFor("Catch it. Prove it. Ask before acting.",
-      "PRAHARI is one closed loop. Maria forwards the suspicious message; agents rate it with cited reasons; if she already clicked they investigate synthetic sign-in and mailbox-rule logs and every claim links to a raw log line; a Challenger agent attacks the findings; Maria approves containment with one tap; every step goes into a hash-chained log; a CERT-In 6-hour draft is generated, each sentence tagged with its evidence, marked 'draft for review'. Both screens here are concept mocks drawn as shapes.",
+      "PRAHARI is one closed loop: Maria forwards the message, agents rate it with cited reasons, investigate the logs, and a Challenger agent attacks their findings. Maria approves containment with one tap, every step goes into a hash-chained log, and a CERT-In draft is generated with each sentence tagged to evidence. Both screens are concept mocks drawn as shapes.",
       "THE PROPOSED SOLUTION");
     const steps = [["1  Catch", "cited reasons"], ["2  Investigate", "timeline + log links"], ["3  Challenge", "attacks own findings"], ["4  Approve", "owner taps once"], ["5  Prove", "hash-chained log"], ["6  Report", "CERT-In draft"]];
     const bw = 1.75, gap = 0.366;
@@ -158,7 +161,7 @@ async function main() {
   // ================= 4. INNOVATION =================
   {
     const s = slideFor("Every sentence provable. The record can't be edited afterwards.",
-      "The non-obvious insight: AI security tools either chat about security or act on it. Nothing gives a small owner, or the analyst helping them, an investigation where every sentence is provable and the record cannot be silently edited. That proof is what a regulator or insurer asks for. The comparison is from our public-source review in December 2026; 'none public' means we found nothing public, not a proof of absence. The one number we will measure at the event is a target, not a result.",
+      "AI security tools either chat about security or act on it; none gives a small owner an investigation where every sentence is provable and the record cannot be silently edited. The comparison is from our public-source review in December 2026, and 'none public' means we found nothing, not proof of absence. Judges can test the tamper-evidence live, and the one number we will measure at the event is a target, not a result.",
       "THE INNOVATION");
     const Y = (t) => cell(t, { color: GRN, bold: true, align: "center" });
     const N = (t) => cell(t, { color: CORAL, align: "center" });
@@ -182,13 +185,14 @@ async function main() {
     box(s, 9.2, 4.75, 3.63, 1.35, { fill: PANEL2, line: LINE });
     txt(s, "Agents reason. Code enforces.", 9.4, 4.85, 3.25, 0.4, { fontSize: 16, bold: true, color: TEAL });
     txt(s, "An uncited sentence is rejected by code, not by a polite prompt.", 9.4, 5.28, 3.25, 0.75, { fontSize: 13 });
-    txt(s, "Comparison from our public-source review, Dec 2026. “None public” = nothing found publicly, not proof of absence. Prices: Prophet $50k/yr, Dropzone historic $36k/yr (AWS Marketplace; UnderDefense). PRAHARI column = design to be built at the event.", 0.5, 6.3, 12.33, 0.6, { fontSize: 10, color: MUTED });
+    txt(s, "Judges can test it live: edit any audit line on stage → the chain turns red.", 0.5, 6.0, 8.4, 0.3, { fontSize: 14, bold: true, color: GRN });
+    txt(s, "Comparison from our public-source review, Dec 2026. “None public” = nothing found publicly, not proof of absence. Prices: Prophet $50k/yr, Dropzone historic $36k/yr (AWS Marketplace; UnderDefense). PRAHARI column = design to be built at the event.", 0.5, 6.4, 12.33, 0.6, { fontSize: 10, color: MUTED });
   }
 
   // ================= 5. USERS & IMPACT =================
   {
     const s = slideFor("Built for the owner. Handed to the helper.",
-      "Primary user: small business owners such as homestays, shops and clinics. Secondary: the IT person or MSSP who helps them. Monday morning: the owner opens PRAHARI, forwards what looks wrong, and gets a plain-language verdict with proof. Impact: a CERT-In-ready draft in minutes (a target we will measure) against a 6-hour deadline; DPDP Rule 7 breach duties start 13 May 2027 so we say DPDP-ready: Board notice without delay and a detailed report within 72 hours. Distribution: free for owners, paid for MSSPs.",
+      "Our primary user is the small business owner, such as a homestay, shop or clinic, and the secondary user is the IT person or MSSP who helps them. On Monday morning the owner forwards what looks wrong and gets a plain-language verdict with proof. Impact is a CERT-In-ready draft in minutes, a target we will measure, and we say DPDP-ready because Rule 7 breach duties start 13 May 2027.",
       "TARGET USERS & IMPACT");
     const cols = [
       ["PRIMARY USER", SUN, "Small business owners", "Homestays, shops, clinics. No security team, no SOC, just a WhatsApp and an email account that run the business."],
@@ -219,7 +223,7 @@ async function main() {
   // ================= 6. TECH STACK =================
   {
     const s = slideFor("Agents reason. Code enforces.",
-      "Architecture: Maria forwards a message to a Telegram bot. Four agents reason: triage, investigator, challenger, verdict, on Gemini Flash-Lite through the OpenAI-compatible API. Nothing they say reaches the owner until deterministic code has checked it: a citation validator rejects any claim without a real log line, a policy gate blocks disruptive actions without the owner's tap, and a hash-chain audit makes the record tamper-evident. Stack: FastAPI backend, Next.js or React front end, deployed on Vercel and Render.",
+      "Maria forwards a message to a Telegram bot, and four agents reason: triage, investigator, challenger and verdict, on Gemini Flash-Lite. Nothing reaches the owner until deterministic code checks it: a citation validator, a policy gate needing the owner's tap, and a hash-chain audit. The stack is FastAPI and Next.js, deployed on Vercel and Render.",
       "TECH STACK & ARCHITECTURE");
     box(s, 0.5, 1.75, 12.33, 1.6, { fill: "0F2236", line: TEAL, lw: 2 });
     box(s, 0.7, 1.55, 4.4, 0.3, { text: "AGENTS REASON (LLM, can be wrong)", fs: 12, bold: true, color: BG, fill: TEAL, line: TEAL, r: 0.1, margin: 1 });
@@ -248,7 +252,7 @@ async function main() {
   // ================= 7. IMPLEMENTATION =================
   {
     const s = slideFor("36 hours, four builders, one loop",
-      "The 36-hour plan per member and time block. Milestones: deployed skeleton by hour 4, core loop by hour 20, code freeze at hour 28 and submit. Everything is built during the event in a new public repo with timestamped commits, no bulk dump. Stage fallback: a replay mode plus a backup video, so a live LLM failure cannot sink the demo.",
+      "The plan is split per member and time block, with milestones at hour 4 (deployed skeleton), hour 20 (core loop) and hour 28 (code freeze and submit). Everything is built during the event in a new public repo with timestamped commits. A replay mode and backup video mean a live LLM failure cannot sink the demo.",
       "IMPLEMENTATION PLAN");
     [["HOUR 4", "Deployed skeleton", TEAL], ["HOUR 20", "Core loop works", SUN], ["HOUR 28", "Code freeze, submit", CORAL]].forEach((m, i) => {
       const x = 0.5 + i * 4.18;
@@ -275,23 +279,38 @@ async function main() {
   // ================= 8. WHY US =================
   {
     const s = slideFor("Why us, and why we can ship it in 36 hours",
-      "We have studied this problem area before the event: CERT-In and DPDP research, a threat-modelled design, and synthetic attack datasets designed. We bring that thinking, not code. All event code is written fresh in a new public repo during the 36 hours. We credit prior art in the README. Close: every sentence provable. Team Zero Trust Issues.",
+      "We studied this problem before the event: CERT-In and DPDP research, a threat-modelled design and designed synthetic datasets. That is thinking, not code, and all event code is written fresh in a new public repo during the 36 hours. The track record shows what the team has shipped before; close on: every sentence provable.",
       "WHY US");
-    box(s, 0.5, 1.55, 6.1, 3.5, { fill: PANEL, line: TEAL, lw: 2 });
-    txt(s, "WHAT WE BRING (thinking, no code)", 0.7, 1.67, 5.7, 0.3, { fontSize: 12, bold: true, color: TEAL, fontFace: MONO });
+    box(s, 0.5, 1.5, 6.1, 2.4, { fill: PANEL, line: TEAL, lw: 2 });
+    txt(s, "WHAT WE BRING (thinking, no code)", 0.7, 1.6, 5.7, 0.3, { fontSize: 12, bold: true, color: TEAL, fontFace: MONO });
     txt(s, [
-      { text: "CERT-In and DPDP research, with legal facts checked against primary texts", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 10 } },
-      { text: "A threat-modelled design for the loop", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 10 } },
-      { text: "Synthetic attack datasets, designed", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 10 } },
+      { text: "CERT-In and DPDP research, checked against primary texts", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 6 } },
+      { text: "A threat-modelled design for the loop", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 6 } },
+      { text: "Synthetic attack datasets, designed", options: { bullet: { indent: 14 }, breakLine: true, paraSpaceAfter: 6 } },
       { text: "A demo script and a 20-case evaluation plan", options: { bullet: { indent: 14 } } },
-    ], 0.7, 2.1, 5.7, 2.9, { fontSize: 18 });
-    box(s, 6.73, 1.55, 6.1, 3.5, { fill: PANEL, line: GRN, lw: 2 });
-    txt(s, "WHAT WE BUILD AT THE EVENT", 6.93, 1.67, 5.7, 0.3, { fontSize: 12, bold: true, color: GRN, fontFace: MONO });
-    txt(s, "All of the code.", 6.93, 2.05, 5.7, 0.5, { fontSize: 24, bold: true, color: GRN });
-    txt(s, "A new public repo, started at hour 0, with timestamped commits. Open-source libraries and public models are used and credited. Earlier work is research and design, not submitted code.", 6.93, 2.7, 5.7, 2.3, { fontSize: 18 });
-    box(s, 0.5, 5.3, 12.33, 1.5, { fill: PANEL2, line: SUN, lw: 2 });
-    txt(s, "Zero trust in the AI. Every sentence provable.", 0.7, 5.45, 11.9, 0.75, { fontSize: 32, bold: true, color: SUN, valign: "middle" });
-    txt(s, "Team Zero Trust Issues  ·  PRAHARI  ·  Chennai Institute of Technology", 0.7, 6.25, 11.9, 0.4, { fontSize: 18, bold: true });
+    ], 0.7, 1.95, 5.7, 1.9, { fontSize: 16 });
+    box(s, 6.73, 1.5, 6.1, 2.4, { fill: PANEL, line: GRN, lw: 2 });
+    txt(s, "WHAT WE BUILD AT THE EVENT", 6.93, 1.6, 5.7, 0.3, { fontSize: 12, bold: true, color: GRN, fontFace: MONO });
+    txt(s, "All event code written fresh.", 6.93, 1.95, 5.7, 0.45, { fontSize: 22, bold: true, color: GRN });
+    txt(s, "A new public repo, started at hour 0, with timestamped commits. Open-source libraries and public models are used and credited. Earlier work is research and design, not submitted code.", 6.93, 2.5, 5.7, 1.35, { fontSize: 14 });
+    txt(s, "TRACK RECORD", 0.5, 4.02, 4, 0.28, { fontSize: 12, bold: true, color: SUN, fontFace: MONO, charSpacing: 2 });
+    box(s, 0.5, 4.35, 4.6, 1.45, { fill: PANEL, line: SUN, lw: 2 });
+    s.addText([
+      { text: "Mahak Fahad (Lead)", options: { bold: true, color: TXT, fontSize: 14, breakLine: true } },
+      { text: "Founder of Hotscan (hotscan.in). Built APEX (a multi-agent dev engine), evidencetrail and traceproof.", options: { color: TXT, fontSize: 12 } },
+    ], { x: 0.65, y: 4.35, w: 4.3, h: 1.45, margin: 0, valign: "middle", fontFace: SANS, isTextBox: true });
+    [["Roshini R", "Pitch lead, product and business", "CSE, Chennai Institute of Technology"], ["Annika Meril Babu", "Frontend / UI", "Chennai Institute of Technology"], ["Kanish Karthikeyan", "Security and data engineer", "Chennai Institute of Technology"]].forEach((m, i) => {
+      const x = 5.25 + i * 2.55;
+      box(s, x, 4.35, 2.45, 1.45, { fill: PANEL, line: LINE });
+      s.addText([
+        { text: m[0], options: { bold: true, color: TXT, fontSize: 14, breakLine: true } },
+        { text: m[1], options: { color: SUN, fontSize: 12, breakLine: true } },
+        { text: m[2], options: { color: MUTED, fontSize: 12 } },
+      ], { x: x + 0.12, y: 4.35, w: 2.25, h: 1.45, margin: 0, valign: "middle", fontFace: SANS, isTextBox: true });
+    });
+    box(s, 0.5, 5.95, 12.33, 0.95, { fill: PANEL2, line: SUN, lw: 2 });
+    txt(s, "Zero trust in the AI. Every sentence provable.", 0.7, 6.0, 11.9, 0.5, { fontSize: 28, bold: true, color: SUN, valign: "middle" });
+    txt(s, "Team Zero Trust Issues  ·  PRAHARI  ·  Chennai Institute of Technology", 0.7, 6.5, 11.9, 0.32, { fontSize: 14, bold: true });
   }
 
   await pres.writeFile({ fileName: OUT });
