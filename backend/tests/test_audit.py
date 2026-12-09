@@ -170,10 +170,11 @@ def test_key_protected_and_agent_never_touches_it(signer):
         assert "load_pem_private_key" not in src, f
     cli = (BACKEND / "prahari" / "audit" / "signer_client.py").read_text()
     import re; assert not re.search(r"(?<![A-Za-z])open\(", cli)
-    # a non-root agent user would be refused by file mode; when not root, prove it
-    if os.geteuid() != 0:
-        with pytest.raises(PermissionError):
-            open(key, "rb")
+    # Other users (e.g. a non-root agent user) are refused purely by file mode:
+    # no group/other permission bits on the key or its directory. (We can't try
+    # open() here: the test process owns the key, so the owner can always read it.)
+    assert stat.S_IMODE(key.stat().st_mode) & 0o077 == 0
+    assert stat.S_IMODE(key.parent.stat().st_mode) & 0o077 == 0
 
 
 def test_client_cannot_read_key_at_runtime(tmp_path, signer, monkeypatch):
