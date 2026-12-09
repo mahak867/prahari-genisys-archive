@@ -15,3 +15,7 @@ backend/signer/.keys/
 prahari-ui/screens/x-*.png
 *.chain.jsonl.lock
 backend/replays/kesar-new.*
+
+# Eval runner stdout logs
+backend/results_dev-r*.log
+results_dev-r*.log

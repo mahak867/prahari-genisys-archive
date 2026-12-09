@@ -1,5 +1,0 @@
-signer listening on /tmp/tmpjnvuktnp/signer.sock; pubkey /home/user/genisys/backend/signer/pubkey.pem
-run dev-r1: split=dev cases=20 systems=['prahari', 'baseline'] runs=1 provider=gemini out=results/dev-r1
-[1/1] prahari ALR-039 r0: - - ERR RuntimeError: engine aborted on LLM infrastructure error (EVAL_STRICT_MODEL): LL
-done: {'total': 46, 'skipped': 45, 'ran': 1, 'errors': 1}; models served: {'gemini-3.1-flash-lite': 45}
-report: results/dev-r1/metrics.md
